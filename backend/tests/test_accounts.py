@@ -97,3 +97,13 @@ def test_password_uses_getpass_on_a_terminal(monkeypatch):
     monkeypatch.setattr("sys.stdin", Tty())
     monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: f"typed at {prompt}")
     assert cli.read_password("Password: ") == "typed at Password: "
+
+
+def test_cli_explains_an_invalid_email(db, capsys):
+    assert run_cli(db, ["create-account", "--email", "nope"], [GOOD, GOOD]) == 1
+    assert "not valid" in capsys.readouterr().err
+
+
+def test_cli_explains_a_weak_password(db, capsys):
+    assert run_cli(db, ["create-account", "--email", "me@example.com"], ["short", "short"]) == 1
+    assert "at least 12" in capsys.readouterr().err

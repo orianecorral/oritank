@@ -51,8 +51,40 @@ docker-compose.yml        # Postgres 17 for dev and tests
 - **D2. Database-backed sessions** (random token in an HTTP-only cookie, hash stored, 90-day sliding expiry), not signed stateless cookies, so a lost phone's session can be revoked.
 - **D3. Ownership enforced in the application** (a scoped query helper plus a cross-athlete test for every owned table), not Postgres Row-Level Security. RLS is stronger but adds per-request connection state and migration complexity for a single-user v1.
 - **D4. Sync columns on every owned table from day one** (`updated_at`, `deleted_at` tombstones), so the offline sync issue doesn't need to migrate every table later.
-- **D5. Monorepo:** `backend/` now, `frontend/` next to it later. Python 3.13 managed by uv.
+- **D5. Monorepo:** `backend/` now, `frontend/` next to it later. Python **3.12** managed by uv (changed from 3.13: pgserver, the embedded test Postgres used because Docker is unavailable, ships wheels only up to 3.12).
 
 ## Out of this issue
 
 Exercise tables, Workouts, R2 and deployment. Hosting (Hetzner vs Fly.io) is chosen at the first deploy.
+
+All five decisions were accepted by the athlete.
+
+## Status
+
+- [x] Steps 1–11 built test-first; 58 tests pass. A real `uvicorn` + embedded Postgres smoke test passed: migrate, create-account (piped), login, settings, invalid timezone → 422, logout → 401.
+- [x] Added beyond the plan: `create-account` reads the password from stdin when piped, because `getpass` on Windows ignores piped input (needed for scripted deploys).
+
+## Security pass
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| 1 | Medium | Failed logins for random unknown emails added rows that were never deleted (unbounded table growth). | **Fixed**: failures older than the window are pruned on each failed login. Test: `test_failed_logins_prune_failures_older_than_the_window`. |
+| 2 | Low | Expired sessions were never deleted. | **Fixed**: an account's expired sessions are pruned at login. Test: `test_login_prunes_the_accounts_expired_sessions`. |
+| 3 | Low | The rate limit is per email only, not per IP, and concurrent requests can slightly exceed it. | Open. Acceptable for a single-account v1; revisit when other athletes are added. |
+| 4 | Low | `/docs` and `/openapi.json` are public. | Open. Decide at the first deploy. |
+| 5 | Info | `oritank dev-db` uses trust authentication on 127.0.0.1. | Accepted: local development only, documented in the README. |
+
+Checked and fine:
+- **CSRF:** the cookie is SameSite=Lax, and the JSON bodies reject `text/plain` form posts.
+- **Injection:** there are no raw SQL strings except `DROP/CREATE DATABASE` in test setup, with fixed names.
+- **Login timing:** a dummy hash is checked for unknown emails, so they take as long as known ones.
+- **Secrets:** no passwords are logged.
+- **Passwords:** length is capped at 1024, which bounds argon2 cost.
+- **Session tokens:** 256-bit, stored only as a SHA-256 hash, rotated at every login.
+- **Dependencies:** pgserver is in the dev group only.
+
+## Test pass
+
+- **Coverage:** 97% → 99% of lines (`--cov`).
+- **Tests added:** CLI invalid-email and weak-password messages, password rehash on login, explicit null timezone.
+- **Untested by unit tests:** `db.get_engine`/`get_db` (the production engine; the tests inject their own session) and `oritank dev-db` (it starts a long-lived server). The smoke test exercised both.

@@ -263,3 +263,47 @@ def test_settings_only_touch_the_signed_in_athlete(client, account, db):
     client.patch("/athlete/settings", json={"language": "en"})
     db.refresh(other)
     assert other.language == "fr"
+
+
+# --- security pass: pruning ----------------------------------------------------
+
+
+def test_failed_logins_prune_failures_older_than_the_window(client, db):
+    old = utcnow() - timedelta(minutes=get_settings().login_window_minutes + 1)
+    db.add_all(LoginFailure(email=f"spray{i}@example.com", at=old) for i in range(50))
+    db.commit()
+    login(client, email="someone@example.com")
+    assert db.scalar(select(func.count()).select_from(LoginFailure)) == 1
+
+
+def test_login_prunes_the_accounts_expired_sessions(client, account, db):
+    db.add(
+        AuthSession(
+            account_id=account.id,
+            token_hash=security.hash_token("stale"),
+            expires_at=utcnow() - timedelta(days=1),
+        )
+    )
+    db.commit()
+    login(client)
+    hashes = db.scalars(select(AuthSession.token_hash)).all()
+    assert security.hash_token("stale") not in hashes and len(hashes) == 1
+
+
+def test_login_upgrades_an_outdated_password_hash(client, db):
+    from argon2 import PasswordHasher
+
+    acc = accounts.create_account(db, "old@example.com", PASSWORD)
+    acc.password_hash = PasswordHasher(time_cost=1, memory_cost=8192).hash(PASSWORD)
+    db.commit()
+    assert login(client, email="old@example.com").status_code == 204
+    db.refresh(acc)
+    assert not security.needs_rehash(acc.password_hash)
+    assert security.verify_password(acc.password_hash, PASSWORD)
+
+
+def test_settings_ignore_an_explicit_null(client, account):
+    login(client)
+    response = client.patch("/athlete/settings", json={"timezone": None})
+    assert response.status_code == 200
+    assert response.json()["timezone"] == "Europe/Paris"

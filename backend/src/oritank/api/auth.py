@@ -50,6 +50,9 @@ def login(body: LoginBody, db: Db) -> Response:
     else:
         ok = security.verify_password(account.password_hash, body.password)
     if not ok:
+        # Prune expired failures so unknown-email spraying can't grow the table forever.
+        window = timedelta(minutes=settings.login_window_minutes)
+        db.execute(delete(LoginFailure).where(LoginFailure.at <= utcnow() - window))
         db.add(LoginFailure(email=email))
         db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, INVALID)
@@ -57,6 +60,11 @@ def login(body: LoginBody, db: Db) -> Response:
     if security.needs_rehash(account.password_hash):
         account.password_hash = security.hash_password(body.password)
     db.execute(delete(LoginFailure).where(LoginFailure.email == email))
+    db.execute(
+        delete(AuthSession).where(
+            AuthSession.account_id == account.id, AuthSession.expires_at <= utcnow()
+        )
+    )
     token = security.new_session_token()
     db.add(
         AuthSession(
