@@ -1,0 +1,51 @@
+import { useTranslation } from "react-i18next";
+import { Link, NavLink, Outlet } from "react-router";
+
+const TABS = [
+  { to: "/workout", key: "nav.workout", icon: "M4 12h4m8 0h4M8 8v8m8-8v8M8 12h8" },
+  { to: "/program", key: "nav.program", icon: "M5 5h14v14H5zM5 10h14M10 5v14" },
+  { to: "/progress", key: "nav.progress", icon: "M4 19l5-6 4 3 7-9" },
+  { to: "/exercises", key: "nav.exercises", icon: "M5 6h14M5 12h14M5 18h9" },
+] as const;
+
+function Icon({ path }: { path: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
+
+export function Shell() {
+  const { t } = useTranslation();
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+      <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
+        <span className="text-lg font-black tracking-tight text-accent">{t("app.name")}</span>
+        <Link to="/settings" className="rounded-full p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
+          <Icon path="M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />
+        </Link>
+      </header>
+      <main className="flex-1 px-4 pb-24">
+        <Outlet />
+      </main>
+      <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+        <ul className="mx-auto grid max-w-xl grid-cols-4">
+          {TABS.map((tab) => (
+            <li key={tab.to}>
+              <NavLink
+                to={tab.to}
+                className={({ isActive }) =>
+                  `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${isActive ? "text-accent" : "text-muted"}`
+                }
+              >
+                <Icon path={tab.icon} />
+                {t(tab.key)}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
