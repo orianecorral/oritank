@@ -20,7 +20,7 @@ uv run oritank dev-db            # starts an embedded Postgres in .devdb/ and pr
 # put the printed ORITANK_DATABASE_URL=... line in backend/.env
 uv run alembic upgrade head
 uv run oritank create-account --email you@example.com
-ORITANK_COOKIE_SECURE=false uv run uvicorn oritank.main:app --reload
+ORITANK_COOKIE_SECURE=false uv run uvicorn oritank.main:app --reload   # API under http://127.0.0.1:8000/api
 ```
 
 There is no signup screen: Accounts are only created with `oritank create-account`.
