@@ -1,0 +1,224 @@
+[
+  {
+    "slug": "muscle-up",
+    "name": "Muscle-up",
+    "competition_lift": true,
+    "load_kind": "weighted_bodyweight",
+    "load_step": 1.25,
+    "tags": ["Upper", "Back", "MU"],
+    "body_part": "back",
+    "equipment": "weighted",
+    "muscles": {"target": "lats", "group": "lats", "secondary": ["triceps", "pectorals", "delts"]},
+    "aliases": ["mu", "muscle up", "muscle-up lesté"],
+    "absorbs": ["muscle up"],
+    "steps": {
+      "en": ["Hang from the bar with a false grip if you use one, arms straight.", "Pull explosively until the bar reaches your lower chest, then turn the wrists over the bar.", "Press out to straight arms above the bar and hold the lockout."],
+      "fr": ["Suspends-toi à la barre, bras tendus, en prise fausse si tu l'utilises.", "Tire de façon explosive jusqu'à amener la barre au bas de la poitrine, puis bascule les poignets au-dessus.", "Pousse jusqu'aux bras tendus au-dessus de la barre et marque le verrouillage."]
+    }
+  },
+  {
+    "slug": "weighted-pull-up",
+    "name": "Weighted pull-up",
+    "competition_lift": true,
+    "load_kind": "weighted_bodyweight",
+    "load_step": 1.25,
+    "tags": ["Upper", "Back", "Pull ups"],
+    "body_part": "back",
+    "equipment": "weighted",
+    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps", "rhomboids", "forearms"]},
+    "aliases": ["traction lestée", "tractions lestées", "traction pronation lestée", "pull-up lesté"],
+    "absorbs": ["weighted pull-up"],
+    "steps": {
+      "en": ["Hang with an overhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
+      "fr": ["Suspends-toi en pronation, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+    }
+  },
+  {
+    "slug": "weighted-chin-up",
+    "name": "Weighted chin-up",
+    "competition_lift": true,
+    "load_kind": "weighted_bodyweight",
+    "load_step": 1.25,
+    "tags": ["Upper", "Back", "Pull ups"],
+    "body_part": "back",
+    "equipment": "weighted",
+    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps", "forearms"]},
+    "aliases": ["cu", "chin-up lesté", "traction supination lestée", "tractions supination lestées"],
+    "absorbs": [],
+    "steps": {
+      "en": ["Hang with an underhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
+      "fr": ["Suspends-toi en supination, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+    }
+  },
+  {
+    "slug": "weighted-dip",
+    "name": "Weighted dip",
+    "competition_lift": true,
+    "load_kind": "weighted_bodyweight",
+    "load_step": 1.25,
+    "tags": ["Upper"],
+    "body_part": "upper arms",
+    "equipment": "weighted",
+    "muscles": {"target": "triceps", "group": "triceps", "secondary": ["pectorals", "delts"]},
+    "aliases": ["dips lestés", "dip lesté", "weighted dips"],
+    "absorbs": ["weighted tricep dips"],
+    "steps": {
+      "en": ["Support yourself on the parallel bars, arms locked, load on a belt.", "Lower until your shoulders pass below your elbows.", "Press back up to locked arms."],
+      "fr": ["En appui sur les barres parallèles, bras verrouillés, la charge à la ceinture.", "Descends jusqu'à ce que les épaules passent sous les coudes.", "Remonte jusqu'aux bras verrouillés."]
+    }
+  },
+  {
+    "slug": "squat",
+    "name": "Squat",
+    "competition_lift": true,
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": ["Lower"],
+    "body_part": "upper legs",
+    "equipment": "barbell",
+    "muscles": {"target": "quads", "group": "quads", "secondary": ["glutes", "adductors", "lower back"]},
+    "aliases": ["back squat", "squat barre", "squat arrière"],
+    "absorbs": ["barbell full squat"],
+    "steps": {
+      "en": ["Unrack the bar on your upper back and step back to a stable stance.", "Sit down until the hip crease is below the top of the knee.", "Stand back up to full knee and hip lockout."],
+      "fr": ["Sors la barre sur le haut du dos et recule en position stable.", "Descends jusqu'à ce que le pli de la hanche passe sous le haut du genou.", "Remonte jusqu'au verrouillage complet des genoux et des hanches."]
+    }
+  },
+  {
+    "slug": "pause-squat",
+    "name": "Pause squat",
+    "parent": "squat",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": ["Lower"],
+    "body_part": "upper legs",
+    "equipment": "barbell",
+    "muscles": {"target": "quads", "group": "quads", "secondary": ["glutes", "adductors"]},
+    "aliases": ["squat pause", "squat pausé", "paused squat"],
+    "steps": {
+      "en": ["Squat to full depth as in the Squat.", "Hold the bottom position still for the planned pause.", "Drive up without bouncing."],
+      "fr": ["Descends en squat complet comme au Squat.", "Reste immobile en bas pendant la pause prévue.", "Remonte sans rebond."]
+    }
+  },
+  {
+    "slug": "box-squat",
+    "name": "Box squat",
+    "parent": "squat",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": ["Lower"],
+    "body_part": "upper legs",
+    "equipment": "barbell",
+    "muscles": {"target": "glutes", "group": "glutes", "secondary": ["quads", "hamstrings"]},
+    "aliases": ["squat sur box", "squat box"],
+    "steps": {
+      "en": ["Set a box at the target depth behind you.", "Sit back onto the box under control and settle briefly.", "Drive up from the box to lockout."],
+      "fr": ["Place une box derrière toi à la profondeur visée.", "Assieds-toi sur la box sous contrôle et marque un court temps.", "Remonte depuis la box jusqu'au verrouillage."]
+    }
+  },
+  {
+    "slug": "hip-thrust",
+    "name": "Hip thrust",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": ["Lower"],
+    "body_part": "upper legs",
+    "equipment": "barbell",
+    "muscles": {"target": "glutes", "group": "glutes", "secondary": ["hamstrings"]},
+    "aliases": ["hip thrust barre", "barbell hip thrust"],
+    "steps": {
+      "en": ["Upper back on a bench, bar over the hips, feet flat.", "Drive the hips up until the torso is level with the thighs.", "Lower the hips under control."],
+      "fr": ["Le haut du dos sur un banc, la barre sur les hanches, pieds à plat.", "Monte les hanches jusqu'à aligner le buste et les cuisses.", "Redescends les hanches sous contrôle."]
+    }
+  },
+  {
+    "slug": "push-press",
+    "name": "Push press",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": ["Upper"],
+    "body_part": "shoulders",
+    "equipment": "barbell",
+    "muscles": {"target": "delts", "group": "shoulders", "secondary": ["triceps", "quads"]},
+    "aliases": ["barbell push press"],
+    "steps": {
+      "en": ["Bar in the front rack, feet hip-width.", "Dip the knees briefly, then drive up through the legs.", "Press the bar overhead to locked arms."],
+      "fr": ["Barre en appui sur l'avant des épaules, pieds largeur de hanches.", "Fléchis brièvement les genoux, puis pousse avec les jambes.", "Pousse la barre au-dessus de la tête jusqu'aux bras verrouillés."]
+    }
+  },
+  {
+    "slug": "negative-pull-up",
+    "name": "Negative pull-up",
+    "load_kind": "bodyweight",
+    "load_step": 1.25,
+    "tags": ["Upper", "Back", "Pull ups"],
+    "body_part": "back",
+    "equipment": "body weight",
+    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps"]},
+    "aliases": ["traction négative", "tractions négatives", "negative pullup"],
+    "steps": {
+      "en": ["Start with the chin above the bar (jump or step up).", "Lower yourself as slowly as planned.", "Reach straight arms, then reset."],
+      "fr": ["Commence menton au-dessus de la barre (saut ou marche).", "Descends aussi lentement que prévu.", "Arrive bras tendus, puis recommence."]
+    }
+  },
+  {
+    "slug": "dead-hang",
+    "name": "Dead hang",
+    "load_kind": "timed",
+    "load_step": 1.25,
+    "tags": ["Upper", "Back"],
+    "body_part": "back",
+    "equipment": "body weight",
+    "muscles": {"target": "forearms", "group": "grip", "secondary": ["lats"]},
+    "aliases": ["suspension", "suspension passive"],
+    "steps": {
+      "en": ["Grip the bar and hang with straight arms.", "Keep the shoulders active, not shrugged to the ears.", "Hold for the planned time."],
+      "fr": ["Saisis la barre et suspends-toi bras tendus.", "Garde les épaules actives, pas remontées aux oreilles.", "Tiens le temps prévu."]
+    }
+  },
+  {
+    "slug": "hollow-rock",
+    "name": "Hollow rock",
+    "load_kind": "bodyweight",
+    "load_step": 1.0,
+    "tags": ["Core"],
+    "body_part": "waist",
+    "equipment": "body weight",
+    "muscles": {"target": "abs", "group": "abs", "secondary": ["hip flexors"]},
+    "aliases": ["hollow body rock"],
+    "steps": {
+      "en": ["Lie on your back, lower back pressed to the floor.", "Lift arms and legs into the hollow position.", "Rock back and forth without losing the shape."],
+      "fr": ["Allonge-toi sur le dos, le bas du dos plaqué au sol.", "Décolle bras et jambes en position creuse.", "Bascule d'avant en arrière sans perdre la position."]
+    }
+  },
+  {
+    "slug": "dragon-flag",
+    "name": "Dragon flag",
+    "load_kind": "bodyweight",
+    "load_step": 1.0,
+    "tags": ["Core"],
+    "body_part": "waist",
+    "equipment": "body weight",
+    "muscles": {"target": "abs", "group": "abs", "secondary": ["lats", "hip flexors"]},
+    "aliases": [],
+    "steps": {
+      "en": ["Lie on a bench and grip it behind your head.", "Raise your body in a straight line onto your upper back.", "Lower the straight body slowly without bending at the hips."],
+      "fr": ["Allonge-toi sur un banc et agrippe-le derrière la tête.", "Monte le corps aligné jusqu'à reposer sur le haut du dos.", "Redescends lentement le corps gainé sans casser aux hanches."]
+    }
+  },
+  {
+    "slug": "nordic-curl",
+    "name": "Nordic curl",
+    "load_kind": "bodyweight",
+    "load_step": 1.0,
+    "tags": ["Lower"],
+    "body_part": "upper legs",
+    "equipment": "body weight",
+    "muscles": {"target": "hamstrings", "group": "hamstrings", "secondary": ["glutes"]},
+    "aliases": ["nordic", "nordic hamstring curl", "leg curl nordique"],
+    "steps": {
+      "en": ["Kneel with the ankles anchored.", "Lean forward slowly, keeping hips and torso in line.", "Catch yourself with your hands, then return."],
+      "fr": ["À genoux, chevilles bloquées.", "Penche-toi lentement vers l'avant, hanches et buste alignés.", "Rattrape-toi avec les mains, puis reviens."]
+    }
+  }
+]
