@@ -1,0 +1,97 @@
+import { useDeferredValue, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { buildIndex, searchCatalog } from "./search";
+import { useCatalog, useCatalogSync } from "./useCatalog";
+
+/** The order chips appear in; a Tag only shows when some Exercise carries it. */
+const TAG_ORDER = ["Upper", "Lower", "Back", "Core", "Pull ups", "MU", "Cardio"];
+const MAX_SHOWN = 100;
+
+export function ExercisesPage() {
+  const { t } = useTranslation();
+  const catalog = useCatalog();
+  const sync = useCatalogSync();
+  const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<string | null>(null);
+  const deferredQuery = useDeferredValue(query);
+
+  const exercises = catalog.data?.exercises;
+  const index = useMemo(() => buildIndex(exercises ?? []), [exercises]);
+  const tags = useMemo(() => {
+    const present = new Set((exercises ?? []).flatMap((e) => e.tags));
+    return TAG_ORDER.filter((name) => present.has(name));
+  }, [exercises]);
+  const hits = useMemo(() => searchCatalog(index, deferredQuery, tag), [index, deferredQuery, tag]);
+
+  const empty = !exercises || exercises.length === 0;
+  const attribution = catalog.data?.meta?.attribution;
+
+  return (
+    <section className="flex flex-col gap-3 pt-2">
+      <h1 className="text-2xl font-bold">{t("nav.exercises")}</h1>
+      <input
+        type="search"
+        className="field"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t("exercises.search")}
+        aria-label={t("exercises.search")}
+        autoComplete="off"
+        enterKeyHint="search"
+      />
+      {tags.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {tags.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={tag === name}
+              onClick={() => setTag(tag === name ? null : name)}
+              className={`min-h-9 rounded-full border px-3 text-sm font-medium ${
+                tag === name ? "border-accent bg-accent text-accent-text" : "border-border text-muted"
+              }`}
+            >
+              {t(`tags.${name}`, { defaultValue: name })}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {empty ? (
+        <p className="text-muted">
+          {sync.data === "offline" || sync.data === "failed" ? t("exercises.unavailable") : t("common.loading")}
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-muted">{t("exercises.count", { count: hits.length })}</p>
+          {hits.length === 0 ? (
+            <p className="text-muted">{t("exercises.none")}</p>
+          ) : (
+            <ul aria-label={t("exercises.results")} className="flex flex-col divide-y divide-border">
+              {hits.slice(0, MAX_SHOWN).map(({ exercise, alias }) => (
+                <li key={exercise.id} className="flex flex-col gap-0.5 py-3">
+                  <p className="font-semibold first-letter:uppercase">{exercise.name}</p>
+                  {alias && <p className="text-sm text-muted">{alias}</p>}
+                  <p className="text-xs text-muted">
+                    {[t(`loadKind.${exercise.load_kind}`), ...exercise.tags.map((name) => t(`tags.${name}`, { defaultValue: name }))].join(" · ")}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {hits.length > MAX_SHOWN && <p className="text-sm text-muted">{t("exercises.refine")}</p>}
+        </>
+      )}
+
+      {attribution && (
+        <p className="pt-4 text-xs text-muted">
+          {t("exercises.attribution")}{" "}
+          <a href={attribution.repository} className="underline" target="_blank" rel="noreferrer">
+            {attribution.dataset}
+          </a>{" "}
+          ({attribution.licence})
+        </p>
+      )}
+    </section>
+  );
+}

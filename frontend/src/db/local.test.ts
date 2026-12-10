@@ -12,6 +12,19 @@ describe("local database", () => {
     db.close();
   });
 
+  it("keeps version 1 rows when upgrading to the catalog store", async () => {
+    const name = `v1-${crypto.randomUUID()}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({ meta: "key" });
+    await v1.table("meta").put({ key: "device", value: "phone" });
+    v1.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.meta.get("device")).toEqual({ key: "device", value: "phone" });
+    expect(await db.catalogExercises.count()).toBe(0);
+    db.close();
+  });
+
   it("upgrades a database created by an older app version", async () => {
     const name = `old-${crypto.randomUUID()}`;
     const old = new Dexie(name);

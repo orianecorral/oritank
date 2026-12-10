@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { backend } from "../test/server";
 import { renderApp } from "../test/render";
+import { localDb } from "../db/local";
+import { ME_META_KEY } from "./useMe";
 
 async function signIn(password = backend.password) {
   const user = userEvent.setup();
@@ -57,5 +59,6 @@ describe("sign-in", () => {
     await user.click(await screen.findByRole("button", { name: "Se déconnecter" }));
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
     await waitFor(() => expect(backend.signedIn).toBe(false));
+    expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
   });
 });

@@ -2,15 +2,23 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
-import { server } from "../test/server";
-import { useMe } from "./useMe";
+import { localDb } from "../db/local";
+import { backend, server } from "../test/server";
+import { forgetAccount, ME_META_KEY, useMe } from "./useMe";
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
+
+beforeEach(async () => {
+  await localDb.meta.clear();
+  await localDb.catalogExercises.clear();
+});
+
+const ME = { account_id: "a1", email: "me@example.com", athlete_id: "t1" };
 
 describe("useMe", () => {
   it("is null when signed out", async () => {
@@ -24,5 +32,39 @@ describe("useMe", () => {
     const { result } = renderHook(() => useMe(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error).toBeInstanceOf(ApiError);
+  });
+
+  it("remembers the signed-in Account on the phone", async () => {
+    backend.signedIn = true;
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect((await localDb.meta.get(ME_META_KEY))?.value).toEqual(ME);
+  });
+
+  it("stays signed in from the remembered Account when the network is down", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    server.use(http.get("*/api/auth/me", () => HttpResponse.error()));
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+  });
+
+  it("forgets the remembered Account when the server says the session is gone", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
+    expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
+  });
+
+  it("forgetAccount clears the Account and the cached catalog", async () => {
+    await localDb.meta.bulkPut([
+      { key: ME_META_KEY, value: ME },
+      { key: "catalog", value: { etag: "x" } },
+      { key: "device", value: "phone" },
+    ]);
+    await localDb.catalogExercises.put({ id: "x" } as never);
+    await forgetAccount(localDb);
+    expect(await localDb.meta.toArray()).toEqual([{ key: "device", value: "phone" }]);
+    expect(await localDb.catalogExercises.count()).toBe(0);
   });
 });

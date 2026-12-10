@@ -1,5 +1,7 @@
 {
-  "app": { "name": "oritank" },
+  "app": {
+    "name": "oritank"
+  },
   "nav": {
     "workout": "Séance",
     "program": "Programme",
@@ -17,7 +19,9 @@
     "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
     "failed": "Connexion impossible. Vérifie ta connexion internet."
   },
-  "placeholder": { "comingSoon": "Bientôt disponible." },
+  "placeholder": {
+    "comingSoon": "Bientôt disponible."
+  },
   "settings": {
     "title": "Réglages",
     "language": "Langue",
@@ -32,7 +36,40 @@
     "storageNotPersisted": "Non protégé : le navigateur pourrait l'effacer si l'espace manque.",
     "storageUnknown": "Non vérifié."
   },
-  "languages": { "fr": "Français", "en": "English" },
-  "units": { "kg": "kg" },
-  "common": { "loading": "Chargement…" }
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "units": {
+    "kg": "kg"
+  },
+  "common": {
+    "loading": "Chargement…"
+  },
+  "exercises": {
+    "search": "Rechercher un exercice",
+    "results": "Résultats",
+    "count_one": "{{count}} exercice",
+    "count_other": "{{count}} exercices",
+    "none": "Aucun exercice trouvé.",
+    "refine": "Affine la recherche pour voir les autres.",
+    "unavailable": "Le catalogue s'affichera après une première connexion à internet.",
+    "attribution": "Textes d'exercices :"
+  },
+  "tags": {
+    "Upper": "Haut du corps",
+    "Lower": "Bas du corps",
+    "Back": "Dos",
+    "Core": "Gainage",
+    "Pull ups": "Tractions",
+    "MU": "Muscle-up",
+    "Cardio": "Cardio"
+  },
+  "loadKind": {
+    "external": "Charge externe",
+    "weighted_bodyweight": "Poids du corps lesté",
+    "assisted": "Assisté",
+    "bodyweight": "Poids du corps",
+    "timed": "Chronométré"
+  }
 }

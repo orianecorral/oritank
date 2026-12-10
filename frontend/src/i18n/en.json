@@ -1,5 +1,7 @@
 {
-  "app": { "name": "oritank" },
+  "app": {
+    "name": "oritank"
+  },
   "nav": {
     "workout": "Workout",
     "program": "Program",
@@ -17,7 +19,9 @@
     "tooMany": "Too many attempts. Try again in a few minutes.",
     "failed": "Can't sign in. Check your internet connection."
   },
-  "placeholder": { "comingSoon": "Coming soon." },
+  "placeholder": {
+    "comingSoon": "Coming soon."
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",
@@ -32,7 +36,40 @@
     "storageNotPersisted": "Not protected: the browser may clear it when space runs low.",
     "storageUnknown": "Not checked."
   },
-  "languages": { "fr": "Français", "en": "English" },
-  "units": { "kg": "kg" },
-  "common": { "loading": "Loading…" }
+  "languages": {
+    "fr": "Français",
+    "en": "English"
+  },
+  "units": {
+    "kg": "kg"
+  },
+  "common": {
+    "loading": "Loading…"
+  },
+  "exercises": {
+    "search": "Search exercises",
+    "results": "Results",
+    "count_one": "{{count}} exercise",
+    "count_other": "{{count}} exercises",
+    "none": "No exercise found.",
+    "refine": "Refine the search to see the rest.",
+    "unavailable": "The catalog appears after the first time you're online.",
+    "attribution": "Exercise text:"
+  },
+  "tags": {
+    "Upper": "Upper body",
+    "Lower": "Lower body",
+    "Back": "Back",
+    "Core": "Core",
+    "Pull ups": "Pull-ups",
+    "MU": "Muscle-up",
+    "Cardio": "Cardio"
+  },
+  "loadKind": {
+    "external": "External load",
+    "weighted_bodyweight": "Weighted bodyweight",
+    "assisted": "Assisted",
+    "bodyweight": "Bodyweight",
+    "timed": "Timed"
+  }
 }
