@@ -116,7 +116,8 @@ export function rtsPercent(reps: number, rpe: number): number {
   if (!Number.isInteger(reps) || reps < MIN_REPS || reps > MAX_REPS) {
     throw new RangeError(`reps must be ${MIN_REPS}-${MAX_REPS}, got ${reps}`);
   }
-  return chartRow(rpe)[reps - 1];
+  // reps is range-checked above, so the index always exists.
+  return chartRow(rpe)[reps - 1]!;
 }
 
 /** The set's e1RM, or null when it has none (timed, or reps outside 1-10). */
