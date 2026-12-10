@@ -233,6 +233,13 @@ def test_an_alias_may_not_point_at_two_exercises():
         build.build_seed(raw, OWN, clash, source=build.Source("x/y", "abc"))
 
 
+def test_aliases_that_normalise_alike_are_kept_once():
+    dupes = {"squat": ["leg day", "Leg-Day", "lég day"]}
+    raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    seed = build.build_seed(raw, OWN, dupes, source=build.Source("x/y", "abc"))
+    assert [a for a in by_name(seed, "Squat")["aliases"] if "day" in a] == ["leg day"]
+
+
 def test_an_alias_equal_to_its_own_name_is_dropped(seed):
     squat = by_name(seed, "Squat")
     assert "squat" not in squat["aliases"]

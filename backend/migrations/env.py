@@ -1,7 +1,8 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-import oritank.models  # noqa: F401  (registers the tables)
+import oritank.catalog.models  # noqa: F401  (registers the tables)
+import oritank.models  # noqa: F401
 from oritank.config import get_settings
 from oritank.db import Base
 

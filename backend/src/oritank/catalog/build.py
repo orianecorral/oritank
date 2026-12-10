@@ -154,10 +154,12 @@ def _check_aliases(exercises: list[dict]) -> None:
     for e in exercises:
         own_name = normalise_name(e["name"])
         kept = []
+        seen = {own_name}
         for alias in e["aliases"]:
             key = normalise_name(alias)
-            if key == own_name:
-                continue  # redundant: the name already matches
+            if key in seen:
+                continue  # redundant: the name or an earlier Alias already matches
+            seen.add(key)
             if owner.setdefault(key, e["id"]) != e["id"]:
                 raise SeedError(f"alias {key!r} of {e['name']!r} already names another exercise")
             kept.append(alias)

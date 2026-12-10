@@ -1,5 +1,5 @@
 {
- "version": "8f297e38fdbb830a",
+ "version": "1a380fcfabe8dbd5",
  "attribution": {
   "dataset": "exercises-dataset",
   "repository": "https://github.com/hasaneyldrm/exercises-dataset",
@@ -278,7 +278,6 @@
    ],
    "aliases": [
     "squat pause",
-    "squat pausé",
     "paused squat"
    ],
    "is_competition_lift": false,

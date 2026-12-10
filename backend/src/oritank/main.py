@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 
+import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
 from oritank.api import athlete, auth
 from oritank.ownership import NotFound
 
