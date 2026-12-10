@@ -79,3 +79,21 @@ def test_cli_reports_a_taken_email(db, capsys):
     run_cli(db, ["create-account", "--email", "me@example.com"], [GOOD, GOOD])
     assert run_cli(db, ["create-account", "--email", "me@example.com"], [GOOD, GOOD]) == 1
     assert "already" in capsys.readouterr().err
+
+
+def test_password_comes_from_stdin_when_it_is_not_a_terminal(monkeypatch):
+    import io
+
+    monkeypatch.setattr("sys.stdin", io.StringIO("first line\nsecond line\n"))
+    assert cli.read_password("Password: ") == "first line"
+    assert cli.read_password("Repeat password: ") == "second line"
+
+
+def test_password_uses_getpass_on_a_terminal(monkeypatch):
+    class Tty:
+        def isatty(self):
+            return True
+
+    monkeypatch.setattr("sys.stdin", Tty())
+    monkeypatch.setattr(cli.getpass, "getpass", lambda prompt: f"typed at {prompt}")
+    assert cli.read_password("Password: ") == "typed at Password: "

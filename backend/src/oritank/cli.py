@@ -10,6 +10,13 @@ from sqlalchemy.orm import Session
 from oritank import accounts
 
 
+def read_password(prompt: str) -> str:
+    """Prompt on a terminal; read one line from stdin when piped (scripted deploys)."""
+    if sys.stdin.isatty():
+        return getpass.getpass(prompt)
+    return sys.stdin.readline().rstrip("\r\n")
+
+
 def _create_account(args, read_password, session: Session) -> int:
     password = read_password("Password: ")
     if password != read_password("Repeat password: "):
@@ -51,7 +58,7 @@ def _dev_db(args) -> int:  # pragma: no cover - starts a long-lived local server
 def main(
     argv: list[str] | None = None,
     *,
-    read_password: Callable[[str], str] = getpass.getpass,
+    read_password: Callable[[str], str] = read_password,
     session_factory: Callable[[], Session] | None = None,
 ) -> int:
     parser = argparse.ArgumentParser(prog="oritank")
