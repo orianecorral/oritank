@@ -1,0 +1,321 @@
+{
+  "about": "Shared test vectors for the PR and e1RM engine (issue #28). backend/src/oritank/training_math.py and frontend/src/lib/training-math.ts must both pass every vector. All numbers are invented. Loads are kg. Expected floats are rounded to 4 decimals; compare with an absolute tolerance of 1e-3. Ties go to the earliest set in input order (sets are given oldest first).",
+  "rts_rpe_chart": {
+    "about": "Percent of 1RM for reps 1..10 (index 0 = 1 rep) at each RPE. RTS RPE chart (Reactive Training Systems), extended to RPE 6 by its own rule that each half RPE step is half a rep in reserve.",
+    "rows": {
+      "10": [100.0, 95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9],
+      "9.5": [97.8, 93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3],
+      "9": [95.5, 92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7],
+      "8.5": [93.9, 90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4],
+      "8": [92.2, 89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0],
+      "7.5": [90.7, 87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7],
+      "7": [89.2, 86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3],
+      "6.5": [87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0],
+      "6": [86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6]
+    }
+  },
+  "e1rm": [
+    {
+      "name": "external, no RPE: Epley",
+      "load_kind": "external",
+      "set": {"id": "e1", "exercise_id": "ex", "set_type": "working", "load_kg": 100, "reps": 5},
+      "expected": {"total_kg": 116.6667, "load_kg": 116.6667}
+    },
+    {
+      "name": "external single, no RPE: Epley at 1 rep is the load itself",
+      "load_kind": "external",
+      "set": {"id": "e2", "exercise_id": "ex", "set_type": "working", "load_kg": 140, "reps": 1},
+      "expected": {"total_kg": 140.0, "load_kg": 140.0}
+    },
+    {
+      "name": "external with RPE: RTS chart (3 reps @ 8 = 86.3%)",
+      "load_kind": "external",
+      "set": {"id": "e3", "exercise_id": "ex", "set_type": "working", "load_kg": 120, "reps": 3, "rpe": 8},
+      "expected": {"total_kg": 139.0498, "load_kg": 139.0498}
+    },
+    {
+      "name": "external single @ 10 is the load itself",
+      "load_kind": "external",
+      "set": {"id": "e4", "exercise_id": "ex", "set_type": "working", "load_kg": 150, "reps": 1, "rpe": 10},
+      "expected": {"total_kg": 150.0, "load_kg": 150.0}
+    },
+    {
+      "name": "external single @ 6.5: half-step RPE (87.8%)",
+      "load_kind": "external",
+      "set": {"id": "e5", "exercise_id": "ex", "set_type": "working", "load_kg": 100, "reps": 1, "rpe": 6.5},
+      "expected": {"total_kg": 113.8952, "load_kg": 113.8952}
+    },
+    {
+      "name": "weighted bodyweight with RPE: total = added + bodyweight, shown back as added",
+      "load_kind": "weighted_bodyweight",
+      "set": {"id": "e6", "exercise_id": "ex", "set_type": "working", "load_kg": 30, "bodyweight_kg": 70, "reps": 5, "rpe": 9},
+      "expected": {"total_kg": 119.4743, "load_kg": 49.4743}
+    },
+    {
+      "name": "weighted bodyweight, no RPE: Epley on total mass",
+      "load_kind": "weighted_bodyweight",
+      "set": {"id": "e7", "exercise_id": "ex", "set_type": "working", "load_kg": 20, "bodyweight_kg": 75, "reps": 8},
+      "expected": {"total_kg": 120.3333, "load_kg": 45.3333}
+    },
+    {
+      "name": "assisted, no RPE: total = bodyweight - assistance, shown back as assistance",
+      "load_kind": "assisted",
+      "set": {"id": "e8", "exercise_id": "ex", "set_type": "working", "load_kg": 25, "bodyweight_kg": 70, "reps": 6},
+      "expected": {"total_kg": 54.0, "load_kg": 16.0}
+    },
+    {
+      "name": "assisted with RPE: a negative assistance means added load would be needed",
+      "load_kind": "assisted",
+      "set": {"id": "e9", "exercise_id": "ex", "set_type": "working", "load_kg": 10, "bodyweight_kg": 80, "reps": 4, "rpe": 7.5},
+      "expected": {"total_kg": 84.9515, "load_kg": -4.9515}
+    },
+    {
+      "name": "bodyweight only, no RPE: total = bodyweight, shown back as added",
+      "load_kind": "bodyweight",
+      "set": {"id": "e10", "exercise_id": "ex", "set_type": "working", "bodyweight_kg": 72, "reps": 10},
+      "expected": {"total_kg": 96.0, "load_kg": 24.0}
+    },
+    {
+      "name": "bodyweight only, 10 reps @ 6: the far corner of the chart (62.6%)",
+      "load_kind": "bodyweight",
+      "set": {"id": "e11", "exercise_id": "ex", "set_type": "working", "bodyweight_kg": 72, "reps": 10, "rpe": 6},
+      "expected": {"total_kg": 115.016, "load_kg": 43.016}
+    },
+    {
+      "name": "11 reps do not count",
+      "load_kind": "external",
+      "set": {"id": "e12", "exercise_id": "ex", "set_type": "working", "load_kg": 60, "reps": 11},
+      "expected": null
+    },
+    {
+      "name": "12 reps with an RPE do not count",
+      "load_kind": "external",
+      "set": {"id": "e13", "exercise_id": "ex", "set_type": "working", "load_kg": 60, "reps": 12, "rpe": 9},
+      "expected": null
+    },
+    {
+      "name": "0 reps do not count",
+      "load_kind": "external",
+      "set": {"id": "e14", "exercise_id": "ex", "set_type": "working", "load_kg": 60, "reps": 0},
+      "expected": null
+    },
+    {
+      "name": "timed Exercises have no e1RM",
+      "load_kind": "timed",
+      "set": {"id": "e15", "exercise_id": "ex", "set_type": "working", "load_kg": 0, "duration_s": 20},
+      "expected": null
+    }
+  ],
+  "e1rm_errors": [
+    {
+      "name": "RPE below 6",
+      "load_kind": "external",
+      "set": {"id": "x1", "exercise_id": "ex", "set_type": "working", "load_kg": 100, "reps": 3, "rpe": 5.5}
+    },
+    {
+      "name": "RPE above 10",
+      "load_kind": "external",
+      "set": {"id": "x2", "exercise_id": "ex", "set_type": "working", "load_kg": 100, "reps": 3, "rpe": 10.5}
+    },
+    {
+      "name": "RPE not on a half step",
+      "load_kind": "external",
+      "set": {"id": "x3", "exercise_id": "ex", "set_type": "working", "load_kg": 100, "reps": 3, "rpe": 7.25}
+    },
+    {
+      "name": "weighted bodyweight without a bodyweight",
+      "load_kind": "weighted_bodyweight",
+      "set": {"id": "x4", "exercise_id": "ex", "set_type": "working", "load_kg": 20, "reps": 3}
+    },
+    {
+      "name": "assisted without a bodyweight",
+      "load_kind": "assisted",
+      "set": {"id": "x5", "exercise_id": "ex", "set_type": "working", "load_kg": 20, "reps": 3}
+    }
+  ],
+  "personal_records": [
+    {
+      "name": "external Training PR: exclusions (warm-up, Uncounted Set, later Drop Set steps, over 10 reps) and ties",
+      "exercise_id": "ex-squat",
+      "load_kind": "external",
+      "sets": [
+        {"id": "w1", "exercise_id": "ex-squat", "set_type": "warmup", "load_kg": 50, "reps": 2},
+        {"id": "s1", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 100, "reps": 5},
+        {"id": "s2", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 110, "reps": 3, "rpe": 8},
+        {"id": "s3", "exercise_id": "ex-squat", "set_type": "amrap", "load_kg": 90, "reps": 10},
+        {"id": "s4", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 120, "reps": 5, "uncounted": true},
+        {"id": "s5", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 100, "reps": 12},
+        {"id": "s6", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 105, "reps": 5},
+        {"id": "s7", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 105, "reps": 5},
+        {"id": "d1", "exercise_id": "ex-squat", "set_type": "drop", "drop_step": 0, "load_kg": 80, "reps": 8},
+        {"id": "d2", "exercise_id": "ex-squat", "set_type": "drop", "drop_step": 1, "load_kg": 70, "reps": 9}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 3, "load_kg": 110, "set_id": "s2"},
+          {"reps": 5, "load_kg": 105, "set_id": "s6"},
+          {"reps": 8, "load_kg": 80, "set_id": "d1"},
+          {"reps": 10, "load_kg": 90, "set_id": "s3"}
+        ],
+        "best_e1rm": {"set_id": "s2", "total_kg": 127.4623, "load_kg": 127.4623},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "weighted bodyweight: rep maxes on added load, best e1RM on total mass, Good Lifts feed e1RM but not rep maxes, No Lifts and Variations ignored",
+      "exercise_id": "ex-pullup",
+      "load_kind": "weighted_bodyweight",
+      "sets": [
+        {"id": "p1", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 30, "bodyweight_kg": 70, "reps": 3},
+        {"id": "p2", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 32.5, "bodyweight_kg": 68, "reps": 3},
+        {"id": "p3", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 20, "bodyweight_kg": 74, "reps": 5, "rpe": 9},
+        {"id": "v1", "exercise_id": "ex-pullup-pause", "set_type": "working", "load_kg": 50, "bodyweight_kg": 70, "reps": 1},
+        {"id": "c1", "exercise_id": "ex-pullup", "set_type": "attempt", "attempt_result": "good", "load_kg": 42.5, "bodyweight_kg": 70, "reps": 1},
+        {"id": "c2", "exercise_id": "ex-pullup", "set_type": "attempt", "attempt_result": "good", "load_kg": 45, "bodyweight_kg": 70, "reps": 1},
+        {"id": "c3", "exercise_id": "ex-pullup", "set_type": "attempt", "attempt_result": "no", "load_kg": 50, "bodyweight_kg": 70, "reps": 1}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 3, "load_kg": 32.5, "set_id": "p2"},
+          {"reps": 5, "load_kg": 20, "set_id": "p3"}
+        ],
+        "best_e1rm": {"set_id": "c2", "total_kg": 115.0, "load_kg": 45.0},
+        "competition_pr": {"set_id": "c2", "load_kg": 45},
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "weighted bodyweight: best e1RM is chosen on total mass, even when its added load is lower",
+      "exercise_id": "ex-pullup",
+      "load_kind": "weighted_bodyweight",
+      "sets": [
+        {"id": "p1", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 30, "bodyweight_kg": 70, "reps": 3},
+        {"id": "p2", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 32.5, "bodyweight_kg": 68, "reps": 3},
+        {"id": "p3", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 20, "bodyweight_kg": 74, "reps": 5, "rpe": 9}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 3, "load_kg": 32.5, "set_id": "p2"},
+          {"reps": 5, "load_kg": 20, "set_id": "p3"}
+        ],
+        "best_e1rm": {"set_id": "p3", "total_kg": 112.3059, "load_kg": 38.3059},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "a Variation keeps its own PRs and the parent's sets do not feed it",
+      "exercise_id": "ex-pullup-pause",
+      "load_kind": "weighted_bodyweight",
+      "sets": [
+        {"id": "p1", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 60, "bodyweight_kg": 70, "reps": 1},
+        {"id": "v1", "exercise_id": "ex-pullup-pause", "set_type": "working", "load_kg": 50, "bodyweight_kg": 70, "reps": 1}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 1, "load_kg": 50, "set_id": "v1"}
+        ],
+        "best_e1rm": {"set_id": "v1", "total_kg": 120.0, "load_kg": 50.0},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "assisted: least assistance per rep count, warm-ups and Uncounted Sets excluded",
+      "exercise_id": "ex-assisted-dip",
+      "load_kind": "assisted",
+      "sets": [
+        {"id": "a1", "exercise_id": "ex-assisted-dip", "set_type": "working", "load_kg": 20, "bodyweight_kg": 70, "reps": 5},
+        {"id": "a2", "exercise_id": "ex-assisted-dip", "set_type": "working", "load_kg": 15, "bodyweight_kg": 70, "reps": 5},
+        {"id": "a3", "exercise_id": "ex-assisted-dip", "set_type": "warmup", "load_kg": 10, "bodyweight_kg": 70, "reps": 5},
+        {"id": "a4", "exercise_id": "ex-assisted-dip", "set_type": "working", "load_kg": 25, "bodyweight_kg": 70, "reps": 8},
+        {"id": "a5", "exercise_id": "ex-assisted-dip", "set_type": "working", "load_kg": 5, "bodyweight_kg": 70, "reps": 3, "uncounted": true},
+        {"id": "a6", "exercise_id": "ex-assisted-dip", "set_type": "working", "load_kg": 15, "bodyweight_kg": 70, "reps": 5}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 5, "load_kg": 15, "set_id": "a2"},
+          {"reps": 8, "load_kg": 25, "set_id": "a4"}
+        ],
+        "best_e1rm": {"set_id": "a2", "total_kg": 64.1667, "load_kg": 5.8333},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "bodyweight only: rep maxes at load 0, over 10 reps excluded",
+      "exercise_id": "ex-dip",
+      "load_kind": "bodyweight",
+      "sets": [
+        {"id": "b1", "exercise_id": "ex-dip", "set_type": "working", "bodyweight_kg": 72, "reps": 10},
+        {"id": "b2", "exercise_id": "ex-dip", "set_type": "working", "bodyweight_kg": 74, "reps": 6, "rpe": 8},
+        {"id": "b3", "exercise_id": "ex-dip", "set_type": "working", "bodyweight_kg": 72, "reps": 15},
+        {"id": "b4", "exercise_id": "ex-dip", "set_type": "working", "bodyweight_kg": 72, "reps": 10}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 6, "load_kg": 0, "set_id": "b2"},
+          {"reps": 10, "load_kg": 0, "set_id": "b1"}
+        ],
+        "best_e1rm": {"set_id": "b1", "total_kg": 96.0, "load_kg": 24.0},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "timed: longest hold per load, no rep maxes or e1RM",
+      "exercise_id": "ex-lever",
+      "load_kind": "timed",
+      "sets": [
+        {"id": "t1", "exercise_id": "ex-lever", "set_type": "working", "load_kg": 0, "duration_s": 12},
+        {"id": "t2", "exercise_id": "ex-lever", "set_type": "working", "load_kg": 0, "duration_s": 15},
+        {"id": "t3", "exercise_id": "ex-lever", "set_type": "working", "load_kg": 5, "duration_s": 8},
+        {"id": "t4", "exercise_id": "ex-lever", "set_type": "working", "load_kg": 5, "duration_s": 10, "uncounted": true},
+        {"id": "t5", "exercise_id": "ex-lever", "set_type": "warmup", "load_kg": 5, "duration_s": 20},
+        {"id": "t6", "exercise_id": "ex-lever", "set_type": "working", "load_kg": 0, "duration_s": 15},
+        {"id": "t7", "exercise_id": "ex-lever-tuck", "set_type": "working", "load_kg": 0, "duration_s": 40}
+      ],
+      "expected": {
+        "rep_maxes": [],
+        "best_e1rm": null,
+        "competition_pr": null,
+        "longest_holds": [
+          {"load_kg": 0, "duration_s": 15, "set_id": "t2"},
+          {"load_kg": 5, "duration_s": 8, "set_id": "t3"}
+        ]
+      }
+    },
+    {
+      "name": "external Competition PR: best Good Lift, tracked apart from the Training PR",
+      "exercise_id": "ex-squat",
+      "load_kind": "external",
+      "sets": [
+        {"id": "t1", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 185, "reps": 1, "rpe": 10},
+        {"id": "c1", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 180, "reps": 1},
+        {"id": "c2", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 190, "reps": 1},
+        {"id": "c3", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "no", "load_kg": 200, "reps": 1}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 1, "load_kg": 185, "set_id": "t1"}
+        ],
+        "best_e1rm": {"set_id": "c2", "total_kg": 190.0, "load_kg": 190.0},
+        "competition_pr": {"set_id": "c2", "load_kg": 190},
+        "longest_holds": []
+      }
+    },
+    {
+      "name": "no sets",
+      "exercise_id": "ex-squat",
+      "load_kind": "external",
+      "sets": [],
+      "expected": {
+        "rep_maxes": [],
+        "best_e1rm": null,
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    }
+  ]
+}
