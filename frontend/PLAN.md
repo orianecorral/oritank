@@ -42,3 +42,36 @@ frontend/
 ## Out of this issue
 
 Catalog, logging and sync data, and charts. The Lighthouse PWA audit no longer exists (removed in Lighthouse 12), so installability is checked by the E2E test (manifest + service worker + offline reload) instead.
+
+All five decisions were accepted by the athlete. React Router resolved to v8, the current major at the pin date; it's the same library-mode API.
+
+## Status
+
+- [x] Steps 1–9 built test-first.
+  - **28 unit and component tests** pass. Lint and typecheck are clean, and the production build passes.
+  - **Playwright (Pixel 7):** manifest and icons valid; offline start after the service worker installs.
+  - **Full stack:** real backend + embedded Postgres + built app. Sign in → change language → the reload keeps English → sign out → protected route redirects. All 3 pass.
+- [x] **Backend:** routes moved under `/api` (F1); docs at `/api/docs`. Backend: 59 tests pass.
+- [x] **PWA icons** are original artwork drawn by `scripts/make_icons.py` (a barbell); no third-party art.
+
+## Security pass
+
+| # | Severity | Finding | Status |
+|---|---|---|---|
+| 1 | Critical (dev only) | `cross-spawn` 7.0.6 (via eslint, workbox-build): command injection on Windows (GHSA-ghv9-86vm-4v8m and others). | **Fixed**: `overrides` pins 7.1.2, released 2026-11-29, newer than the two-week rule allows; accepted because it's the fix. `npm audit` no longer reports it. |
+| 2 | Moderate (build only) | `glob` / `minimatch` under vite-plugin-pwa → workbox-build: ReDoS / DoS. | Open. The only fix downgrades vite-plugin-pwa to 1.x (major). Build-time only, with no untrusted input. Revisit when the plugin updates. |
+| 3 | Low | No Content-Security-Policy yet. | Open. Set it at the first deploy, on the server that serves the app. |
+| 4 | Info | Sign-out clears the query cache, but the Dexie database stays on the device. | Intended for now. The sync issue adds the "unsynced changes" guard on sign-out. |
+
+Checked and fine:
+- **XSS:** React escapes all output, and there is no `dangerouslySetInnerHTML`. Language codes are whitelisted before being set on `<html lang>`.
+- **Passwords:** never stored. The fields use `autocomplete` hints.
+- **Navigation:** login always lands on `/workout` (no open redirect).
+- **Service worker:** precaches the app shell only. `/api` is excluded from the navigation fallback, and there is no runtime caching.
+- **Session expiry:** any 401 clears the cached Account and returns to the login page.
+
+## Test pass
+
+- **Coverage** (unit/component, `src/**`): 95.7% → 97.1% of lines.
+- **Tests added:** `useMe` surfacing server errors, and storage status in both states.
+- **Not unit-tested:** `main.tsx` (the entry point); the Playwright runs exercise it.

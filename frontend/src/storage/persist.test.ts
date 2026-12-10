@@ -36,3 +36,12 @@ describe("persistent storage", () => {
     await expect(storageStatus()).resolves.toBe("unknown");
   });
 });
+
+describe("storage status", () => {
+  it("reports persisted and not-persisted", async () => {
+    stubStorage(true, true);
+    await expect(storageStatus()).resolves.toBe("persisted");
+    stubStorage(false, true);
+    await expect(storageStatus()).resolves.toBe("not-persisted");
+  });
+});
