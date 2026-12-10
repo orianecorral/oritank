@@ -1,22 +1,46 @@
 import { useQuery } from "@tanstack/react-query";
 import { Unauthenticated, api } from "../api/client";
+import { CATALOG_META_KEY } from "../catalog/sync";
+import { type LocalDb, localDb } from "../db/local";
 
 export type Me = { account_id: string; email: string; athlete_id: string };
 
 export const ME_KEY = ["me"] as const;
+export const ME_META_KEY = "me";
 
-/** The signed-in Account, or null when signed out. */
+/**
+ * The signed-in Account, or null when signed out.
+ *
+ * The last Account the server confirmed is remembered on the phone, so the app still opens
+ * offline (or while the server is down). Only a 401 signs the phone out.
+ */
 export function useMe() {
   return useQuery({
     queryKey: ME_KEY,
-    queryFn: async () => {
+    queryFn: async (): Promise<Me | null> => {
       try {
-        return await api.get<Me>("/auth/me");
+        const me = await api.get<Me>("/auth/me");
+        await localDb.meta.put({ key: ME_META_KEY, value: me });
+        return me;
       } catch (error) {
-        if (error instanceof Unauthenticated) return null;
+        if (error instanceof Unauthenticated) {
+          await forgetAccount(localDb);
+          return null;
+        }
+        const remembered = (await localDb.meta.get(ME_META_KEY))?.value as Me | undefined;
+        if (remembered) return remembered;
         throw error;
       }
     },
     staleTime: 5 * 60_000,
+    networkMode: "always", // offline falls back to the remembered Account instead of pausing
+  });
+}
+
+/** Drop everything on the phone that belongs to the signed-out Athlete. */
+export async function forgetAccount(db: LocalDb): Promise<void> {
+  await db.transaction("rw", db.meta, db.catalogExercises, async () => {
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY]);
+    await db.catalogExercises.clear();
   });
 }

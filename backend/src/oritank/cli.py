@@ -41,6 +41,17 @@ def _create_account(args, read_password, session: Session) -> int:
     return 0
 
 
+def _seed_catalog(session: Session) -> int:
+    from oritank.catalog.seeding import load_packaged_seed, seed_catalog
+
+    seed = load_packaged_seed()
+    counts = seed_catalog(session, seed)
+    session.commit()
+    summary = ", ".join(f"{n} {k}" for k, n in counts.items())
+    print(f"Catalog {seed['version']}: {summary}.")
+    return 0
+
+
 def _dev_db(args) -> int:  # pragma: no cover - starts a long-lived local server
     import pgserver
     import psycopg
@@ -65,18 +76,25 @@ def main(
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("create-account", help="create an Account and its Athlete")
     create.add_argument("--email", required=True)
+    sub.add_parser("seed-catalog", help="load or refresh the shared Exercise Catalog")
     dev = sub.add_parser("dev-db", help="start an embedded Postgres for local development")
     dev.add_argument("--data-dir", default=".devdb")
     args = parser.parse_args(argv)
 
     if args.command == "dev-db":  # pragma: no cover
         return _dev_db(args)
+
+    def run(session: Session) -> int:
+        if args.command == "seed-catalog":
+            return _seed_catalog(session)
+        return _create_account(args, read_password, session)
+
     if session_factory is not None:
-        return _create_account(args, read_password, session_factory())
+        return run(session_factory())
     from oritank.db import get_engine  # pragma: no cover
 
     with Session(get_engine()) as session:  # pragma: no cover
-        return _create_account(args, read_password, session)
+        return run(session)
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import "fake-indexeddb/auto";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
+import { localDb } from "../db/local";
 import i18n from "../i18n";
 import { backend, server } from "./server";
 
@@ -21,6 +22,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   backend.reset();
+  await Promise.all(localDb.tables.map((table) => table.clear()));
   await i18n.changeLanguage("fr");
 });
 afterEach(() => {

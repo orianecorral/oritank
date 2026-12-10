@@ -6,6 +6,8 @@ import { api } from "../api/client";
 import { type AthleteSettings, useSaveSettings, useSettings } from "../auth/settings";
 import { LANGUAGES, setLanguage } from "../i18n";
 import { storageStatus } from "../storage/persist";
+import { forgetAccount } from "../auth/useMe";
+import { localDb } from "../db/local";
 
 const STORAGE_KEYS = {
   persisted: "settings.storagePersisted",
@@ -70,6 +72,7 @@ export function SettingsPage() {
 
   async function signOut() {
     await api.post("/auth/logout");
+    await forgetAccount(localDb);
     queryClient.clear();
     navigate("/login", { replace: true });
   }
