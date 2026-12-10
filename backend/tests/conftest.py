@@ -85,4 +85,4 @@ def app(db):
 
 @pytest.fixture
 def client(app) -> TestClient:
-    return TestClient(app)
+    return TestClient(app, base_url="https://testserver")
