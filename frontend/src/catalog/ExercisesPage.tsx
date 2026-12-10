@@ -86,9 +86,13 @@ export function ExercisesPage() {
       {attribution && (
         <p className="pt-4 text-xs text-muted">
           {t("exercises.attribution")}{" "}
-          <a href={attribution.repository} className="underline" target="_blank" rel="noreferrer">
-            {attribution.dataset}
-          </a>{" "}
+          {attribution.repository.startsWith("https://") ? (
+            <a href={attribution.repository} className="underline" target="_blank" rel="noreferrer">
+              {attribution.dataset}
+            </a>
+          ) : (
+            <span>{attribution.dataset}</span>
+          )}{" "}
           ({attribution.licence})
         </p>
       )}

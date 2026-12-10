@@ -74,6 +74,17 @@ describe("Exercises tab", () => {
     expect(screen.queryByText(/connexion/i)).not.toBeInTheDocument();
   });
 
+  it("only links the attribution to an https URL", async () => {
+    backend.catalog = {
+      version: "v1",
+      attribution: { ...ATTRIBUTION, repository: "javascript:alert(1)" },
+      exercises: CATALOG,
+    };
+    renderApp("/exercises");
+    await waitFor(() => expect(results()).toHaveLength(5));
+    expect(screen.getByText(/exercises-dataset/).closest("a")).toBeNull();
+  });
+
   it("explains that the catalog needs one online visit", async () => {
     backend.catalogOffline = true;
     renderApp("/exercises");

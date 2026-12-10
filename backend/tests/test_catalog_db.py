@@ -163,3 +163,11 @@ def test_the_cli_seeds_the_packaged_catalog(db, capsys):
     out = capsys.readouterr().out
     assert "inserted" in out and load_packaged_seed()["version"] in out
     assert db.scalar(select(func.count()).select_from(Exercise)) > 1000
+
+
+def test_reseeding_moves_a_variation_to_a_new_parent(db):
+    seed_catalog(db, make_seed(BENCH, SQUAT, PAUSE))
+    moved = dict(PAUSE, parent_id=BENCH["id"])
+    counts = seed_catalog(db, make_seed(BENCH, SQUAT, moved, version="v2"))
+    assert counts["updated"] == 1
+    assert db.get(Exercise, uuid.UUID(PAUSE["id"])).parent_id == uuid.UUID(BENCH["id"])

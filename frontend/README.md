@@ -25,8 +25,8 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in test also runs when a
-backend is up on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in and offline-catalog tests also run when a
+backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
 ## Rules
@@ -38,7 +38,10 @@ backend is up on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account
 - **Local database.** `src/db/local.ts` is the phone's Dexie database. Never edit a shipped
   `version(n)`; add `version(n + 1)` and bump `SCHEMA_VERSION`. Rows use the server's UUIDs.
 - **The service worker caches the app shell only, never `/api`.** Data offline is the sync
-  layer's job.
+  layer's job: the Exercise Catalog lives in Dexie (`catalogExercises`) and is revalidated
+  with `If-None-Match` on app open. The last confirmed Account is remembered there too, so a
+  signed-in phone opens offline; only a 401 or signing out forgets it (and the cached catalog).
+- **Queries that read Dexie use `networkMode: "always"`**, or TanStack Query pauses them offline.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

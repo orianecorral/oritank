@@ -256,3 +256,7 @@ def test_an_alias_equal_to_its_own_name_is_dropped(seed):
 )
 def test_transitions_into_a_hold_are_not_timed(name, kind):
     assert build.load_kind(name, "body weight") == kind
+
+
+def test_muscle_up_names_get_the_mu_tag():
+    assert build.tags("ring muscle-up transition", "upper arms") == ["MU", "Upper"]
