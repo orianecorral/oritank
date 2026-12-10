@@ -1,0 +1,139 @@
+# oritank
+
+A personal training log for streetlifting and powerlifting. It plans what to lift, records what was lifted, and judges recorded lifts against competition rules.
+
+## Language
+
+### Planning
+
+**Program**:
+A planned sequence of **Sessions** the **Athlete** intends to follow.
+_Avoid_: Prog (ambiguous with **Progress**), plan, routine
+
+**Session**:
+One planned training day within a **Program**: an ordered list of **Exercises** with target sets, reps and load.
+_Avoid_: Routine, template
+
+**Program Import**:
+Turning a training-split spreadsheet into a **Program** exactly as written, after the **Athlete** reviews anything that couldn't be read.
+_Avoid_: Upload, sync
+
+**Program Generation**:
+Drafting a new **Program** from the **Athlete**'s past Programs, **Progress** and a conversation about their goals.
+_Avoid_: Auto-program, AI coach
+
+**Week**:
+One numbered week of a **Program**, holding its **Sessions**. It may carry a phase label such as build, peak or taper.
+
+**Prescription**:
+One planned **Exercise** within a **Session**: sets, reps or a rep range, and an intensity given as % of **Reference Max**, RPE or kg, plus any AMRAP, per-side, **EMOM** or **Superset** marking.
+_Avoid_: Target, line, row
+
+**Reference Max**:
+The max the **Athlete** sets for an **Exercise**, against which percentage **Prescriptions** are worked out. For weighted bodyweight Exercises the percentage applies to total mass.
+_Avoid_: 1RM (when you mean this set value), training max
+
+**Attempt Plan**:
+The planned opener, second and third **Attempts** per **Competition Lift** for a target **Competition**, with the Athlete's decision rules as written.
+_Avoid_: Attempt selection, comp plan
+
+**Exercise Schema**:
+The demonstration media for an **Exercise**: a short video, animation or drawing. A **Variation** without its own uses its parent's.
+_Avoid_: Human schema, illustration, GIF
+
+**Exercise Sheet**:
+The reference page for an **Exercise**: its **Exercise Schema**, primary and secondary muscles, steps, and common mistakes. For a **Competition Lift** it also shows the **Ruleset** criteria.
+_Avoid_: Fiche, exercise detail
+
+**Exercise Tag**:
+A label such as Upper, Lower, Back, Pull ups or MU that groups **Exercises** so they are easier to find. An Exercise can carry several.
+_Avoid_: Category (it is not exclusive), body part
+
+**Alias**:
+Another name that points to an **Exercise**, such as "CU" or "tractions lestées". The Athlete's display names and confirmed import spellings all become Aliases.
+_Avoid_: Synonym, nickname
+
+**Exercise Catalog**:
+Every **Exercise** the **Athlete** can plan or log: a seeded library of common Exercises plus the Athlete's own custom Exercises and **Variations**.
+_Avoid_: Exercise library, database
+
+### Logging
+
+**Athlete**:
+The person who trains and whose **Workouts** are logged. There is one Athlete for now; there may be several later.
+_Avoid_: User, lifter
+
+**Account**:
+The login someone signs in with. It is separate from the **Athlete** whose training it holds; in v1 each Account has exactly one Athlete.
+_Avoid_: User, profile
+
+**Workout**:
+What the **Athlete** actually did on a given day, as logged sets of weight × reps. A Workout may follow a **Session**, or it may be ad hoc.
+_Avoid_: Session (that is the plan, not the record)
+
+**Exercise**:
+A movement that can be planned or logged and that has its own PRs. Weighted pull-up and weighted chin-up are therefore two Exercises.
+_Avoid_: Movement, lift (when you mean any exercise)
+
+**Training PR**:
+The **Athlete**'s best logged performance on an **Exercise** in a normal **Workout**.
+_Avoid_: PR (on its own; say which kind)
+
+**Competition PR**:
+The **Athlete**'s best successful attempt on a **Competition Lift** at a meet. It is tracked separately from the **Training PR**, and either can be the higher one.
+_Avoid_: Meet PR, total
+
+**Total**:
+The sum of the **Athlete**'s best successful **Attempt** on each **Competition Lift** of a **Ruleset** within one **Competition**. An estimated Total adds up current estimated maxes instead.
+_Avoid_: Score, points
+
+**Competition**:
+A **Workout** held at a meet under a federation's **Ruleset**. Its lifts are recorded as **Attempts**, not sets.
+_Avoid_: Meet, comp
+
+**Attempt**:
+One numbered try (1st, 2nd or 3rd) at a **Competition Lift** during a **Competition**, judged Good Lift or No Lift.
+_Avoid_: Set (in a Competition)
+
+**Weigh-in**:
+A recorded bodyweight with its date. Each **Workout** uses the most recent Weigh-in to turn added or assisted load into total load.
+_Avoid_: Bodyweight entry
+
+**Drop Set**:
+A single set in which the load is lowered step by step without rest, used for volume.
+
+**Superset**:
+Two **Exercises** performed back to back as one unit within a **Session** or **Workout**.
+
+**EMOM**:
+A timed block where a set starts at the top of every minute for a fixed number of minutes.
+_Avoid_: Interval (too general)
+
+**Variation**:
+An **Exercise** that modifies a parent Exercise, such as pause squat or high-bar squat as Variations of squat. It has its own PRs. A tempo or a pause becomes a Variation only when it is fixed and repeated.
+_Avoid_: Accessory, modifier
+
+**Uncounted Set**:
+A logged set that does not meet the standard, typically because of bad form. It stays in history but is left out of PRs and e1RM.
+_Avoid_: Bad set, invalid set
+
+**Progress**:
+How the **Athlete**'s logged performance changes over time: PRs and estimated maxes per **Exercise**.
+_Avoid_: Prog, gains
+
+### Judging
+
+**Competition Lift**:
+An **Exercise** that has a **Ruleset** to judge it against. Streetlifting lifts come first.
+_Avoid_: Main lift
+
+**Ruleset**:
+A federation's written standard for what makes a **Competition Lift** valid. The first Rulesets are Final Rep and FNSL.
+_Avoid_: Rules, standards
+
+**Lift Video**:
+A recording attached to one logged set or **Attempt**. It is kept for replay now and judged by **Verdicts** later.
+
+**Verdict**:
+Whether a **Lift Video** shows a valid rep under a **Ruleset**: Rep or No Rep, with the rule that caused a No Rep.
+_Avoid_: Judgment, score
