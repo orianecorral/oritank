@@ -1,0 +1,76 @@
+"""Server commands. There is no signup screen: Accounts are created here."""
+
+import argparse
+import getpass
+import sys
+from collections.abc import Callable
+
+from sqlalchemy.orm import Session
+
+from oritank import accounts
+
+
+def _create_account(args, read_password, session: Session) -> int:
+    password = read_password("Password: ")
+    if password != read_password("Repeat password: "):
+        print("Passwords do not match.", file=sys.stderr)
+        return 1
+    try:
+        accounts.create_account(session, args.email, password)
+    except accounts.EmailTaken:
+        print("An account with this email already exists.", file=sys.stderr)
+        return 1
+    except accounts.InvalidEmail:
+        print("That email address is not valid.", file=sys.stderr)
+        return 1
+    except accounts.WeakPassword:
+        print(
+            f"The password needs at least {accounts.MIN_PASSWORD_LENGTH} characters.",
+            file=sys.stderr,
+        )
+        return 1
+    session.commit()
+    print(f"Account created for {accounts.normalise_email(args.email)}.")
+    return 0
+
+
+def _dev_db(args) -> int:  # pragma: no cover - starts a long-lived local server
+    import pgserver
+    import psycopg
+
+    srv = pgserver.get_server(args.data_dir, cleanup_mode=None)
+    uri = srv.get_uri()
+    with psycopg.connect(uri, autocommit=True) as conn:
+        if not conn.execute("SELECT 1 FROM pg_database WHERE datname = 'oritank'").fetchone():
+            conn.execute("CREATE DATABASE oritank")
+    url = uri.rpartition("/")[0].replace("postgresql://", "postgresql+psycopg://", 1)
+    print(f"ORITANK_DATABASE_URL={url}/oritank")
+    return 0
+
+
+def main(
+    argv: list[str] | None = None,
+    *,
+    read_password: Callable[[str], str] = getpass.getpass,
+    session_factory: Callable[[], Session] | None = None,
+) -> int:
+    parser = argparse.ArgumentParser(prog="oritank")
+    sub = parser.add_subparsers(dest="command", required=True)
+    create = sub.add_parser("create-account", help="create an Account and its Athlete")
+    create.add_argument("--email", required=True)
+    dev = sub.add_parser("dev-db", help="start an embedded Postgres for local development")
+    dev.add_argument("--data-dir", default=".devdb")
+    args = parser.parse_args(argv)
+
+    if args.command == "dev-db":  # pragma: no cover
+        return _dev_db(args)
+    if session_factory is not None:
+        return _create_account(args, read_password, session_factory())
+    from oritank.db import get_engine  # pragma: no cover
+
+    with Session(get_engine()) as session:  # pragma: no cover
+        return _create_account(args, read_password, session)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())
