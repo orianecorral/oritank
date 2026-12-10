@@ -1,0 +1,255 @@
+<title>Exercise Schemas Prototype</title>
+<meta name="claude:search" content="A throwaway prototype of 3D exercise schemas for a strength-training app: a clay-style mannequin animates a weighted chin-up, weighted dip and back squat, with technique cues and a live competition-rule check. Three switchable layouts: a rotatable 3D stage, a strip of key positions, and the figure embedded in a workout session card. Like a Blender render of a fitness exercise guide.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a showpiece: a coach's demo in a dark studio
+   IDEA a Blender clay render on a turntable: matte figure, warm key light, orange rim, working muscles glowing
+   PICTURE the animated 3D mannequin doing the lift, with the rule line it is judged against
+   COLOUR fixed dark studio (one visual world): #111215 ground, clay #d9d3c9, signal orange #ff6a3d, green #3ccf7e for a passed rule
+   TYPE Archivo condensed heavy for titles and numbers + Inter
+   LAYOUT one column capped at 760px; the stage takes ~60% of the first screen; cues sit under it; switcher pill at the bottom */
+:root{color-scheme:dark;--bg:#111215;--ink:#f1efe9;--mute:#9da0a8;--line:#2a2c32;--panel:#1a1b20;--go:#ff6a3d;--ok:#3ccf7e}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:760px;margin:0 auto;padding:18px max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif;font-stretch:80%;letter-spacing:-.02em}
+h1{font-size:34px;line-height:1.05;margin:2px 0 4px;font-weight:850}
+h3{font-size:20px;margin:0;font-weight:800}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.proto{font-size:13px;color:var(--mute);margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.tabs button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:9px 13px;font:600 14px Inter;min-height:42px;cursor:pointer}
+.tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stage{position:relative;height:min(62vh,560px);min-height:340px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#24252c,#0d0e11);touch-action:none}
+#host canvas{display:block;width:100%!important;height:100%!important}
+.over{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.badge{font:700 13px Inter;padding:6px 10px;border-radius:99px;background:rgb(0 0 0/.55);border:1px solid #3a3c44;white-space:nowrap}
+.badge.ok{border-color:var(--ok);color:var(--ok)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.ctrl input[type=range]{flex:1 1 160px;accent-color:var(--go);height:40px}
+.cues{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.cues li{padding:10px 12px;border-radius:10px;border:1px solid var(--line);color:var(--mute);font-size:15px;transition:background .2s,color .2s}
+.cues li.on{background:color-mix(in srgb,var(--go) 16%,transparent);border-color:var(--go);color:var(--ink)}
+.cues b{font-family:Archivo;font-stretch:85%;color:var(--go);margin-right:6px}
+.strip{height:330px}
+.labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.labels div{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+.labels b{display:block;font:800 16px Archivo;font-stretch:85%}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0;background:var(--panel)}
+.open{border-color:var(--go)}
+.ex{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;align-items:center}
+.thumb{height:150px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#24252c,#0d0e11);cursor:pointer;position:relative}
+.thumb span{position:absolute;bottom:4px;right:6px;font-size:11px;color:var(--mute)}
+.mini{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.mini img{width:56px;height:56px;border-radius:10px;display:block;background:#0d0e11}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips span{border:1.5px dashed #5b5e66;border-radius:9px;padding:5px 8px;font:800 14px Archivo;font-stretch:85%;white-space:nowrap}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:4px;background:#000;color:#fff;border-radius:99px;padding:5px;box-shadow:0 6px 20px rgb(0 0 0/.5);border:1px solid #555}
+.bar button{background:#2a2a2a;color:#fff;border:0;border-radius:99px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.bar span{font:600 13px Inter;padding:0 10px;white-space:nowrap}
+#load{padding:40px 0;color:var(--mute)}
+</style>
+
+<div class="wrap">
+ <p class="proto">Prototype · Exercise Schemas · sample data</p>
+ <h1>Exercise Schemas</h1>
+ <p class="sub">A clay mannequin, lit like a Blender render, doing the lift you're about to log. The glowing parts are the main working muscles; the orange line is what the judge looks at.</p>
+ <div class="tabs" id="tabs"></div>
+ <div id="app"><p id="load">Loading the 3D engine…</p></div>
+</div>
+<div class="bar"><button data-act="vprev" aria-label="Previous variant">‹</button><span id="vlabel">A</span><button data-act="vnext" aria-label="Next variant">›</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D=Math.PI/180,T=THREE;
+const VARS=[['a','3D stage'],['b','Key positions'],['c','In the Session']];
+let V=(location.hash.slice(1)||'a');if(!VARS.some(v=>v[0]===V))V='a';
+
+/* ---------- exercises: poses are joint angles in degrees ---------- */
+const EXS={
+ chin:{n:'Weighted chin-up',pin:'hands',anchor:[0,2.3,0],ty:1.75,hot:['ua','fa','torso'],target:'4 × 3 @ +27.5 kg · RPE 8',
+  poses:{a:{lean:-4,neck:0,sh:176,shAb:6,el:4,hip:12,kn:40},b:{lean:-16,neck:-8,sh:42,shAb:10,el:140,hip:24,kn:50}},
+  keys:[[0,'a'],[.12,'a'],[.45,'b'],[.6,'b'],[1,'a']],
+  rule:{name:'Chin over bar',judged:'chin',ref:'bar'},
+  cues:[[0,.15,'Start from a dead hang, elbows locked.'],[.15,.45,'Drive the elbows down to the ribs. No kip, no leg swing.'],[.45,.62,'Chin clearly above the bar (FNSL allows about 5 cm of leeway).'],[.62,1.01,'Lower under control to full lockout before the next rep.']],
+  shots:[['Start','a',0],['Halfway','mid',.5],['Top','b',1]]},
+ dip:{n:'Weighted dip',pin:'hands',anchor:[0,1.35,0],ty:1.35,hot:['ua','torso'],target:'3 × 6 @ +15 kg',
+  poses:{a:{lean:6,neck:0,sh:0,shAb:10,el:2,hip:12,kn:75},b:{lean:30,neck:-5,sh:-65,shAb:10,el:100,hip:35,kn:85}},
+  keys:[[0,'a'],[.12,'a'],[.45,'b'],[.56,'b'],[.95,'a'],[1,'a']],
+  rule:{name:'Shoulder below elbow',judged:'shoulder',ref:'elbow'},
+  cues:[[0,.15,'Start locked out on the bars, body still.'],[.15,.45,'Lean slightly; the elbows travel back, not out.'],[.45,.6,'Shoulder goes below the top of the elbow.'],[.6,1.01,'Press to full lockout. No kick, no dip back down on the way up.']],
+  shots:[['Lockout','a',0],['Halfway','mid',.5],['Bottom','b',1]]},
+ sq:{n:'Back squat',pin:'feet',anchor:[0,.085,0],ty:.85,hot:['th','sh','pelvis'],target:'3 × 5 @ 80 kg · RPE 7',
+  poses:{a:{lean:2,neck:0,sh:-25,shAb:65,el:115,hip:0,kn:0},b:{lean:42,neck:-25,sh:-25,shAb:65,el:115,hip:100,kn:130}},
+  keys:[[0,'a'],[.12,'a'],[.45,'b'],[.52,'b'],[.9,'a'],[1,'a']],
+  rule:{name:'Hip crease below knee',judged:'hip',ref:'knee'},
+  cues:[[0,.15,'Stand tall, knees locked, bar on the upper back.'],[.15,.45,'Sit down and back in one motion. No stop on the way down (FNSL).'],[.45,.6,'Hip crease below the top of the knee.'],[.6,1.01,'Stand up without a double bounce (Final Rep) to full lockout.']],
+  shots:[['Standing','a',0],['Halfway','mid',.5],['Bottom','b',1]]}
+};
+let EXK='chin';
+let st={u:0,play:true,speed:1,view:'q'};
+
+function boot(){
+ /* ---------- renderer, scene, light ---------- */
+ const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor(0x000000,0);
+ const S=new T.Scene();
+ S.add(new T.HemisphereLight(0xcfd8ff,0x20160f,.55));
+ const key=new T.DirectionalLight(0xfff1e0,1.25);key.position.set(2.5,4.5,3);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+ Object.assign(key.shadow.camera,{left:-2,right:2,top:3,bottom:-1,near:.5,far:12});key.shadow.bias=-.0005;key.shadow.radius=4;S.add(key);
+ const rim=new T.DirectionalLight(0xff6a3d,1.1);rim.position.set(-2.5,2.5,-3);S.add(rim);
+ const fill=new T.DirectionalLight(0x9fb4ff,.25);fill.position.set(-3,1,2);S.add(fill);
+ const floor=new T.Mesh(new T.CircleGeometry(2.6,64),new T.MeshStandardMaterial({color:0x1b1c21,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+ const ring=new T.Mesh(new T.RingGeometry(1.2,1.215,96),new T.MeshBasicMaterial({color:0x2e3038}));ring.rotation.x=-Math.PI/2;ring.position.y=.002;S.add(ring);
+
+ const clay=new T.MeshStandardMaterial({color:0xd9d3c9,roughness:.6});
+ const hot=new T.MeshStandardMaterial({color:0xff7a45,roughness:.45,emissive:0x5a1a00,emissiveIntensity:.9});
+ const metal=new T.MeshStandardMaterial({color:0xa4aab3,metalness:.85,roughness:.28});
+ const dark=new T.MeshStandardMaterial({color:0x26272c,roughness:.6,metalness:.2});
+ const lineM=new T.MeshBasicMaterial({color:0xff6a3d,transparent:true,opacity:.9});
+
+ /* ---------- mannequin ---------- */
+ const shadow=m=>{m.castShadow=true;m.receiveShadow=true;return m};
+ const limb=(len,r1,r2,part,up)=>{const m=shadow(new T.Mesh(new T.CylinderGeometry(r1,r2,len,24),clay));m.position.y=up?len/2:-len/2;m.userData.part=part;return m};
+ const ball=(r,part)=>{const m=shadow(new T.Mesh(new T.SphereGeometry(r,28,18),clay));m.userData.part=part;return m};
+ const G=()=>new T.Group();
+ const body=G(),J={sh:{},el:{},hand:{},hip:{},kn:{},an:{}};
+ const pel=ball(.13,'pelvis');pel.scale.set(1.25,.8,.85);body.add(pel);
+ J.spine=G();J.spine.position.y=.04;body.add(J.spine);
+ const torso=limb(.5,.125,.165,'torso',true);torso.scale.z=.66;J.spine.add(torso);
+ J.chest=G();J.chest.position.y=.48;J.spine.add(J.chest);
+ J.neck=G();J.neck.position.y=.02;J.chest.add(J.neck);J.neck.add(limb(.09,.045,.05,'neck',true));
+ const head=ball(.105,'head');head.scale.set(.9,1.05,1);head.position.y=.17;J.neck.add(head);
+ J.chin=new T.Object3D();J.chin.position.set(0,.085,.075);J.neck.add(J.chin);
+ for(const s of[-1,1]){
+  const sh=G();sh.position.set(s*.19,-.03,0);J.chest.add(sh);sh.add(ball(.062,'ua'));sh.add(limb(.3,.055,.045,'ua'));J.sh[s]=sh;
+  const el=G();el.position.y=-.3;sh.add(el);el.add(ball(.047,'fa'));el.add(limb(.27,.045,.034,'fa'));J.el[s]=el;
+  const h=new T.Object3D();h.position.y=-.29;el.add(h);const hb=ball(.042,'hand');hb.position.y=-.29;el.add(hb);J.hand[s]=h;
+  const hp=G();hp.position.set(s*.095,-.04,0);body.add(hp);hp.add(limb(.44,.078,.055,'th'));J.hip[s]=hp;
+  const kn=G();kn.position.y=-.44;hp.add(kn);kn.add(ball(.057,'sh'));kn.add(limb(.43,.054,.04,'sh'));J.kn[s]=kn;
+  const an=G();an.position.y=-.43;kn.add(an);const ft=shadow(new T.Mesh(new T.BoxGeometry(.085,.05,.23),clay));ft.position.set(0,-.035,.065);ft.userData.part='foot';an.add(ft);J.an[s]=an;
+ }
+ S.add(body);
+ const parts=[];body.traverse(o=>{if(o.isMesh)parts.push(o)});
+ const setHot=list=>parts.forEach(m=>m.material=list.includes(m.userData.part)?hot:clay);
+
+ /* ---------- equipment ---------- */
+ const cyl=(r,l,m)=>shadow(new T.Mesh(new T.CylinderGeometry(r,r,l,24),m));
+ const eq={chin:G(),dip:G(),sq:G(),belt:G()};
+ {const b=cyl(.016,1.5,metal);b.rotation.z=Math.PI/2;b.position.y=2.3+.03;eq.chin.add(b);
+  for(const s of[-1,1]){const p=cyl(.03,2.33,dark);p.position.set(s*.75,2.33/2,0);eq.chin.add(p)}}
+ {const belt=new T.Mesh(new T.CylinderGeometry(.155,.15,.06,32,1,true),dark);belt.position.y=.03;eq.belt.add(belt);
+  const ch=cyl(.006,.3,metal);ch.position.set(0,-.13,.13);ch.rotation.x=.25;eq.belt.add(ch);
+  const pl=cyl(.12,.035,dark);pl.rotation.x=Math.PI/2;pl.position.set(0,-.33,.17);eq.belt.add(pl);body.add(eq.belt)}
+ {const bar=cyl(.014,1.9,metal);bar.rotation.z=Math.PI/2;eq.sq.add(bar);
+  for(const s of[-1,1]){const p=cyl(.225,.06,dark);p.rotation.z=Math.PI/2;p.position.x=s*.72;eq.sq.add(p);const p2=cyl(.2,.04,dark);p2.rotation.z=Math.PI/2;p2.position.x=s*.78;eq.sq.add(p2)}
+  eq.sq.position.set(0,.03,-.09);J.chest.add(eq.sq)}
+ S.add(eq.chin);S.add(eq.dip);
+ const rule=new T.Mesh(new T.BoxGeometry(1.6,.008,.008),lineM);S.add(rule);
+
+ /* ---------- posing ---------- */
+ const ease=k=>.5-.5*Math.cos(Math.PI*k);
+ const mix=(a,b,k)=>{const o={};for(const n of new Set([...Object.keys(a),...Object.keys(b)]))o[n]=(a[n]||0)+((b[n]||0)-(a[n]||0))*k;return o};
+ const poseAt=(ex,u)=>{const ks=ex.keys;for(let i=0;i<ks.length-1;i++){if(u<=ks[i+1][0]){const k=(u-ks[i][0])/((ks[i+1][0]-ks[i][0])||1);return mix(ex.poses[ks[i][1]],ex.poses[ks[i+1][1]],ease(k))}}return ex.poses[ks[0][1]]};
+ const v=new T.Vector3(),w=new T.Vector3();
+ function apply(p,ex){
+  J.spine.rotation.x=p.lean*D;J.neck.rotation.x=(p.neck||0)*D;
+  for(const s of[-1,1]){J.sh[s].rotation.set(-p.sh*D,0,s*(p.shAb||0)*D);J.el[s].rotation.x=-p.el*D;J.hip[s].rotation.x=-p.hip*D;J.kn[s].rotation.x=p.kn*D;J.an[s].rotation.x=(p.hip-p.kn+(ex.pin==='hands'?25:0))*D}
+  body.position.set(0,0,0);body.updateMatrixWorld(true);
+  const pts=ex.pin==='hands'?[J.hand[-1],J.hand[1]]:[J.an[-1],J.an[1]];
+  v.set(0,0,0);pts.forEach(o=>{o.getWorldPosition(w);v.add(w)});v.multiplyScalar(.5);
+  body.position.set(0,ex.anchor[1]-v.y,ex.anchor[2]-v.z);body.updateMatrixWorld(true);
+ }
+ const wy=o=>o.getWorldPosition(w).y;
+ function check(ex){
+  const r=ex.rule;let jy,ry;
+  if(r.judged==='chin'){jy=wy(J.chin);ry=ex.anchor[1]}
+  else if(r.judged==='shoulder'){jy=wy(J.sh[1]);ry=wy(J.el[1])+.03}
+  else{jy=wy(J.hip[1]);ry=wy(J.kn[1])+.04}
+  const jz=(r.judged==='chin'?J.chin:r.judged==='shoulder'?J.sh[1]:J.hip[1]).getWorldPosition(w).z;
+  rule.position.set(0,ry,jz);return {ok:jy<ry?r.judged!=='chin':r.judged==='chin',d:Math.abs(jy-ry)};
+ }
+ /* dip bars sit where the hands land */
+ {const ex=EXS.dip;apply(ex.poses.a,ex);for(const s of[-1,1]){J.hand[s].getWorldPosition(w);const b=cyl(.022,.7,metal);b.rotation.x=Math.PI/2;b.position.set(w.x,ex.anchor[1]-.02,0);eq.dip.add(b);
+  for(const z of[-.32,.32]){const p=cyl(.025,ex.anchor[1]-.02,dark);p.position.set(w.x,(ex.anchor[1]-.02)/2,z);eq.dip.add(p)}}}
+
+ function useEx(k){const ex=EXS[k];eq.chin.visible=k==='chin';eq.dip.visible=k==='dip';eq.sq.visible=k==='sq';eq.belt.visible=k!=='sq';setHot(ex.hot)}
+
+ /* ---------- cameras ---------- */
+ const cam=new T.PerspectiveCamera(32,1,.1,50);
+ const ctl=new T.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=2.2;ctl.maxDistance=7;ctl.maxPolarAngle=Math.PI*.55;
+ const views={s:[4.3,0,.4],f:[.3,0,4.3],q:[3,.5,3]};
+ function aim(k,view){const ex=EXS[k],p=views[view];cam.position.set(p[0],ex.ty+p[1],p[2]);ctl.target.set(0,ex.ty,0);cam.lookAt(ctl.target);ctl.update()}
+
+ /* ---------- thumbnails for collapsed Session cards ---------- */
+ const thumbs={};
+ {R.setSize(112,112,false);cam.aspect=1;cam.updateProjectionMatrix();
+  for(const k in EXS){const ex=EXS[k];useEx(k);apply(ex.poses.b,ex);check(ex);rule.visible=false;aim(k,'q');cam.position.multiplyScalar(1);R.render(S,cam);thumbs[k]=R.domElement.toDataURL()}
+  rule.visible=true}
+
+ /* ---------- UI ---------- */
+ const app=document.getElementById('app'),tabs=document.getElementById('tabs');
+ const activeCue=(ex,u)=>ex.cues.findIndex(c=>u>=c[0]&&u<c[1]);
+ function ui(){
+  tabs.innerHTML=V==='c'?'':Object.entries(EXS).map(([k,e])=>`<button data-act="ex" data-v="${k}" class="${k===EXK?'on':''}">${e.n}</button>`).join('');
+  const ex=EXS[EXK];
+  if(V==='a')app.innerHTML=`<div class="stage" id="host"><div class="over"><span class="badge" id="phase"></span><span class="badge" id="rulechk"></span></div></div>
+   <div class="ctrl"><button class="btn" data-act="play">${st.play?'Pause':'Play'}</button><input type="range" id="scrub" min="0" max="1000" value="${Math.round(st.u*1000)}" aria-label="Scrub through the rep">
+   <button class="btn" data-act="speed">${st.speed}×</button></div>
+   <div class="ctrl"><span class="sub">View</span>${[['s','Side'],['f','Front'],['q','¾']].map(([k,l])=>`<button class="btn" data-act="view" data-v="${k}" style="${st.view===k?'background:var(--ink);color:var(--bg)':''}">${l}</button>`).join('')}<span class="sub">Drag to orbit.</span></div>
+   <ol class="cues" id="cues">${ex.cues.map((c,i)=>`<li data-i="${i}"><b>${i+1}</b>${c[2]}</li>`).join('')}</ol>`;
+  else if(V==='b')app.innerHTML=`<div class="stage strip" id="host"></div><div class="labels">${ex.shots.map((s,i)=>`<div><b>${s[0]}</b><span id="shot${i}" class="sub"></span></div>`).join('')}</div>
+   <p class="sub" style="margin-top:10px">Side view, the angle the Rulesets are judged from. The orange line is the reference for "${ex.rule.name}".</p>`;
+  else app.innerHTML=`<p class="sub" style="margin-top:12px">How a schema sits inside the Workout screen (variant D of the logging prototype).</p>
+   <h3 style="margin-top:10px">Pull & dip day</h3>
+   ${Object.entries(EXS).map(([k,e])=>k===EXK?`<div class="card open"><div class="ex"><div class="thumb" id="host" data-act="enlarge" title="Open the 3D stage"><span>tap to enlarge</span></div>
+     <div><h3>${e.n}</h3><p class="sub">${e.target}</p><p id="minicue" style="margin:8px 0 0;font-size:15px"></p><div class="chips">${'123'.split('').map(()=>`<span>${e.target.split('@ ')[1]?.split(' ·')[0]||''}</span>`).join('')}</div></div></div></div>`
+     :`<div class="card" data-act="exc" data-v="${k}" style="cursor:pointer"><div class="mini"><img alt="" src="${thumbs[k]}"><div><h3 style="font-size:17px">${e.n}</h3><p class="sub">${e.target}</p></div></div></div>`).join('')}`;
+  const host=document.getElementById('host');host.appendChild(R.domElement);
+  ctl.enabled=V==='a';useEx(EXK);aim(EXK,V==='a'?st.view:V==='b'?'s':'q');size();
+  const i=VARS.findIndex(x=>x[0]===V);document.getElementById('vlabel').textContent=VARS[i][0].toUpperCase()+' · '+VARS[i][1];
+ }
+ function size(){const h=R.domElement.parentElement;if(!h)return;const W=h.clientWidth,H=h.clientHeight;R.setSize(W,H,false);cam.aspect=V==='b'?(W/3)/H:W/H;cam.updateProjectionMatrix()}
+ new ResizeObserver(size).observe(document.body);
+
+ let last=performance.now(),lastCue=-2;
+ function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;const ex=EXS[EXK];
+  if(V!=='b'&&st.play)st.u=(st.u+dt*st.speed/3.4)%1;
+  const host=R.domElement.parentElement;
+  if(host){const W=host.clientWidth,H=host.clientHeight;
+   if(V==='b'){R.setScissorTest(true);rule.visible=true;
+    ex.shots.forEach((s,i)=>{const p=s[1]==='mid'?mix(ex.poses.a,ex.poses.b,.5):ex.poses[s[1]];apply(p,ex);const c=check(ex);
+     const x=Math.round(i*W/3);R.setViewport(x,0,Math.round(W/3),H);R.setScissor(x,0,Math.round(W/3),H);R.render(S,cam);
+     const el=document.getElementById('shot'+i);if(el){el.textContent=(c.ok?'✓ ':'✗ ')+ex.rule.name;el.style.color=c.ok?'var(--ok)':'var(--mute)'}});
+    R.setScissorTest(false);}
+   else{apply(poseAt(ex,st.u),ex);const c=check(ex);rule.visible=V==='a';if(V==='a')ctl.update();R.setViewport(0,0,W,H);R.render(S,cam);
+    const rc=document.getElementById('rulechk');if(rc){rc.textContent=(c.ok?'✓ ':'· ')+ex.rule.name;rc.className='badge'+(c.ok?' ok':'')}
+    const ci=activeCue(ex,st.u);if(ci!==lastCue){lastCue=ci;document.querySelectorAll('#cues li').forEach((li,i)=>li.classList.toggle('on',i===ci));
+     const ph=document.getElementById('phase');if(ph)ph.textContent='Phase '+(ci+1)+' of '+ex.cues.length;
+     const mc=document.getElementById('minicue');if(mc)mc.textContent=ex.cues[ci]?.[2]||''}
+    const sc=document.getElementById('scrub');if(sc&&st.play)sc.value=Math.round(st.u*1000);}
+  }
+  requestAnimationFrame(frame);
+ }
+
+ const setV=d=>{const i=VARS.findIndex(x=>x[0]===V);V=VARS[(i+d+VARS.length)%VARS.length][0];history.replaceState(null,'','#'+V);lastCue=-2;ui()};
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='vprev')return setV(-1);if(a==='vnext')return setV(1);
+  if(a==='ex'||a==='exc'){EXK=t.dataset.v;st.u=0;lastCue=-2;ui()}
+  if(a==='play'){st.play=!st.play;t.textContent=st.play?'Pause':'Play'}
+  if(a==='speed'){st.speed=st.speed===1?.5:st.speed===.5?.25:1;t.textContent=st.speed+'×'}
+  if(a==='view'){st.view=t.dataset.v;ui()}
+  if(a==='enlarge'){V='a';history.replaceState(null,'','#a');lastCue=-2;ui()}});
+ document.addEventListener('input',e=>{if(e.target.id==='scrub'){st.play=false;st.u=e.target.value/1000;const b=document.querySelector('[data-act=play]');if(b)b.textContent='Play'}});
+ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')setV(-1);if(e.key==='ArrowRight')setV(1)});
+ ui();requestAnimationFrame(frame);
+}
+try{if(!window.THREE)throw new Error('three.js did not load');boot()}catch(err){document.getElementById('app').innerHTML='<p id="load">The 3D view could not start: '+String(err.message).replace(/[<>&]/g,'')+'</p>'}
+}
+</script>
