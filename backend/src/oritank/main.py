@@ -1,8 +1,9 @@
 from fastapi import APIRouter, FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
-from oritank.api import athlete, auth
+from oritank.api import athlete, auth, catalog
 from oritank.ownership import NotFound
 
 # Everything lives under /api so the built frontend can be served from the same origin
@@ -20,12 +21,14 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(auth.router)
     api.include_router(athlete.router)
+    api.include_router(catalog.router)
 
     @api.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
     app.include_router(api)
+    app.add_middleware(GZipMiddleware, minimum_size=1000)
 
     @app.exception_handler(NotFound)
     def not_found(_request: Request, _exc: NotFound) -> JSONResponse:
