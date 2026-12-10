@@ -1,0 +1,38 @@
+{
+  "app": { "name": "oritank" },
+  "nav": {
+    "workout": "Workout",
+    "program": "Program",
+    "progress": "Progress",
+    "exercises": "Exercises",
+    "settings": "Settings"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalid": "Wrong email or password.",
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "failed": "Can't sign in. Check your internet connection."
+  },
+  "placeholder": { "comingSoon": "Coming soon." },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "timezone": "Time zone",
+    "units": "Units",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "saveFailed": "Couldn't save.",
+    "signOut": "Sign out",
+    "storage": "On-device storage",
+    "storagePersisted": "Protected: the browser won't clear it.",
+    "storageNotPersisted": "Not protected: the browser may clear it when space runs low.",
+    "storageUnknown": "Not checked."
+  },
+  "languages": { "fr": "Français", "en": "English" },
+  "units": { "kg": "kg" },
+  "common": { "loading": "Loading…" }
+}

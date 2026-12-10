@@ -5,7 +5,7 @@ from tests.conftest import alembic_config, fresh_database
 
 
 def test_health(client):
-    response = client.get("/health")
+    response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
@@ -45,3 +45,8 @@ def test_migrations_match_models(server_uri):
 
 def test_database_is_reachable(db):
     assert db.execute(text("select 1")).scalar_one() == 1
+
+
+def test_routes_live_under_api_only(client):
+    assert client.get("/health").status_code == 404
+    assert client.get("/api/openapi.json").status_code == 200

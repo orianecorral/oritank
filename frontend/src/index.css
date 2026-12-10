@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+/* Design tokens: defined once, light by default, redefined for dark below. */
+@theme {
+  --color-bg: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-text: #14161a;
+  --color-muted: #5b6270;
+  --color-border: #dde1e7;
+  --color-accent: #c2410c;
+  --color-accent-text: #ffffff;
+  --color-danger: #b91c1c;
+  --color-ok: #15803d;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1115;
+    --color-surface: #181b21;
+    --color-text: #eef0f3;
+    --color-muted: #9aa3b2;
+    --color-border: #2a2f38;
+    --color-accent: #ff7a3d;
+    --color-accent-text: #14161a;
+    --color-danger: #ff6b6b;
+    --color-ok: #69db7c;
+  }
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .field {
+    @apply min-h-12 rounded-lg border border-border bg-surface px-3 text-base text-text outline-none focus:border-accent;
+  }
+  .btn-primary {
+    @apply min-h-12 rounded-lg bg-accent px-4 font-semibold text-accent-text disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply min-h-12 rounded-lg border border-border px-4 font-semibold text-text;
+  }
+}

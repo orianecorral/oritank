@@ -25,7 +25,7 @@ def account(db):
 
 
 def login(client, email="me@example.com", password=PASSWORD):
-    return client.post("/auth/login", json={"email": email, "password": password})
+    return client.post("/api/auth/login", json={"email": email, "password": password})
 
 
 def test_login_sets_a_secure_session_cookie(client, account, db):
@@ -61,12 +61,12 @@ def test_unknown_email_still_spends_hashing_time(client, account, monkeypatch):
 
 
 def test_me_requires_a_session(client):
-    assert client.get("/auth/me").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_me_returns_the_account_and_athlete(client, account):
     login(client)
-    body = client.get("/auth/me").json()
+    body = client.get("/api/auth/me").json()
     assert body == {
         "account_id": str(account.id),
         "email": "me@example.com",
@@ -76,20 +76,20 @@ def test_me_returns_the_account_and_athlete(client, account):
 
 def test_a_forged_cookie_is_rejected(client, account):
     client.cookies.set(COOKIE, security.new_session_token())
-    assert client.get("/auth/me").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_logout_invalidates_the_session(client, account, db):
     login(client)
     token = client.cookies[COOKIE]
-    assert client.post("/auth/logout").status_code == 204
+    assert client.post("/api/auth/logout").status_code == 204
     assert db.scalars(select(AuthSession)).first() is None
     client.cookies.set(COOKIE, token)
-    assert client.get("/auth/me").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_logout_without_a_session_is_harmless(client):
-    assert client.post("/auth/logout").status_code == 204
+    assert client.post("/api/auth/logout").status_code == 204
 
 
 def test_expired_session_is_rejected(client, account, db):
@@ -97,7 +97,7 @@ def test_expired_session_is_rejected(client, account, db):
     stored = db.scalars(select(AuthSession)).one()
     stored.expires_at = utcnow() - timedelta(seconds=1)
     db.commit()
-    assert client.get("/auth/me").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_session_expiry_slides_on_use(client, account, db):
@@ -105,7 +105,7 @@ def test_session_expiry_slides_on_use(client, account, db):
     stored = db.scalars(select(AuthSession)).one()
     stored.expires_at = utcnow() + timedelta(days=1)
     db.commit()
-    client.get("/auth/me")
+    client.get("/api/auth/me")
     db.refresh(stored)
     assert stored.expires_at > utcnow() + timedelta(days=get_settings().session_days - 1)
 
@@ -118,13 +118,13 @@ def test_session_survives_an_app_restart(client, account, db):
     restarted.dependency_overrides[get_db] = lambda: db
     fresh = TestClient(restarted, base_url="https://testserver")
     fresh.cookies.set(COOKIE, client.cookies[COOKIE])
-    assert fresh.get("/auth/me").status_code == 200
+    assert fresh.get("/api/auth/me").status_code == 200
 
 
 def test_login_validates_the_body(client):
-    assert client.post("/auth/login", json={"email": "x"}).status_code == 422
+    assert client.post("/api/auth/login", json={"email": "x"}).status_code == 422
     too_long = {"email": "a@b.co", "password": "x" * 2000}
-    assert client.post("/auth/login", json=too_long).status_code == 422
+    assert client.post("/api/auth/login", json=too_long).status_code == 422
 
 
 # --- rate limiting ---------------------------------------------------------
@@ -226,13 +226,13 @@ def test_not_found_becomes_a_plain_404(app):
 
 
 def test_settings_require_a_session(client):
-    assert client.get("/athlete/settings").status_code == 401
-    assert client.patch("/athlete/settings", json={"language": "en"}).status_code == 401
+    assert client.get("/api/athlete/settings").status_code == 401
+    assert client.patch("/api/athlete/settings", json={"language": "en"}).status_code == 401
 
 
 def test_settings_defaults(client, account):
     login(client)
-    assert client.get("/athlete/settings").json() == {
+    assert client.get("/api/athlete/settings").json() == {
         "language": "fr",
         "units": "kg",
         "timezone": "Europe/Paris",
@@ -242,7 +242,7 @@ def test_settings_defaults(client, account):
 def test_settings_update(client, account):
     login(client)
     response = client.patch(
-        "/athlete/settings", json={"language": "en", "timezone": "America/Montreal"}
+        "/api/athlete/settings", json={"language": "en", "timezone": "America/Montreal"}
     )
     assert response.status_code == 200
     assert response.json() == {"language": "en", "units": "kg", "timezone": "America/Montreal"}
@@ -253,14 +253,14 @@ def test_settings_update(client, account):
 )
 def test_settings_validation(client, account, body):
     login(client)
-    assert client.patch("/athlete/settings", json=body).status_code == 422
+    assert client.patch("/api/athlete/settings", json=body).status_code == 422
 
 
 def test_settings_only_touch_the_signed_in_athlete(client, account, db):
     other = accounts.create_account(db, "other@example.com", PASSWORD).athlete
     db.commit()
     login(client)
-    client.patch("/athlete/settings", json={"language": "en"})
+    client.patch("/api/athlete/settings", json={"language": "en"})
     db.refresh(other)
     assert other.language == "fr"
 
@@ -304,6 +304,6 @@ def test_login_upgrades_an_outdated_password_hash(client, db):
 
 def test_settings_ignore_an_explicit_null(client, account):
     login(client)
-    response = client.patch("/athlete/settings", json={"timezone": None})
+    response = client.patch("/api/athlete/settings", json={"timezone": None})
     assert response.status_code == 200
     assert response.json()["timezone"] == "Europe/Paris"
