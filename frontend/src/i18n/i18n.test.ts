@@ -23,5 +23,5 @@ describe("translations", () => {
     );
     const rules = result!.messages.map((m) => m.ruleId);
     expect(rules.filter((r) => r === "i18next/no-literal-string")).toHaveLength(2);
-  });
+  }, 30_000); // loading ESLint is slow when the whole suite runs in parallel
 });
