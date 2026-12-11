@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { buildIndex, searchCatalog } from "../catalog/search";
 import type { CatalogExercise } from "../catalog/types";
@@ -6,11 +6,12 @@ import { useCatalog } from "../catalog/useCatalog";
 
 const MAX_SHOWN = 8;
 
-/** Search the cached catalog (offline) and pick an Exercise to add to the Workout. */
+/** Search the cached catalog (offline) and pick an Exercise to add (to a Workout or a Program). */
 export function ExercisePicker({ onPick }: { onPick: (exercise: CatalogExercise) => void }) {
   const { t } = useTranslation();
   const catalog = useCatalog();
   const [query, setQuery] = useState("");
+  const headingId = useId();
   const deferred = useDeferredValue(query);
   const exercises = catalog.data?.exercises;
   const index = useMemo(() => buildIndex(exercises ?? []), [exercises]);
@@ -20,8 +21,8 @@ export function ExercisePicker({ onPick }: { onPick: (exercise: CatalogExercise)
   );
 
   return (
-    <section aria-labelledby="add-exercise" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
-      <h2 id="add-exercise" className="font-semibold">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+      <h2 id={headingId} className="font-semibold">
         {t("workout.addExercise")}
       </h2>
       <input

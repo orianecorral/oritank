@@ -82,22 +82,74 @@ def ids(page: dict, table: str) -> set[str]:
     return {row["id"] for row in page["changes"][table]}
 
 
+def plan_one(client: TestClient, exercise_id: str) -> dict[str, str]:
+    """A Program with one Week, Session and Prescription, an Attempt Plan row, and the
+    Exercise's Reference Max (a new row each call, as from a new phone)."""
+    pid, week, ses, rx, ref, att = (new_id() for _ in range(6))
+    put = client.put
+    assert put(f"/api/programs/{pid}", json={"name": "Bloc", "updated_at": at(0)}).is_success
+    body = {"program_id": pid, "position": 0, "updated_at": at(0)}
+    assert put(f"/api/program-weeks/{week}", json=body).is_success
+    assert put(
+        f"/api/program-sessions/{ses}", json={"week_id": week, "position": 0, "updated_at": at(0)}
+    ).is_success
+    body = {"session_id": ses, "position": 0, "exercise_id": exercise_id, "sets": 3}
+    assert put(f"/api/prescriptions/{rx}", json={**body, "updated_at": at(0)}).is_success
+    body = {"exercise_id": exercise_id, "max_kg": 120, "updated_at": at(len(_REF_CALLS))}
+    _REF_CALLS.append(ref)
+    assert put(f"/api/reference-maxes/{ref}", json=body).json()["id"] == ref
+    body = {"program_id": pid, "exercise_id": exercise_id, "position": 0, "updated_at": at(0)}
+    assert put(f"/api/attempt-plans/{att}", json=body).is_success
+    return {
+        "programs": pid,
+        "program_weeks": week,
+        "program_sessions": ses,
+        "prescriptions": rx,
+        "reference_maxes": ref,
+        "attempt_plans": att,
+    }
+
+
+_REF_CALLS: list[str] = []
+
+
 def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str]:
-    """A Workout with one block, one set, and a Weigh-in."""
+    """A Program (see ``plan_one``) and a Workout following its Session, with one block, one
+    set, and a Weigh-in."""
+    planned = plan_one(client, exercise_id)
     wid, bid, sid, weigh = new_id(), new_id(), new_id(), new_id()
     put = client.put
-    assert put(f"/api/workouts/{wid}", json={"started_at": at(0), "updated_at": at(0)}).is_success
+    workout = {"started_at": at(0), "updated_at": at(0), "session_id": planned["program_sessions"]}
+    assert put(f"/api/workouts/{wid}", json=workout).is_success
     block = {"workout_id": wid, "position": 0, "exercise_id": exercise_id, "updated_at": at(0)}
     assert put(f"/api/workout-blocks/{bid}", json=block).is_success
     a_set = {"block_id": bid, "exercise_id": exercise_id, "position": 0, "updated_at": at(0)}
     assert put(f"/api/workout-sets/{sid}", json=a_set).is_success
     weigh_in = {"measured_on": "2026-03-02", "bodyweight_kg": 80, "updated_at": at(0)}
     assert put(f"/api/weigh-ins/{weigh}", json=weigh_in).is_success
-    return {"workouts": wid, "workout_blocks": bid, "workout_sets": sid, "weigh_ins": weigh}
+    return {
+        "workouts": wid,
+        "workout_blocks": bid,
+        "workout_sets": sid,
+        "weigh_ins": weigh,
+        **planned,
+    }
 
 
 def test_the_registry_is_parent_first():
-    assert TABLES == ["workouts", "workout_blocks", "workout_sets", "weigh_ins"]
+    # Programs were appended (#33): a page cursor names its table by index.
+    assert TABLES == [
+        "workouts",
+        "workout_blocks",
+        "workout_sets",
+        "weigh_ins",
+        "programs",
+        "program_weeks",
+        "program_sessions",
+        "prescriptions",
+        "reference_maxes",
+        "attempt_plans",
+    ]
 
 
 def test_pull_needs_a_session(live_app):
@@ -180,7 +232,10 @@ def test_paging_returns_every_row_once(me):
             break
     assert pages >= 6
     for table in TABLES:
-        assert sorted(seen[table]) == sorted(row[table] for row in logged)
+        if table == "reference_maxes":  # one live per Exercise: each newer one replaced the last
+            assert seen[table] == [logged[-1][table]]
+        else:
+            assert sorted(seen[table]) == sorted(row[table] for row in logged)
     assert all(not rows for rows in pull(me, cursor)["changes"].values())
 
 
@@ -199,6 +254,21 @@ def test_a_row_changed_while_paging_is_not_lost(me):
         if not page["more"]:
             break
     assert weights[logged[0]["weigh_ins"]] == 79
+
+
+def test_program_rows_and_session_links_come_through(me):
+    logged = log_one(me)
+    page = pull(me)
+    assert page["changes"]["workouts"][0]["session_id"] == logged["program_sessions"]
+    assert page["changes"]["programs"][0]["name"] == "Bloc"
+    cursor = page["cursor"]
+    me.delete(f"/api/programs/{logged['programs']}")
+    later = pull(me, cursor)["changes"]
+    for table in ("programs", "program_weeks", "program_sessions", "prescriptions"):
+        [row] = later[table]
+        assert row["deleted_at"] is not None
+    assert later["attempt_plans"][0]["deleted_at"] is not None
+    assert later["reference_maxes"] == []  # not part of a Program
 
 
 def test_cross_athlete_rows_never_come_through(me, other):
@@ -227,7 +297,7 @@ def test_a_cursor_is_bound_to_nothing_but_rows_you_own(me, other):
         "garbage",
         "s.-1",
         "s.1.2",
-        "p.1.2.9.3." + new_id(),
+        "p.1.2.99.3." + new_id(),
         "p.1.2.0.3.not-a-uuid",
         "s." + "9" * 40,
         "s." + "9" * 19,  # well-formed, but no real xid is that large

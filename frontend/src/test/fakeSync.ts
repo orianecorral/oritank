@@ -15,10 +15,20 @@ type Stored = { row: Row; seq: number };
 const PARENT: Record<string, [field: string, table: string] | undefined> = {
   workout_blocks: ["workout_id", "workouts"],
   workout_sets: ["block_id", "workout_blocks"],
+  program_weeks: ["program_id", "programs"],
+  program_sessions: ["week_id", "program_weeks"],
+  prescriptions: ["session_id", "program_sessions"],
+  attempt_plans: ["program_id", "programs"],
 };
 const CHILDREN: Record<string, [table: string, field: string][]> = {
   workouts: [["workout_blocks", "workout_id"]],
   workout_blocks: [["workout_sets", "block_id"]],
+  programs: [
+    ["program_weeks", "program_id"],
+    ["attempt_plans", "program_id"],
+  ],
+  program_weeks: [["program_sessions", "week_id"]],
+  program_sessions: [["prescriptions", "session_id"]],
 };
 
 export const fakeSync = {

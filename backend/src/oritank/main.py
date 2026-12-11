@@ -1,10 +1,12 @@
 from fastapi import APIRouter, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
+import oritank.programs.models  # noqa: F401
 import oritank.workouts.models  # noqa: F401
-from oritank.api import athlete, auth, catalog, exercises, logging, sync
+from oritank.api import athlete, auth, catalog, exercises, logging, programs, sync
 from oritank.ownership import NotFound
 
 # Everything lives under /api so the built frontend can be served from the same origin
@@ -26,6 +28,7 @@ def create_app() -> FastAPI:
     api.include_router(logging.router)
     api.include_router(exercises.router)
     api.include_router(sync.router)
+    api.include_router(programs.router)
 
     @api.get("/health")
     def health() -> dict[str, str]:
@@ -37,6 +40,16 @@ def create_app() -> FastAPI:
     @app.exception_handler(NotFound)
     def not_found(_request: Request, _exc: NotFound) -> JSONResponse:
         return JSONResponse({"detail": "Not found"}, status_code=404)
+
+    @app.exception_handler(RequestValidationError)
+    def invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        # FastAPI echoes each bad input back; a non-finite number (1e999) cannot be encoded as
+        # JSON, which would turn a 422 into a 500. Report where and why, never the input.
+        errors = [
+            {"loc": list(e.get("loc", ())), "msg": str(e.get("msg", "")), "type": e.get("type")}
+            for e in exc.errors()
+        ]
+        return JSONResponse({"detail": errors}, status_code=422)
 
     return app
 

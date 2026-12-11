@@ -80,3 +80,28 @@ describe("local database", () => {
     db.close();
   });
 });
+
+describe("version 5", () => {
+  it("keeps logged Workouts, which now follow no Session", async () => {
+    const name = `v3-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(1).stores({ meta: "key" });
+    v3.version(2).stores({ catalogExercises: "id, name, *tags" });
+    v3.version(3).stores({
+      workouts: "id, started_at",
+      workoutBlocks: "id, workout_id",
+      workoutSets: "id, block_id, exercise_id",
+      weighIns: "id, measured_on",
+    });
+    await v3.table("workouts").put({ id: "w1", started_at: "2026-03-02T18:00:00.000Z" });
+    await v3.table("workoutBlocks").put({ id: "b1", workout_id: "w1" });
+    v3.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workouts.get("w1")).toMatchObject({ session_id: null });
+    expect(await db.workoutBlocks.get("b1")).toMatchObject({ prescription_id: null });
+    expect(await db.workouts.where("session_id").equals("s1").count()).toBe(0);
+    expect(await db.programs.count()).toBe(0);
+    db.close();
+  });
+});

@@ -25,6 +25,10 @@ _Avoid_: Auto-program, AI coach
 **Week**:
 One numbered week of a **Program**, holding its **Sessions**. It may carry a phase label such as build, peak or taper.
 
+**Today's Session**:
+The **Session** of the active **Program** the **Athlete** does next: one whose **Workout** is still open, else the first Session after the last logged one. Skipped earlier Sessions show as missed and can still be logged.
+_Avoid_: Next workout, current day
+
 **Prescription**:
 One planned **Exercise** within a **Session**: sets, reps or a rep range, and an intensity given as % of **Reference Max**, RPE or kg, plus any AMRAP, per-side, **EMOM** or **Superset** marking.
 _Avoid_: Target, line, row

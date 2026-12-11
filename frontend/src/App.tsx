@@ -4,6 +4,10 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
 import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
+import { ProgramEditor } from "./programs/ProgramEditor";
+import { ProgramListPage } from "./programs/ProgramListPage";
+import { ProgramTab } from "./programs/ProgramTab";
+import { SessionPage } from "./programs/SessionPage";
 import { Placeholder } from "./shell/Placeholder";
 import { SettingsPage } from "./shell/SettingsPage";
 import { Shell } from "./shell/Shell";
@@ -19,7 +23,10 @@ export function AppRoutes() {
           <Route index element={<Navigate to="/workout" replace />} />
           <Route path="/workout" element={<WorkoutTab />} />
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
-          <Route path="/program" element={<Placeholder titleKey="nav.program" />} />
+          <Route path="/program" element={<ProgramTab />} />
+          <Route path="/program/list" element={<ProgramListPage />} />
+          <Route path="/program/:programId/edit" element={<ProgramEditor />} />
+          <Route path="/program/:programId/sessions/:sessionId" element={<SessionPage />} />
           <Route path="/progress" element={<Placeholder titleKey="nav.progress" />} />
           <Route path="/exercises" element={<ExercisesPage />} />
           <Route path="/exercises/:id" element={<ExerciseSheet />} />

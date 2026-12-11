@@ -4,6 +4,8 @@ import type { CatalogExercise } from "../catalog/types";
 import { useCatalog } from "../catalog/useCatalog";
 import { localDb } from "../db/local";
 import { requestSync } from "../sync/sync";
+import { referenceMaxes } from "../programs/repo";
+import type { Prescription, ReferenceMax } from "../programs/types";
 import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
@@ -37,6 +39,9 @@ export function useWorkoutList() {
 export type WorkoutView = LoadedWorkout & {
   /** Per Exercise id: the last time's sets, in order, pairs folded to their weaker side. */
   lastTime: Map<string, WorkoutSet[]>;
+  /** The Prescriptions the blocks were started from (#33), by id, for target vs actual. */
+  prescriptions: Map<string, Prescription>;
+  maxes: Map<string, ReferenceMax>;
 };
 
 /** One Workout with its blocks, sets and "last time" hints; null once it is deleted. */
@@ -48,7 +53,14 @@ export function useWorkout(workoutId: string) {
       if (!loaded) return null;
       const exerciseIds = [...new Set(loaded.blocks.map((b) => b.block.exercise_id))];
       const hints = await Promise.all(exerciseIds.map((id) => lastTimeSets(localDb, id, workoutId)));
-      return { ...loaded, lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])) };
+      const rxIds = loaded.blocks.flatMap((b) => (b.block.prescription_id ? [b.block.prescription_id] : []));
+      const rxs = (await localDb.prescriptions.bulkGet(rxIds)).filter((p) => p !== undefined);
+      return {
+        ...loaded,
+        lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])),
+        prescriptions: new Map(rxs.map((p) => [p.id, p])),
+        maxes: rxIds.length > 0 ? await referenceMaxes(localDb) : new Map(),
+      };
     },
     networkMode: "always",
   });
