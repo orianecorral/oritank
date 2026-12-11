@@ -57,6 +57,26 @@ Environment variables, prefixed `ORITANK_` (or a `.env` file):
   point at it.
 - Loads are always stored in kg.
 
+## Logging API (Workouts, blocks, sets, Weigh-ins)
+
+The phone writes to Dexie first; these per-row routes are what sync (#31) sends.
+
+- `PUT /api/workouts|workout-blocks|workout-sets|weigh-ins/{uuid}` is an idempotent upsert
+  by the client's UUID. The body carries the client's `updated_at`: **the latest edit wins
+  per row**; an older (or equal) one is ignored and the stored row comes back with 200. A
+  future `updated_at` is clamped to the server's now, so a fast phone clock cannot win forever.
+- `DELETE` sets the tombstone and cascades (a Workout's blocks and sets, a block's sets).
+  Deletes stick: a PUT to a tombstoned row is a 404, a repeated DELETE is a 204.
+- `GET /api/workouts` (newest first, `?limit=`), `GET /api/workouts/{id}` (blocks and sets
+  nested), `GET /api/weigh-ins` (newest first).
+- Every parent must be the Athlete's own and every Exercise visible to them
+  (`visible_exercises`), or it is a 404. A set's `exercise_id` must be its block's.
+- A unilateral set is two `workout_sets` rows at the same `position`, `side` left and right.
+  `training_math.pair_sides` folds a pair into its weaker side before PRs and e1RM.
+- `bodyweight_kg` on a set is a snapshot of the latest Weigh-in taken at the ✓, for weighted
+  bodyweight and assisted Exercises; later Weigh-ins never change it.
+- The shared rules live in `oritank.workouts.sync`; reuse them for new synced tables.
+
 ## Exercise Catalog seed
 
 `src/oritank/catalog/seed/catalog.json` is generated and committed. It combines the text of
