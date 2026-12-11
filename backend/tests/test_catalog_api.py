@@ -56,6 +56,8 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "aliases": ["développé couché"],
         "is_competition_lift": False,
         "custom": False,
+        "mistakes": {},
+        "media": [],
     }
     pause = next(e for e in body["exercises"] if e["name"] == "Pause squat")
     assert pause["parent_id"] == SQUAT["id"]

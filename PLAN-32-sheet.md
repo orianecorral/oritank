@@ -78,7 +78,7 @@
    - an unknown exercise key fails;
    - a bad URL or licence in `media.json` fails at seed time;
    - the media version is in meta.
-6. [ ] **API.** Tests: `media` and `mistakes` are in the response, in order; the ETag changes when the media version changes.
+6. [x] **API.** Tests: `media` and `mistakes` are in the response, in order; the ETag changes when the media version changes.
 7. [ ] **Frontend `media.ts`.** Tests:
    - the allow-list (https only, exact hosts, no userinfo tricks);
    - `schemaFor`: own media, then the parent's, then none;
