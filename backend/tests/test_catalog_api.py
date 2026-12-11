@@ -48,6 +48,7 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "parent_id": None,
         "load_kind": "external",
         "load_step": 2.5,
+        "unilateral": False,
         "body_part": "chest",
         "equipment": "barbell",
         "muscles": {"target": "pectorals", "group": "chest", "secondary": []},
@@ -56,6 +57,9 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "aliases": ["développé couché"],
         "is_competition_lift": False,
         "custom": False,
+        "overridden": [],
+        "inherits": [],
+        "merged_ids": [],
         "mistakes": {},
         "media": [],
     }
@@ -146,3 +150,11 @@ def test_the_catalog_is_gzipped(client, db):
     client.post("/api/auth/login", json={"email": "me@example.com", "password": PASSWORD})
     response = client.get("/api/catalog", headers={"Accept-Encoding": "gzip"})
     assert response.headers["content-encoding"] == "gzip"
+
+
+def test_a_new_response_format_changes_the_etag(client, athlete, monkeypatch):
+    from oritank.api import catalog as catalog_api
+
+    before = client.get("/api/catalog").headers["etag"]
+    monkeypatch.setattr(catalog_api, "FORMAT", "next")
+    assert client.get("/api/catalog", headers={"If-None-Match": before}).status_code == 200

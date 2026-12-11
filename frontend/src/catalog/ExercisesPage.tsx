@@ -29,7 +29,12 @@ export function ExercisesPage() {
 
   return (
     <section className="flex flex-col gap-3 pt-2">
-      <h1 className="text-2xl font-bold">{t("nav.exercises")}</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t("nav.exercises")}</h1>
+        <Link to="/exercises/new" className="btn-secondary text-sm">
+          {t("exercises.new")}
+        </Link>
+      </div>
       <input
         type="search"
         className="field"
@@ -70,13 +75,20 @@ export function ExercisesPage() {
           ) : (
             <ul aria-label={t("exercises.results")} className="flex flex-col divide-y divide-border">
               {hits.slice(0, MAX_SHOWN).map(({ exercise, alias }) => (
-                <li key={exercise.id}>
-                  <Link to={`/exercises/${encodeURIComponent(exercise.id)}`} className="flex flex-col gap-0.5 py-3">
+                <li key={exercise.id} className="flex items-start gap-2">
+                  <Link to={`/exercises/${encodeURIComponent(exercise.id)}`} className="flex flex-1 flex-col gap-0.5 py-3">
                     <span className="font-semibold first-letter:uppercase">{exercise.name}</span>
                     {alias && <span className="text-sm text-muted">{alias}</span>}
                     <span className="text-xs text-muted">
                       {[t(`loadKind.${exercise.load_kind}`), ...exercise.tags.map((name) => t(`tags.${name}`, { defaultValue: name }))].join(" · ")}
                     </span>
+                  </Link>
+                  <Link
+                    to={`/exercises/${encodeURIComponent(exercise.id)}/edit`}
+                    className="py-3 text-sm text-accent underline"
+                    aria-label={t("exercises.editNamed", { name: exercise.name })}
+                  >
+                    {t("exercises.edit")}
                   </Link>
                 </li>
               ))}

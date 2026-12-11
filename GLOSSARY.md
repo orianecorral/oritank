@@ -57,6 +57,14 @@ _Avoid_: Synonym, nickname
 Every **Exercise** the **Athlete** can plan or log: a seeded library of common Exercises plus the Athlete's own custom Exercises and **Variations**.
 _Avoid_: Exercise library, database
 
+**Override**:
+The **Athlete**'s private edit of a shared **Exercise**: its display name, **Exercise Tags**, load kind, load step or unilateral flag. The shared Exercise never changes, and other Athletes never see it. Resetting a field brings back the shared value.
+_Avoid_: Custom field, local copy
+
+**Merge**:
+Folding one **Exercise** into another the **Athlete** keeps ("Merge into…"). The merged Exercise leaves the Athlete's **Exercise Catalog**; its history, PRs and **Aliases** count for the kept one. It is private to the Athlete.
+_Avoid_: Delete, combine, dedupe
+
 ### Logging
 
 **Athlete**:
@@ -110,7 +118,7 @@ A timed block where a set starts at the top of every minute for a fixed number o
 _Avoid_: Interval (too general)
 
 **Variation**:
-An **Exercise** that modifies a parent Exercise, such as pause squat or high-bar squat as Variations of squat. It has its own PRs. A tempo or a pause becomes a Variation only when it is fixed and repeated.
+An **Exercise** that modifies a parent Exercise, such as pause squat or high-bar squat as Variations of squat. It has its own PRs. A tempo or a pause becomes a Variation only when it is fixed and repeated. The Athlete's own Variation follows its parent's load kind, load step, **Exercise Tags** and **Exercise Schema** until that field is changed on the Variation.
 _Avoid_: Accessory, modifier
 
 **Uncounted Set**:

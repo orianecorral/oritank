@@ -16,6 +16,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from sqlalchemy import select
 
 from oritank.api.deps import CurrentAthlete, Db
+from oritank.catalog import personal
 from oritank.catalog.models import Exercise
 from oritank.catalog.queries import visible_exercises
 from oritank.models import Athlete
@@ -232,6 +233,7 @@ def delete_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Respon
 def put_block(row_id: uuid.UUID, body: BlockBody, athlete: CurrentAthlete, db: Db) -> BlockOut:
     get_owned(db, Workout, body.workout_id, athlete)
     _visible_exercise(db, body.exercise_id, athlete)
+    body.exercise_id = personal.resolve(db, athlete, body.exercise_id)
     return BlockOut.model_validate(_upsert(db, WorkoutBlock, row_id, athlete, body))
 
 
@@ -250,7 +252,11 @@ def delete_block(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response
 def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -> SetOut:
     block = get_owned(db, WorkoutBlock, body.block_id, athlete)
     _visible_exercise(db, body.exercise_id, athlete)
-    if block.kind == "exercise" and block.exercise_id != body.exercise_id:
+    # Store the kept Exercise (#27's merge redirect). A set queued offline before a merge may
+    # still name the merged-away id, and its block may predate the merge: compare kept ids.
+    body.exercise_id = personal.resolve(db, athlete, body.exercise_id)
+    kept_block = personal.resolve(db, athlete, block.exercise_id)
+    if block.kind == "exercise" and kept_block != body.exercise_id:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "the set's Exercise is not its block's"
         )

@@ -8,6 +8,7 @@ export function exercise(id: string, name: string, extra: Partial<CatalogExercis
     parent_id: null,
     load_kind: "external",
     load_step: 2.5,
+    unilateral: false,
     body_part: null,
     equipment: null,
     muscles: {},
@@ -16,6 +17,8 @@ export function exercise(id: string, name: string, extra: Partial<CatalogExercis
     aliases: [],
     is_competition_lift: false,
     custom: false,
+    overridden: [],
+    inherits: [],
     ...extra,
   };
 }

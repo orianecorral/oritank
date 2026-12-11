@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { exercise } from "../catalog/fixtures";
 import { LocalDb } from "../db/local";
 import {
   addBlock,
@@ -274,7 +275,17 @@ describe("the last time hint", () => {
     expect([hint?.reps, hint?.side]).toEqual([6, null]);
   });
 
-  it("looks up history through one function, ready for Exercise merges", () => {
-    expect(historyExerciseIds("sq")).toEqual(["sq"]);
+  it("follows Exercise merges: sets logged under a merged-away Exercise count for the kept one", async () => {
+    await db.catalogExercises.bulkPut([
+      exercise("sq", "Squat", { merged_ids: ["dup"] }),
+      exercise("bench", "Bench press"),
+    ]);
+    expect(await historyExerciseIds(db, "sq")).toEqual(["sq", "dup"]);
+    expect(await historyExerciseIds(db, "bench")).toEqual(["bench"]);
+    expect(await historyExerciseIds(db, "not-cached")).toEqual(["not-cached"]);
+
+    await logged("dup", [{ load: 110, reps: 3 }]);
+    const today = await startWorkout(db, now());
+    expect(await lastTimeHint(db, "sq", 0, today.id)).toMatchObject({ load_kg: 110, reps: 3 });
   });
 });

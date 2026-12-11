@@ -54,7 +54,10 @@
     "none": "No exercise found.",
     "refine": "Refine the search to see the rest.",
     "unavailable": "The catalog appears after the first time you're online.",
-    "attribution": "Exercise text:"
+    "attribution": "Exercise text:",
+    "new": "New Exercise",
+    "edit": "Edit",
+    "editNamed": "Edit {{name}}"
   },
   "tags": {
     "Upper": "Upper body",
@@ -176,5 +179,46 @@
       "cc0": "CC0 1.0",
       "pd": "Public domain"
     }
+  },
+  "exerciseEdit": {
+    "newTitle": "New Exercise",
+    "editTitle": "Edit Exercise",
+    "notFound": "Exercise not found.",
+    "name": "Name",
+    "tags": "Tags",
+    "tagsHint": "Separated by commas.",
+    "loadKind": "Load kind",
+    "loadStep": "Load step (kg)",
+    "unilateral": "Unilateral (one side at a time)",
+    "variationOf": "Variation of…",
+    "variationOfName": "Variation of {{name}}",
+    "notAVariation": "Not a Variation",
+    "inherited": "Follows the parent Exercise until you change it.",
+    "reset": "Back to the catalog value",
+    "followParent": "Follow the parent Exercise again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "invalid": "A value was refused. Check the fields.",
+    "failed": "Saving failed.",
+    "mergeInto": "Merge into…",
+    "mergeHelp": "History, PRs and Aliases move to the kept Exercise; this one disappears from your catalog.",
+    "mergeConfirm": "Merge “{{from}}” into “{{into}}”?",
+    "mergeSubmit": "Merge"
+  },
+  "matchReview": {
+    "title": "Exercises to review",
+    "toReview": "To review",
+    "matched": "Recognised",
+    "noCandidates": "No close Exercise.",
+    "newExercise": "New Exercise",
+    "variationOf": "Variation of…",
+    "parent": "Parent Exercise",
+    "name": "Name",
+    "change": "Change",
+    "confirm": "Confirm",
+    "failed": "Failed. Try again.",
+    "exact": "“{{written}}” → {{name}}",
+    "confirmed": "“{{written}}” confirmed",
+    "continue": "Continue"
   }
 }
