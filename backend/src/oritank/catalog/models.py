@@ -14,9 +14,12 @@ from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, String, Uniqu
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from oritank.db import Base, utcnow
+from oritank.db import Base, SyncMixin, utcnow
+from oritank.ownership import OwnedMixin
 
 LOAD_KINDS = ("external", "weighted_bodyweight", "assisted", "bodyweight", "timed")
+# Fields an own Variation follows from its parent until the Athlete edits them (decision P4).
+INHERITABLE = ("load_kind", "load_step", "tags", "media")
 
 
 class Exercise(Base):
@@ -40,6 +43,9 @@ class Exercise(Base):
         JSONB, default=dict, server_default=text("'{}'::jsonb")
     )
     is_competition_lift: Mapped[bool] = mapped_column(Boolean, default=False)
+    unilateral: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    # On an own Variation: the INHERITABLE fields still following the parent.
+    inherits: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -117,3 +123,43 @@ class CatalogMeta(Base):
 
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
     value: Mapped[Any] = mapped_column(JSONB)
+
+
+class ExerciseOverride(SyncMixin, OwnedMixin, Base):
+    """An Athlete's private edits of a shared Exercise (decision P1). NULL = the shared value.
+
+    Shared rows are never written; an Athlete's own Exercises are edited in place instead.
+    """
+
+    __tablename__ = "exercise_overrides"
+    __table_args__ = (UniqueConstraint("athlete_id", "exercise_id", name="uq_exercise_overrides"),)
+
+    exercise_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("exercises.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str | None] = mapped_column(String(200))
+    load_kind: Mapped[str | None] = mapped_column(String(24))
+    load_step: Mapped[float | None] = mapped_column(Float)
+    unilateral: Mapped[bool | None] = mapped_column(Boolean)
+    tags: Mapped[list[str] | None] = mapped_column(JSONB)
+
+
+class ExerciseMerge(SyncMixin, OwnedMixin, Base):
+    """Merge into…: a private redirect from one Exercise to the kept one (decision P2).
+
+    Kept flat (no chains): merging B into C re-points every A → B row to A → C. Sets and
+    Aliases keep their ids; history and PR queries read through `personal.history_ids`.
+    Tombstoning the row would undo the merge.
+    """
+
+    __tablename__ = "exercise_merges"
+    __table_args__ = (
+        UniqueConstraint("athlete_id", "from_exercise_id", name="uq_exercise_merges_from"),
+    )
+
+    from_exercise_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("exercises.id", ondelete="CASCADE")
+    )
+    into_exercise_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("exercises.id", ondelete="CASCADE"), index=True
+    )
