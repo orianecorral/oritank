@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Unauthenticated, api } from "../api/client";
 import { CATALOG_META_KEY } from "../catalog/sync";
 import { type LocalDb, localDb } from "../db/local";
+import { CURSOR_META_KEY } from "../sync/pull";
+import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
 
 export type Me = { account_id: string; email: string; athlete_id: string };
 
@@ -37,11 +39,15 @@ export function useMe() {
   });
 }
 
-/** Drop everything on the phone that belongs to the signed-out Athlete. */
+/**
+ * Drop everything on the phone that belongs to the signed-out Athlete, unsynced changes
+ * included: Settings asks first when the outbox is not empty.
+ */
 export async function forgetAccount(db: LocalDb): Promise<void> {
-  const owned = [db.catalogExercises, db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns];
+  const owned = [db.catalogExercises, db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns, db.outbox];
+  await syncIdle(db);
   await db.transaction("rw", [db.meta, ...owned], async () => {
-    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY]);
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY]);
     await Promise.all(owned.map((table) => table.clear()));
   });
 }

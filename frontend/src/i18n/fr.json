@@ -34,7 +34,11 @@
     "storage": "Stockage sur l'appareil",
     "storagePersisted": "Protégé : le navigateur ne l'effacera pas.",
     "storageNotPersisted": "Non protégé : le navigateur pourrait l'effacer si l'espace manque.",
-    "storageUnknown": "Non vérifié."
+    "storageUnknown": "Non vérifié.",
+    "unsynced_one": "{{count}} modification n'est pas encore sur le serveur. Se déconnecter l'effacera de ce téléphone.",
+    "unsynced_other": "{{count}} modifications ne sont pas encore sur le serveur. Se déconnecter les effacera de ce téléphone.",
+    "signOutAnyway": "Se déconnecter quand même",
+    "cancel": "Annuler"
   },
   "languages": {
     "fr": "Français",
@@ -220,5 +224,12 @@
     "exact": "« {{written}} » → {{name}}",
     "confirmed": "« {{written}} » confirmé",
     "continue": "Continuer"
+  },
+  "sync": {
+    "synced": "Tout est synchronisé",
+    "waiting_one": "{{count}} modification en attente de synchronisation",
+    "waiting_other": "{{count}} modifications en attente de synchronisation",
+    "stale_one": "{{count}} modification non synchronisée depuis plus de 24 h",
+    "stale_other": "{{count}} modifications non synchronisées depuis plus de 24 h"
   }
 }

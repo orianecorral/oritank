@@ -319,3 +319,23 @@ describe("two phones (convergence)", () => {
     expect(fakeSync.get("workout_sets", sets[0]!.id)?.deleted_at).not.toBeNull();
   });
 });
+
+describe("syncIdle", () => {
+  it("waits for the run and the one queued after it", async () => {
+    const { syncIdle } = await import("./sync");
+    await logged(phone, 1);
+    fakeSync.holding = true;
+    void syncNow(phone);
+    await vi.waitFor(() => expect(fakeSync.held).toHaveLength(1));
+    void syncNow(phone);
+    let idle = false;
+    const waiting = syncIdle(phone).then(() => (idle = true));
+    await Promise.resolve();
+    expect(idle).toBe(false);
+    fakeSync.holding = false;
+    fakeSync.release();
+    await waiting;
+    expect(fakeSync.requests.filter((r) => r === "GET /sync/changes")).toHaveLength(2);
+    await syncIdle(phone); // idle already
+  });
+});

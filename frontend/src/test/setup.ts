@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { localDb } from "../db/local";
+import { syncIdle } from "../sync/sync";
 import i18n from "../i18n";
 import { backend, server } from "./server";
 
@@ -21,6 +22,7 @@ beforeAll(() => {
     );
 });
 beforeEach(async () => {
+  await syncIdle(localDb); // a sync run left from the last test must not write into this one
   backend.reset();
   await Promise.all(localDb.tables.map((table) => table.clear()));
   await i18n.changeLanguage("fr");

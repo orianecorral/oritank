@@ -56,12 +56,15 @@ describe("useMe", () => {
     expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
   });
 
-  it("forgetAccount clears the Account, the cached catalog and the logged training", async () => {
+  it("forgetAccount clears the Account, the cached catalog, the logged training and the outbox", async () => {
     await localDb.meta.bulkPut([
       { key: ME_META_KEY, value: ME },
       { key: "catalog", value: { etag: "x" } },
       { key: "device", value: "phone" },
+      { key: "syncCursor", value: "s.9" },
+      { key: "lastSyncAt", value: "2026-03-02T18:00:00.000Z" },
     ]);
+    await localDb.outbox.put({ key: "workouts/w", store: "workouts", id: "w", queued_at: "2026-03-02T18:00:00.000Z" });
     await localDb.catalogExercises.put({ id: "x" } as never);
     await localDb.workouts.put({ id: "w" } as never);
     await localDb.workoutBlocks.put({ id: "b" } as never);
@@ -69,7 +72,7 @@ describe("useMe", () => {
     await localDb.weighIns.put({ id: "i" } as never);
     await forgetAccount(localDb);
     expect(await localDb.meta.toArray()).toEqual([{ key: "device", value: "phone" }]);
-    for (const table of [localDb.catalogExercises, localDb.workouts, localDb.workoutBlocks, localDb.workoutSets, localDb.weighIns]) {
+    for (const table of [localDb.catalogExercises, localDb.workouts, localDb.workoutBlocks, localDb.workoutSets, localDb.weighIns, localDb.outbox]) {
       expect(await table.count()).toBe(0);
     }
   });

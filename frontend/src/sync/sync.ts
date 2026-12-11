@@ -41,6 +41,14 @@ export function syncNow(db: LocalDb = localDb): Promise<SyncOutcome> {
   return s.next;
 }
 
+/**
+ * Resolves once no run is going for `db`. Signing out waits for it, so a pull in flight cannot
+ * write the signed-out Athlete's rows back after they were cleared.
+ */
+export async function syncIdle(db: LocalDb = localDb): Promise<void> {
+  for (let s = runs.get(db); s?.run || s?.next; s = runs.get(db)) await (s.next ?? s.run);
+}
+
 /** Fire and forget: what the logging screens call after each write. */
 export function requestSync(db: LocalDb = localDb): void {
   void syncNow(db);
