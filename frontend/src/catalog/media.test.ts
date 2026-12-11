@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exercise } from "./fixtures";
-import { isAllowedLinkUrl, isAllowedMediaUrl, safeMedia, schemaFor } from "./media";
+import { isAllowedLinkUrl, isAllowedMediaUrl, licenceLabelKey, safeMedia, schemaFor } from "./media";
 import type { CatalogExercise, SchemaMedia } from "./types";
 
 const IMAGE: SchemaMedia = {
@@ -118,5 +118,12 @@ describe("schemaFor", () => {
       media: [{ ...IMAGE, url: "https://evil.example/x.png" }],
     });
     expect(schemaFor(tampered, byId)).toEqual({ media: [GIF], from: parent });
+  });
+});
+
+describe("licenceLabelKey", () => {
+  it("names the allowed licences and leaves anything else as it is", () => {
+    expect(licenceLabelKey("PD")).toBe("sheet.licence.pd");
+    expect(licenceLabelKey("CC-BY-NC-4.0")).toBe("CC-BY-NC-4.0");
   });
 });

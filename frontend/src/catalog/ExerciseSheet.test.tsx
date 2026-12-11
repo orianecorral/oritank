@@ -146,6 +146,24 @@ describe("Exercise Sheet", () => {
     expect(slot).toHaveTextContent("Les critères d'arbitrage apparaîtront ici.");
   });
 
+  it("falls back to the other language's text", async () => {
+    backend.settings.language = "en";
+    backend.catalog = {
+      version: "v1",
+      attribution: null,
+      exercises: [exercise("fo", "french only", { steps: { fr: ["Pousse."] }, mistakes: { fr: ["Rebondir."] } })],
+    };
+    renderApp("/exercises/fo");
+    await waitFor(() => expect(screen.getByRole("region", { name: "Steps" })).toHaveTextContent("Pousse."));
+    expect(section("Common mistakes")).toHaveTextContent("Rebondir.");
+  });
+
+  it("explains that the catalog needs one online visit", async () => {
+    backend.catalogOffline = true;
+    renderApp("/exercises/sq");
+    expect(await screen.findByText(/première connexion/)).toBeInTheDocument();
+  });
+
   it("says when the Exercise is unknown", async () => {
     renderApp("/exercises/nope");
     expect(await screen.findByText("Cet exercice n'est pas dans le catalogue.")).toBeInTheDocument();

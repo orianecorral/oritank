@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { SCHEMA_IMAGE_CACHE } from "./src/catalog/schemaImageCache";
+import { SCHEMA_IMAGE_CACHE } from "./src/catalog/schemaImageCache.ts";
 
 export default defineConfig({
   plugins: [

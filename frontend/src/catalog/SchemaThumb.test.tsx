@@ -40,6 +40,7 @@ beforeEach(async () => {
     exercise("np", "Narrow pull-up", { parent_id: "wp" }),
     exercise("vo", "Video only", { media: [VIDEO] }),
     exercise("no", "Nothing"),
+    exercise("ft", "Full only", { media: [{ ...IMAGE, thumb_url: null }] }),
   ]);
 });
 
@@ -61,6 +62,12 @@ describe("SchemaThumb", () => {
     const link = await screen.findByRole("link", { name: /Narrow pull-up/ });
     expect(link).toHaveAttribute("href", "/exercises/np");
     expect(link.querySelector("img")).toHaveAttribute("src", IMAGE.thumb_url);
+  });
+
+  it("falls back to the full image without a thumbnail", async () => {
+    show("ft");
+    const link = await screen.findByRole("link", { name: /Full only/ });
+    expect(link.querySelector("img")).toHaveAttribute("src", IMAGE.url);
   });
 
   it.each(["vo", "no", "unknown"])("renders nothing without an image (%s)", async (id) => {

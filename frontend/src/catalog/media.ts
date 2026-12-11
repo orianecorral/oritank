@@ -20,23 +20,16 @@ export const LICENCE_LABELS: Record<string, string> = {
 // eslint-disable-next-line no-control-regex
 const UNSAFE_CHARS = /[\s\u0000-\u001f\u007f\\]/;
 
+/** The i18n key of a licence's label; an unknown code (never shown: see `safeMedia`) is itself. */
+export function licenceLabelKey(code: string): string {
+  return LICENCE_LABELS[code] ?? code;
+}
+
 function isAllowed(url: unknown, hosts: readonly string[]): url is string {
+  // Canonical text only, so what is checked is what the browser loads: the prefix pins the
+  // https scheme and the exact host, and leaves no room for userinfo or a port.
   if (typeof url !== "string" || UNSAFE_CHARS.test(url)) return false;
-  // The raw text must already be canonical, so what is checked is what the browser loads.
-  if (!hosts.some((host) => url.startsWith(`https://${host}/`))) return false;
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    return false;
-  }
-  return (
-    parsed.protocol === "https:" &&
-    hosts.includes(parsed.hostname) &&
-    parsed.username === "" &&
-    parsed.password === "" &&
-    parsed.port === ""
-  );
+  return hosts.some((host) => url.startsWith(`https://${host}/`));
 }
 
 export function isAllowedMediaUrl(url: unknown): url is string {

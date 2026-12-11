@@ -67,19 +67,8 @@ def is_allowed_url(url, hosts=MEDIA_HOSTS) -> bool:
     is the text a browser loads. The phone's `isAllowedMediaUrl` applies the same rule."""
     if not isinstance(url, str) or _UNSAFE_CHARS.search(url):
         return False
-    if not any(url.startswith(f"https://{host}/") for host in hosts):
-        return False
-    try:
-        parts = urlsplit(url)
-        port = parts.port
-    except ValueError:
-        return False
-    return (
-        parts.scheme == "https"
-        and parts.hostname in hosts
-        and parts.netloc == parts.hostname
-        and port is None
-    )
+    # The prefix pins scheme and host and leaves no room for userinfo or a port.
+    return any(url.startswith(f"https://{host}/") for host in hosts)
 
 
 def _strip_query(url: str | None) -> str | None:

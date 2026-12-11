@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useOnline } from "../lib/useOnline";
-import { LICENCE_LABELS } from "./media";
+import { licenceLabelKey } from "./media";
 import type { SchemaMedia } from "./types";
 
 const EXTERNAL = { target: "_blank", rel: "noreferrer noopener" } as const;
@@ -39,7 +39,7 @@ export function SchemaMediaItem({ item, name }: { item: SchemaMedia; name: strin
       )}
       <figcaption className="text-xs text-muted">
         <a href={item.licence_url} className="underline" {...EXTERNAL}>
-          {t(LICENCE_LABELS[item.licence] ?? "")}
+          {t(licenceLabelKey(item.licence))}
         </a>
         {" · "}
         {t("sheet.by", { author: item.author })}

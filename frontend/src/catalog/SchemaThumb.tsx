@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { LICENCE_LABELS, schemaFor } from "./media";
+import { licenceLabelKey, schemaFor } from "./media";
 import { useCatalog } from "./useCatalog";
 
 /**
@@ -34,7 +34,7 @@ export function SchemaThumb({ exerciseId }: { exerciseId: string }) {
         className="h-24 w-24 rounded-md bg-white object-contain"
       />
       <span className="truncate text-[10px] leading-tight text-muted">
-        {t(LICENCE_LABELS[image.licence] ?? "")}
+        {t(licenceLabelKey(image.licence))}
         {" · "}
         {image.author}
       </span>
