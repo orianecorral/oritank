@@ -1,0 +1,213 @@
+{
+ "version": "1e7d03458db8bee4",
+ "media": {
+  "oritank:muscle-up": [
+   {
+    "kind": "image",
+    "provider": "commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Muscle-up.gif",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Muscle-up.gif",
+    "licence": "PD",
+    "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+    "author": "Extremistpullup at English Wikipedia",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Muscle-up.gif"
+   }
+  ],
+  "oritank:weighted-pull-up": [
+   {
+    "kind": "image",
+    "provider": "commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Weighted%2C_wide-grip_pullup_video.gif",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Weighted%2C_wide-grip_pullup_video.gif",
+    "licence": "PD",
+    "licence_url": "https://commons.wikimedia.org/wiki/Help:Public_domain",
+    "author": "Extremistpullup at English Wikipedia",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Weighted,_wide-grip_pullup_video.gif"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/475/view-base"
+   },
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg",
+    "thumb_url": "https://wger.de/media/exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg.400x400_q85.jpg",
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Imobard",
+    "source_url": "https://wger.de/en/exercise/475/view-base"
+   }
+  ],
+  "oritank:weighted-chin-up": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png",
+    "thumb_url": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/152/view-base"
+   },
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png",
+    "thumb_url": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/152/view-base"
+   }
+  ],
+  "oritank:weighted-dip": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/194/34600351-8b0b-4cb0-8daa-583537be15b0.png",
+    "thumb_url": "https://wger.de/media/exercise-images/194/34600351-8b0b-4cb0-8daa-583537be15b0.png.400x400_q85.png",
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "cshep442",
+    "source_url": "https://wger.de/en/exercise/194/view-base"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/194/d039ec90-474d-47a9-a3ad-bf0b00828c82.MP4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/194/view-base"
+   }
+  ],
+  "oritank:squat": [
+   {
+    "kind": "image",
+    "provider": "commons",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Agachamento.gif",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Agachamento.gif",
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "PDI Student",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Agachamento.gif"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/615/341081aa-218d-4011-8e71-fe3ffde3a20e.mp4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/615/view-base"
+   }
+  ],
+  "exds:0652": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg",
+    "thumb_url": "https://wger.de/media/exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg.400x400_q85.jpg",
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Imobard",
+    "source_url": "https://wger.de/en/exercise/475/view-base"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/475/view-base"
+   }
+  ],
+  "exds:1326": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png",
+    "thumb_url": "https://wger.de/media/exercise-images/152/6c1a7459-266d-491a-bd50-7cbaea2bc771.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/152/view-base"
+   },
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png",
+    "thumb_url": "https://wger.de/media/exercise-images/152/b2c5a9f9-8beb-41f7-841c-9664d22a427e.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/152/view-base"
+   }
+  ],
+  "exds:0251": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/194/34600351-8b0b-4cb0-8daa-583537be15b0.png",
+    "thumb_url": "https://wger.de/media/exercise-images/194/34600351-8b0b-4cb0-8daa-583537be15b0.png.400x400_q85.png",
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "cshep442",
+    "source_url": "https://wger.de/en/exercise/194/view-base"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/194/d039ec90-474d-47a9-a3ad-bf0b00828c82.MP4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/194/view-base"
+   }
+  ],
+  "exds:0042": [
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/191/Front-squat-1-857x1024.png",
+    "thumb_url": "https://wger.de/media/exercise-images/191/Front-squat-1-857x1024.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/257/view-base"
+   },
+   {
+    "kind": "image",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-images/191/Front-squat-2-857x1024.png",
+    "thumb_url": "https://wger.de/media/exercise-images/191/Front-squat-2-857x1024.png.400x400_q85.png",
+    "licence": "CC-BY-SA-3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "author": "Everkinetic",
+    "source_url": "https://wger.de/en/exercise/257/view-base"
+   },
+   {
+    "kind": "video",
+    "provider": "wger",
+    "url": "https://wger.de/media/exercise-video/257/01b07979-f498-45ec-b074-4b9bcac49f2d.mp4",
+    "thumb_url": null,
+    "licence": "CC-BY-SA-4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "author": "Goulart",
+    "source_url": "https://wger.de/en/exercise/257/view-base"
+   }
+  ]
+ }
+}

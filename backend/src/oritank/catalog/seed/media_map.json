@@ -1,0 +1,42 @@
+{
+  "oritank:muscle-up": {
+    "items": [{"commons": "File:Muscle-up.gif"}],
+    "checked": "2026-12-11: Commons file page says public domain (pd), by Extremistpullup; shows a bar muscle-up."
+  },
+  "oritank:weighted-pull-up": {
+    "items": [
+      {"commons": "File:Weighted, wide-grip pullup video.gif"},
+      {"wger_video": 244},
+      {"wger_image": 323}
+    ],
+    "checked": "2026-12-11: Commons GIF public domain (pd), by Extremistpullup. wger exercise 475 'Pull-ups': video 244 (Goulart) and image 323 (Imobard, viewed: pull-up start and top), both CC BY-SA 4."
+  },
+  "oritank:weighted-chin-up": {
+    "items": [{"wger_image": 73}, {"wger_image": 75}],
+    "checked": "2026-12-11: wger exercise 152 'Chin Up', Everkinetic drawings, CC BY-SA 3. Image 73 viewed: underhand hang."
+  },
+  "oritank:weighted-dip": {
+    "items": [{"wger_image": 211}, {"wger_video": 64}],
+    "checked": "2026-12-11: wger exercise 194 'Dips': image 211 (cshep442, viewed: bottom and top of a dip) and video 64 (Goulart), CC BY-SA 4."
+  },
+  "oritank:squat": {
+    "items": [{"commons": "File:Agachamento.gif"}, {"wger_video": 145}],
+    "checked": "2026-12-11: Commons GIF CC BY-SA 4.0 by PDI Student (7 MB). wger exercise 615 'Squats' video 145 (Goulart), CC BY-SA 4."
+  },
+  "exds:0652": {
+    "items": [{"wger_image": 323}, {"wger_video": 244}],
+    "checked": "2026-12-11: pull-up; same wger exercise 475 media as Weighted pull-up."
+  },
+  "exds:1326": {
+    "items": [{"wger_image": 73}, {"wger_image": 75}],
+    "checked": "2026-12-11: chin-up; same wger exercise 152 drawings as Weighted chin-up."
+  },
+  "exds:0251": {
+    "items": [{"wger_image": 211}, {"wger_video": 64}],
+    "checked": "2026-12-11: chest dip; same wger exercise 194 media as Weighted dip."
+  },
+  "exds:0042": {
+    "items": [{"wger_image": 149}, {"wger_image": 150}, {"wger_video": 201}],
+    "checked": "2026-12-11: barbell front squat; wger exercise 257 'Front Squats': Everkinetic drawings 149 (viewed: front rack) and 150, CC BY-SA 3; video 201 (Goulart), CC BY-SA 4."
+  }
+}
