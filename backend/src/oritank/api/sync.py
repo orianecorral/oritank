@@ -4,7 +4,7 @@ The phone pushes rows through the per-row logging routes (``api/logging.py``) an
 changed elsewhere (another device, the desktop, the server's own fixes such as a merged
 Exercise resolved to the kept one) through this route. See ``oritank.changes`` for the cursor.
 
-``SYNCED`` is the registry of pulled tables, parents before children. A new synced table joins the pull
+``SYNCED`` is the registry of pulled tables, parents first. A new synced table joins the pull
 with one entry here, ``PulledMixin`` on its model, and ``changes.track_ddl`` in its migration.
 """
 
