@@ -25,7 +25,7 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog and offline-Workout tests also
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout and sync tests also
 run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
@@ -55,6 +55,17 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   `historyExerciseIds`, the one place to resolve merged Exercises (#27). The open block
   renders `SchemaSlot` for the Exercise Schema thumbnail (#32). Signing out clears these
   tables with the rest of the Athlete's data.
+- **Sync lives in `src/sync/` (#31).** Every logging write queues its rows in the Dexie
+  `outbox` (one entry per row, so edits coalesce) in the same transaction. `syncNow()` pushes
+  the outbox parents first (PUT the row as it is now, DELETE a tombstone), then pulls
+  `GET /api/sync/changes` with the cursor kept in `meta`. Runs never overlap. Sync runs on app
+  open, on the `online` event, and after each `useLogWrite` (fire and forget: **logging never
+  awaits the network**). Rules: the latest `updated_at` wins per row, a tombstone always wins,
+  a 404/422 drops the entry and the next pull brings the server's truth, and a network error,
+  5xx or 401 keeps everything for the next run. The header icon counts waiting rows and turns
+  into a warning after 24 h. Signing out first tries to send them, then asks before erasing
+  what is left. A new synced table joins with one entry in `sync/registry.ts`, a Dexie store of
+  the same name, and writes that call `enqueue` inside their transaction.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

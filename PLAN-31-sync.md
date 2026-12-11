@@ -39,34 +39,34 @@ through one pull endpoint, and the phone shows how many changes are waiting.
 
 ## Steps (test-first; commit after each green step)
 
-1. [ ] **Backend: `sync_xid` + trigger** (migration 0006_sync, models). Test: an insert, an update
+1. [x] **Backend: `sync_xid` + trigger** (migration 0006_sync, models). Test: an insert, an update
    and a cascading tombstone each raise `sync_xid` above the cursor taken before.
-2. [ ] **Backend: `GET /api/sync/changes`.** Tests:
+2. [x] **Backend: `GET /api/sync/changes`.** (`limit` counts all rows of a page, not per table.) Tests:
    - the first pull returns live rows only; later pulls include tombstones;
    - a second pull with the returned cursor is empty;
    - paging with `limit` returns every row exactly once, then `more=false`;
    - a PUT whose `exercise_id` was resolved by a merge comes back resolved;
    - **cross-athlete:** the other Athlete's rows never appear;
    - a malformed cursor or an out-of-range limit is a 422; unauthenticated is a 401.
-3. [ ] **Frontend: Dexie `version(4)` with `outbox`; `src/sync/registry.ts`, `outbox.ts`.**
+3. [x] **Frontend: Dexie `version(4)` with `outbox`; `src/sync/registry.ts`, `outbox.ts`.**
    `repo.ts` enqueues in the same transaction as every write. Tests: every repo write leaves one
    coalesced entry per touched row, and `queued_at` keeps the first time.
-4. [ ] **Frontend: `push` (sender).** MSW tests: PUT body, DELETE for tombstones, parent-first
+4. [x] **Frontend: `push` (sender).** MSW tests: PUT body, DELETE for tombstones, parent-first
    order, server row applied back (resolved `exercise_id`), an entry edited mid-flight kept,
    404/422 dropped, network/5xx/401 stop and keep.
-5. [ ] **Frontend: `pull` and `syncNow`.** Tests: apply rules (D3), cursor stored in `meta`,
+5. [x] **Frontend: `pull` and `syncNow`.** Tests: apply rules (D3), cursor stored in `meta`,
    paging, and a single in-flight run (calls coalesce).
-6. [ ] **Convergence tests:** two Dexie clients against an in-memory fake server built on the
+6. [x] **Convergence tests:** two Dexie clients against an in-memory fake server built on the
    same rules. Offline edits on both converge; a delete beats a concurrent edit.
-7. [ ] **Triggers:** `SyncProvider` runs sync on app open, on the `online` event, and after each
+7. [x] **Triggers:** `SyncProvider` runs sync on app open, on the `online` event, and after each
    `useLogWrite` (fire and forget; the write resolves before any network). Test: a log write
    resolves with the network hanging.
-8. [ ] **Sync icon** in the Shell header: count of waiting changes, and a warning style and label
+8. [x] **Sync icon** in the Shell header: count of waiting changes, and a warning style and label
    when the oldest entry is over 24 h. i18n fr/en.
-9. [ ] **Sign-out confirmation** when the outbox is not empty; `forgetAccount` clears `outbox` and
-   the cursor.
-10. [ ] **Playwright** `e2e/sync.spec.ts`: go offline, log a set, reconnect, and the server has it.
-11. [ ] Docs: backend/frontend READMEs, GLOSSARY if a term is needed.
+9. [x] **Sign-out confirmation** when the outbox is not empty; `forgetAccount` clears `outbox` and
+   the cursor, after waiting for a sync run in flight (`syncIdle`).
+10. [x] **Playwright** `e2e/sync.spec.ts`: go offline, log a set, reconnect, and the server has it.
+11. [x] Docs: backend/frontend READMEs, GLOSSARY if a term is needed.
 
 ## Then
 

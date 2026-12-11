@@ -92,6 +92,29 @@ The phone writes to Dexie first; these per-row routes are what sync (#31) sends.
   bodyweight and assisted Exercises; later Weigh-ins never change it.
 - The shared rules live in `oritank.workouts.sync`; reuse them for new synced tables.
 
+## Sync pull (`GET /api/sync/changes`, issue #31)
+
+The phone pushes rows through the routes above and pulls what changed elsewhere (the desktop,
+another device, a set whose Exercise the server resolved after a merge) through one route.
+
+- Each pulled table carries `sync_xid`: a Postgres trigger stamps every insert and update
+  (tombstones included) with the writing transaction's id. Code never sets it.
+- The cursor is opaque. The final one (`s.<xid>`) holds the pull's snapshot `xmin`, so the next
+  pull asks for `sync_xid >= xmin` and a row that committed late is never skipped. Rows may come
+  twice; the phone applies them idempotently. No client clock is involved.
+- No cursor means a full pull of live rows. With a cursor, tombstones come too.
+- Paged by `(sync_xid, id)` over the tables in registry order, at most `limit` rows a page
+  (default 1000, max 5000). Keep calling with the returned cursor while `more` is true.
+- Only the signed-in Athlete's rows, whatever the cursor says. A malformed cursor is a 422.
+- **A new synced table** (for example a Program table) joins in three places: `PulledMixin` on its
+  model, one `SyncedTable(...)` entry in `oritank.api.sync.SYNCED` (parents before children), and
+  `oritank.changes.track_ddl("<table>")` in its migration (`untrack_ddl` to downgrade). Its
+  PUT/DELETE routes reuse `oritank.workouts.sync`.
+- The catalog's personal tables (overrides, merges, custom Exercises, Aliases) are not in the
+  pull: they stay online-only writes and reach the phone through the catalog ETag.
+- Tests for the pull use their own database (`tests/test_sync_api.py`), where every request
+  commits, because the usual fixture runs a whole test in one transaction (one xid).
+
 ## Exercise Catalog seed
 
 `src/oritank/catalog/seed/catalog.json` is generated and committed. It combines the text of
