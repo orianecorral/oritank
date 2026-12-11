@@ -30,7 +30,7 @@ export async function startWorkout(db: LocalDb, now: Date): Promise<Workout> {
 
 export async function finishWorkout(db: LocalDb, workoutId: string, now: Date): Promise<Workout> {
   const at = now.toISOString();
-  return patch(db.workouts, workoutId, { finished_at: at }, at);
+  return db.transaction("rw", db.workouts, () => patch(db.workouts, workoutId, { finished_at: at }, at));
 }
 
 /** Live Workouts, newest first. */
@@ -126,7 +126,8 @@ export type SetPatch = Partial<
 >;
 
 export async function updateSet(db: LocalDb, setId: string, changes: SetPatch, now: Date): Promise<WorkoutSet> {
-  return patch(db.workoutSets, setId, changes, now.toISOString());
+  // A transaction per write: an edit and a ✓ on the same row queue instead of racing.
+  return db.transaction("rw", db.workoutSets, () => patch(db.workoutSets, setId, changes, now.toISOString()));
 }
 
 /**

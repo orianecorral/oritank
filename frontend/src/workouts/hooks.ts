@@ -1,0 +1,82 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import type { CatalogExercise } from "../catalog/types";
+import { useCatalog } from "../catalog/useCatalog";
+import { localDb } from "../db/local";
+import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
+import type { Workout, WorkoutSet } from "./types";
+
+/** Every logging query lives under this key, so one invalidation refreshes them all. */
+export const LOG_KEY = ["log"] as const;
+
+export type WorkoutSummary = { workout: Workout; exerciseIds: string[]; doneSets: number };
+
+/** Past and current Workouts, newest first, read from the phone. */
+export function useWorkoutList() {
+  return useQuery({
+    queryKey: [...LOG_KEY, "workouts"],
+    queryFn: async (): Promise<WorkoutSummary[]> => {
+      const workouts = await listWorkouts(localDb);
+      return Promise.all(
+        workouts.map(async (workout) => {
+          const loaded = await loadWorkout(localDb, workout.id);
+          const blocks = loaded?.blocks ?? [];
+          return {
+            workout,
+            exerciseIds: blocks.map((b) => b.block.exercise_id),
+            doneSets: blocks.flatMap((b) => b.sets).filter((s) => s.done_at !== null).length,
+          };
+        }),
+      );
+    },
+    networkMode: "always", // reads IndexedDB, never the network
+  });
+}
+
+export type WorkoutView = LoadedWorkout & {
+  /** Per Exercise id: the last time's sets, in order, pairs folded to their weaker side. */
+  lastTime: Map<string, WorkoutSet[]>;
+};
+
+/** One Workout with its blocks, sets and "last time" hints; null once it is deleted. */
+export function useWorkout(workoutId: string) {
+  return useQuery({
+    queryKey: [...LOG_KEY, "workout", workoutId],
+    queryFn: async (): Promise<WorkoutView | null> => {
+      const loaded = await loadWorkout(localDb, workoutId);
+      if (!loaded) return null;
+      const exerciseIds = [...new Set(loaded.blocks.map((b) => b.block.exercise_id))];
+      const hints = await Promise.all(exerciseIds.map((id) => lastTimeSets(localDb, id, workoutId)));
+      return { ...loaded, lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])) };
+    },
+    networkMode: "always",
+  });
+}
+
+export function useLatestWeighIn() {
+  return useQuery({
+    queryKey: [...LOG_KEY, "weigh-in"],
+    queryFn: () => latestWeighIn(localDb),
+    networkMode: "always",
+  });
+}
+
+/** Run a write against the phone's database, then refresh every logging query. */
+export function useLogWrite() {
+  const queryClient = useQueryClient();
+  return useCallback(
+    async <T,>(write: () => Promise<T>): Promise<T> => {
+      const result = await write();
+      await queryClient.invalidateQueries({ queryKey: LOG_KEY });
+      return result;
+    },
+    [queryClient],
+  );
+}
+
+/** Cached catalog rows by id, for names and load kinds. */
+export function useExerciseLookup(): Map<string, CatalogExercise> {
+  const catalog = useCatalog();
+  const exercises = catalog.data?.exercises;
+  return useMemo(() => new Map((exercises ?? []).map((e) => [e.id, e])), [exercises]);
+}

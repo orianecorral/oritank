@@ -71,5 +71,85 @@
     "assisted": "Assisté",
     "bodyweight": "Poids du corps",
     "timed": "Chronométré"
+  },
+  "workout": {
+    "start": "Commencer une séance vide",
+    "history": "Séances passées",
+    "noWorkouts": "Aucune séance pour l'instant.",
+    "noExercises": "Aucun exercice pour l'instant.",
+    "unknownExercise": "Exercice inconnu",
+    "doneSets_one": "{{count}} série faite",
+    "doneSets_other": "{{count}} séries faites",
+    "inProgress": "En cours",
+    "finished": "Terminée",
+    "back": "← Séances",
+    "notFound": "Cette séance n'existe pas ou a été supprimée.",
+    "bodyweightNow": "PDC {{kg}} kg",
+    "timeline": "Exercices de la séance",
+    "finish": "Terminer la séance",
+    "save": "Enregistrer",
+    "delete": "Supprimer la séance",
+    "confirmDelete": "Confirmer la suppression",
+    "addExercise": "Ajouter un exercice",
+    "total": "{{kg}} kg au total",
+    "seconds": "{{value}} s",
+    "bodyweightShort": "PDC",
+    "weighIn": {
+      "title": "Pesée",
+      "latest": "Dernière pesée : {{kg}} kg, le {{date}}",
+      "none": "Aucune pesée enregistrée.",
+      "stale": "Ta dernière pesée date de plus de 7 jours : pèse-toi pour des charges totales justes.",
+      "label": "Poids du corps (kg)",
+      "placeholder": "kg",
+      "save": "Enregistrer",
+      "invalid": "Entre un poids en kg, par exemple 72,5."
+    },
+    "block": {
+      "close": "Fermer",
+      "edit": "Modifier",
+      "log": "Noter",
+      "chips": "Séries de {{name}}",
+      "table": "Carnet de {{name}}",
+      "addSet": "+ Série",
+      "perSide": "Par côté",
+      "delete": "Retirer",
+      "confirmDelete": "Confirmer"
+    },
+    "side": {
+      "left": "G",
+      "right": "D"
+    },
+    "setType": {
+      "working": "travail",
+      "warmup": "échauffement",
+      "amrap": "AMRAP"
+    },
+    "setTypeShort": {
+      "working": "T",
+      "warmup": "É",
+      "amrap": "AMRAP"
+    },
+    "table": {
+      "set": "Série",
+      "lastTime": "Dernière fois",
+      "kg": "kg",
+      "addedKg": "+kg",
+      "assistKg": "−kg",
+      "seconds": "s",
+      "reps": "Reps",
+      "rpe": "RPE",
+      "done": "Faite",
+      "uncounted": "Non comptée",
+      "delete": "Supprimer",
+      "setLabel": "Série {{label}}, {{type}} : changer le type",
+      "loadOf": "Charge série {{label}}",
+      "secondsOf": "Secondes série {{label}}",
+      "repsOf": "Reps série {{label}}",
+      "rpeOf": "RPE série {{label}}",
+      "doneOf": "Série {{label}} faite",
+      "uncountedOf": "Série {{label}} non comptée",
+      "uncountedShort": "NC",
+      "deleteOf": "Supprimer la série {{label}}"
+    }
   }
 }
