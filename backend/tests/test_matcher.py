@@ -89,6 +89,11 @@ def test_at_most_three_candidates_best_first():
     assert len(result.candidates) == 3
 
 
+def test_a_name_that_is_only_a_note_matches_nothing():
+    result = one("(pause 2s)")
+    assert result.exact is None and result.candidates == []
+
+
 def test_nothing_close_gives_no_candidates():
     result = one("zzzz qqqq")
     assert result.exact is None and result.candidates == []

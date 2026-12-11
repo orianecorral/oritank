@@ -48,6 +48,7 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "parent_id": None,
         "load_kind": "external",
         "load_step": 2.5,
+        "unilateral": False,
         "body_part": "chest",
         "equipment": "barbell",
         "muscles": {"target": "pectorals", "group": "chest", "secondary": []},
@@ -56,6 +57,8 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "aliases": ["développé couché"],
         "is_competition_lift": False,
         "custom": False,
+        "overridden": [],
+        "inherits": [],
         "mistakes": {},
         "media": [],
     }

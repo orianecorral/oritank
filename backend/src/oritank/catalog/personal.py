@@ -26,6 +26,7 @@ from oritank.catalog.models import (
     LOAD_KINDS,
     Exercise,
     ExerciseAlias,
+    ExerciseMedia,
     ExerciseMerge,
     ExerciseOverride,
     ExerciseTag,
@@ -46,6 +47,19 @@ MAX_LOAD_STEP = 100.0
 
 class Invalid(ValueError):
     """A write the Athlete may not make: a bad value or a refused merge."""
+
+
+def _media_json(m: ExerciseMedia) -> dict[str, Any]:
+    return {
+        "kind": m.kind,
+        "provider": m.provider,
+        "url": m.url,
+        "thumb_url": m.thumb_url,
+        "licence": m.licence,
+        "licence_url": m.licence_url,
+        "author": m.author,
+        "source_url": m.source_url,
+    }
 
 
 @dataclass
@@ -75,7 +89,7 @@ class Effective:
 
     def as_json(self) -> dict[str, Any]:
         ex = self.row
-        aliases = sorted({*self.shared_aliases, *self.athlete_aliases} - {self.name})
+        aliases = sorted({*self._shared_names(), *self.athlete_aliases} - {self.name})
         return {
             "id": str(ex.id),
             "name": self.name,
@@ -93,13 +107,18 @@ class Effective:
             "custom": self.custom,
             "overridden": self.overridden,
             "inherits": self.inherits,
+            "mistakes": ex.mistakes or {},
+            "media": [_media_json(m) for m in ex.media],
         }
 
+    def _shared_names(self) -> list[str]:
+        if self.row.name != self.name:  # search still finds a renamed Exercise by its old name
+            return [*self.shared_aliases, self.row.name]
+        return list(self.shared_aliases)
+
     def as_entry(self) -> Entry:
-        shared = list(self.shared_aliases)
-        if self.row.name != self.name:
-            shared.append(self.row.name)  # English search still finds a renamed Exercise
-        return Entry(str(self.id), self.name, tuple(shared), tuple(self.athlete_aliases))
+        names = self._shared_names()
+        return Entry(str(self.id), self.name, tuple(names), tuple(self.athlete_aliases))
 
 
 # --- the merge redirect -------------------------------------------------------------------
@@ -247,14 +266,13 @@ def _clean(field_name: str, value: Any) -> Any:
         if not isinstance(value, bool):
             raise Invalid("unilateral must be true or false")
         return value
-    if field_name == "tags":
-        if not isinstance(value, list) or not all(isinstance(t, str) for t in value):
-            raise Invalid("tags must be a list of strings")
-        cleaned = sorted({" ".join(t.split()) for t in value} - {""})
-        if len(cleaned) > MAX_TAGS or any(len(t) > MAX_TAG for t in cleaned):
-            raise Invalid("too many or too long tags")
-        return cleaned
-    raise Invalid(f"{field_name} cannot be edited")
+    # tags (callers only pass EDITABLE fields)
+    if not isinstance(value, list) or not all(isinstance(t, str) for t in value):
+        raise Invalid("tags must be a list of strings")
+    cleaned = sorted({" ".join(t.split()) for t in value} - {""})
+    if len(cleaned) > MAX_TAGS or any(len(t) > MAX_TAG for t in cleaned):
+        raise Invalid("too many or too long tags")
+    return cleaned
 
 
 def upsert_alias(db: Session, athlete: Athlete, exercise_id: uuid.UUID, alias: str) -> None:

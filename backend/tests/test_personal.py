@@ -233,6 +233,8 @@ def test_another_athletes_exercise_cannot_be_edited(db, two):
     a, b = two
     theirs = personal.create_exercise(db, b, {"name": "Leur exercice"})
     with pytest.raises(NotFound):
+        personal.effective_exercise(db, a, theirs)
+    with pytest.raises(NotFound):
         personal.update_exercise(db, a, theirs, {"name": "Mine"})
     assert db.get(Exercise, theirs).name == "Leur exercice"
 

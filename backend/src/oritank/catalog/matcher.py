@@ -13,9 +13,12 @@ pure: callers pass the Athlete's effective catalog as `Entry` rows (see
 """
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from functools import lru_cache
+from heapq import nlargest
+from itertools import chain
 
 from oritank.catalog.text import normalise_name
 
@@ -23,6 +26,8 @@ _NOTES = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 # Short words that end in s without being plurals (French and English).
 _NOT_PLURAL = frozenset({"abs", "bras", "corps", "dos", "gras", "pas", "sans"})
 TOP = 3
+# How many trigram-nearest Exercises get the full score.
+SHORTLIST = 40
 # Below this a name is not worth showing as a candidate.
 MIN_SCORE = 0.35
 # Two words count as the same word in the token score from this ratio up ("squatt", "squat").
@@ -95,6 +100,9 @@ class MatchIndex:
         self._athlete: tuple[dict[str, set[int]], dict[str, set[int]]] = ({}, {})
         self._shared: tuple[dict[str, set[int]], dict[str, set[int]]] = ({}, {})
         self._keyed: list[_Keyed] = []
+        # The prefilter's inverted index: trigram -> key slots; a slot is (entry, trigram count).
+        self._postings: dict[str, list[int]] = {}
+        self._slots: list[tuple[int, int]] = []
         for i, entry in enumerate(self._entries):
             shared = (entry.name, *entry.aliases)
             for tier, names in ((self._shared, shared), (self._athlete, entry.athlete_aliases)):
@@ -103,6 +111,11 @@ class MatchIndex:
                     tier[1].setdefault(match_key(written), set()).add(i)
             keys = sorted({match_key(n) for n in (*shared, *entry.athlete_aliases)} - {""})
             self._keyed.append(_Keyed(entry, keys, [frozenset(k.split()) for k in keys]))
+            for k in keys:
+                grams = _trigrams(k)
+                self._slots.append((i, len(grams)))
+                for g in grams:
+                    self._postings.setdefault(g, []).append(len(self._slots) - 1)
 
     def match(self, name: str) -> MatchResult:
         full, bare = _key(name), match_key(name)
@@ -129,31 +142,41 @@ class MatchIndex:
         entry = self._entries[i]
         return Candidate(entry.exercise_id, entry.name, round(score, 3))
 
+    def _shortlist(self, key: str, tied: set[int]) -> list[int]:
+        """The entries sharing the most character trigrams with `key` (Dice, best key per
+        entry): only these get the costly score, so a 1,500-row catalog stays fast."""
+        grams = _trigrams(key)
+        shared = Counter(chain.from_iterable(self._postings.get(g, ()) for g in grams))
+        best: dict[int, float] = {}
+        for slot, n in shared.items():
+            i, size = self._slots[slot]
+            dice = 2 * n / (len(grams) + size)
+            if dice > best.get(i, 0.0):
+                best[i] = dice
+        return nlargest(SHORTLIST, (i for i in best if i not in tied), key=best.__getitem__)
+
     def _close(self, key: str, tied: set[int]) -> list[Candidate]:
         tokens = frozenset(key.split())
         matcher = SequenceMatcher(autojunk=False)
         matcher.set_seq2(key)
         scored: list[tuple[float, int]] = [(1.0, i) for i in tied]
-        floor = MIN_SCORE
-        for i, keyed in enumerate(self._keyed):
-            if i in tied:
-                continue
+        for i in self._shortlist(key, tied):
+            keyed = self._keyed[i]
             best = 0.0
             for k, k_tokens in zip(keyed.keys, keyed.tokens, strict=True):
-                best = max(best, _token_score(tokens, k_tokens))
                 matcher.set_seq1(k)
-                # Cheap upper bounds first: most of a large catalog is rejected here.
-                bar = max(best, floor)
-                if matcher.real_quick_ratio() > bar and matcher.quick_ratio() > bar:
-                    best = max(best, matcher.ratio())
+                best = max(best, _token_score(tokens, k_tokens), matcher.ratio())
             # Only an exact key is a sure match; anything else stays below 1.
             best = min(best, 0.99)
-            if best >= floor:
+            if best >= MIN_SCORE:
                 scored.append((best, i))
-                if len(scored) >= TOP:
-                    floor = max(floor, sorted(s for s, _ in scored)[-TOP])
         scored.sort(key=lambda s: (-s[0], self._entries[s[1]].name))
         return [self._candidate(i, s) for s, i in scored[:TOP]]
+
+
+def _trigrams(key: str) -> frozenset[str]:
+    padded = f"  {key} "
+    return frozenset(padded[j : j + 3] for j in range(len(padded) - 2))
 
 
 @lru_cache(maxsize=65536)
@@ -164,9 +187,7 @@ def _same_word(a: str, b: str) -> bool:
 
 
 def _token_score(a: frozenset[str], b: frozenset[str]) -> float:
-    """Dice overlap of the two word sets, where near-identical words count as shared."""
-    if not a or not b:
-        return 0.0
+    """Dice overlap of the two (non-empty) word sets; near-identical words count as shared."""
     shared = len(a & b)
     rest = b - a
     for word in a - b:
