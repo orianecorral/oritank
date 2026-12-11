@@ -54,7 +54,10 @@
     "none": "Aucun exercice trouvé.",
     "refine": "Affine la recherche pour voir les autres.",
     "unavailable": "Le catalogue s'affichera après une première connexion à internet.",
-    "attribution": "Textes d'exercices :"
+    "attribution": "Textes d'exercices :",
+    "new": "Nouvel exercice",
+    "edit": "Modifier",
+    "editNamed": "Modifier {{name}}"
   },
   "tags": {
     "Upper": "Haut du corps",
@@ -176,5 +179,46 @@
       "cc0": "CC0 1.0",
       "pd": "Domaine public"
     }
+  },
+  "exerciseEdit": {
+    "newTitle": "Nouvel exercice",
+    "editTitle": "Modifier l'exercice",
+    "notFound": "Exercice introuvable.",
+    "name": "Nom",
+    "tags": "Étiquettes",
+    "tagsHint": "Séparées par des virgules.",
+    "loadKind": "Type de charge",
+    "loadStep": "Pas de charge (kg)",
+    "unilateral": "Unilatéral (un côté à la fois)",
+    "variationOf": "Variante de…",
+    "variationOfName": "Variante de {{name}}",
+    "notAVariation": "Ce n'est pas une variante",
+    "inherited": "Suit l'exercice parent tant que tu ne le modifies pas.",
+    "reset": "Revenir à la valeur du catalogue",
+    "followParent": "Suivre à nouveau l'exercice parent",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "invalid": "Valeur refusée. Vérifie les champs.",
+    "failed": "Échec de l'enregistrement.",
+    "mergeInto": "Fusionner dans…",
+    "mergeHelp": "L'historique, les records et les alias passent dans l'exercice gardé ; celui-ci disparaît de ton catalogue.",
+    "mergeConfirm": "Fusionner « {{from}} » dans « {{into}} » ?",
+    "mergeSubmit": "Fusionner"
+  },
+  "matchReview": {
+    "title": "Exercices à vérifier",
+    "toReview": "À vérifier",
+    "matched": "Reconnus",
+    "noCandidates": "Aucun exercice proche.",
+    "newExercise": "Nouvel exercice",
+    "variationOf": "Variante de…",
+    "parent": "Exercice parent",
+    "name": "Nom",
+    "change": "Changer",
+    "confirm": "Confirmer",
+    "failed": "Échec. Réessaie.",
+    "exact": "« {{written}} » → {{name}}",
+    "confirmed": "« {{written}} » confirmé",
+    "continue": "Continuer"
   }
 }

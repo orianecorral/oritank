@@ -1,5 +1,7 @@
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
+import { exercise } from "../catalog/fixtures";
+import type { CatalogExercise } from "../catalog/types";
 
 export type Settings = { language: string; units: string; timezone: string };
 
@@ -18,7 +20,12 @@ export const backend = {
   catalog: null as CatalogBody | null,
   catalogOffline: false,
   catalogRequests: [] as (string | null)[],
+  /** Every /api/exercises write, in order. */
+  exerciseRequests: [] as { method: string; path: string; body: unknown }[],
+  failExercisesWith: null as number | null,
   reset() {
+    this.exerciseRequests = [];
+    this.failExercisesWith = null;
     this.signedIn = false;
     this.failLoginWith = null;
     this.catalog = null;
@@ -27,6 +34,24 @@ export const backend = {
     this.settings = { language: "fr", units: "kg", timezone: "Europe/Paris" };
   },
 };
+
+/** The fake catalog after a personal write: a new version, so the phone's sync downloads it. */
+function catalogRows(): CatalogExercise[] {
+  backend.catalog ??= { version: "empty", attribution: null, exercises: [] };
+  backend.catalog.version = `${backend.catalog.version}+`;
+  return backend.catalog.exercises as CatalogExercise[];
+}
+
+async function recordExercise(request: Request, path: string): Promise<Record<string, unknown>> {
+  const body = (await request.json()) as Record<string, unknown>;
+  backend.exerciseRequests.push({ method: request.method, path, body });
+  return body;
+}
+
+const refused = () =>
+  backend.failExercisesWith
+    ? HttpResponse.json({ detail: "refused" }, { status: backend.failExercisesWith })
+    : null;
 
 const unauthorized = () => HttpResponse.json({ detail: "Not signed in" }, { status: 401 });
 
@@ -63,6 +88,46 @@ export const server = setupServer(
     const etag = `W/"${catalog.version}"`;
     if (sent === etag) return new HttpResponse(null, { status: 304, headers: { etag } });
     return HttpResponse.json(catalog, { headers: { etag } });
+  }),
+  http.post("*/api/exercises/match", async ({ request }) => {
+    const body = await recordExercise(request, "/exercises/match");
+    const names = body.names as string[];
+    return HttpResponse.json({
+      results: names.map((name) => ({ name, exact: null, candidates: [] })),
+    });
+  }),
+  http.post("*/api/exercises/aliases", async ({ request }) => {
+    const body = await recordExercise(request, "/exercises/aliases");
+    return refused() ?? HttpResponse.json(body, { status: 201 });
+  }),
+  http.post("*/api/exercises/:id/merge", async ({ request, params }) => {
+    const body = (await recordExercise(request, `/exercises/${String(params.id)}/merge`)) as { into_id: string };
+    const failure = refused();
+    if (failure) return failure;
+    const rows = catalogRows();
+    rows.splice(rows.findIndex((e) => e.id === params.id), 1);
+    return HttpResponse.json(rows.find((e) => e.id === body.into_id));
+  }),
+  http.post("*/api/exercises", async ({ request }) => {
+    const body = await recordExercise(request, "/exercises");
+    const failure = refused();
+    if (failure) return failure;
+    const rows = catalogRows();
+    const created = exercise(`new-${rows.length}`, body.name as string, { custom: true, parent_id: (body.parent_id as string) ?? null });
+    rows.push(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+  http.patch("*/api/exercises/:id", async ({ request, params }) => {
+    const body = await recordExercise(request, `/exercises/${String(params.id)}`);
+    const failure = refused();
+    if (failure) return failure;
+    const rows = catalogRows();
+    const row = rows.find((e) => e.id === params.id)!;
+    for (const [field, value] of Object.entries(body)) {
+      if (value === null) row.overridden = row.overridden.filter((f) => f !== field);
+      else Object.assign(row, { [field]: value });
+    }
+    return HttpResponse.json(row);
   }),
   http.patch("*/api/athlete/settings", async ({ request }) => {
     if (!backend.signedIn) return unauthorized();

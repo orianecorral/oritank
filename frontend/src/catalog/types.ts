@@ -7,6 +7,7 @@ export type CatalogExercise = {
   parent_id: string | null;
   load_kind: LoadKind;
   load_step: number;
+  unilateral: boolean;
   body_part: string | null;
   equipment: string | null;
   muscles: { target?: string; group?: string; secondary?: string[] };
@@ -15,6 +16,10 @@ export type CatalogExercise = {
   aliases: string[];
   is_competition_lift: boolean;
   custom: boolean;
+  /** Shared Exercise: the fields this Athlete overrides. */
+  overridden: EditableField[];
+  /** Own Variation: the fields still following the parent ("media" is the Exercise Schema). */
+  inherits: (InheritableField | "media")[];
   /** Common mistakes, our own text. Absent on rows cached before the Exercise Sheet. */
   mistakes?: { en?: string[]; fr?: string[] };
   /** The Exercise Schema: openly licensed media hot-linked from wger or Wikimedia Commons. */
@@ -31,6 +36,11 @@ export type SchemaMedia = {
   author: string;
   source_url: string;
 };
+
+export const LOAD_KINDS: LoadKind[] = ["external", "weighted_bodyweight", "assisted", "bodyweight", "timed"];
+
+export type EditableField = "name" | "load_kind" | "load_step" | "unilateral" | "tags";
+export type InheritableField = "load_kind" | "load_step" | "tags";
 
 export type CatalogAttribution = { dataset: string; repository: string; licence: string };
 
