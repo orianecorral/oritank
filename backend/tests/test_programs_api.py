@@ -61,7 +61,7 @@ def built(me):
     )
     body = prescription(ids["session"], percent_min=70, percent_max=75, rpe_min=7)
     assert me.put(f"/api/prescriptions/{ids['prescription']}", json=body).status_code == 200
-    body = attempt(ids["program"], opener_kg=100, second_kg=107.5, rules="Ouvrir prudemment")
+    body = attempt(ids["program"], opener_kg=110, second_kg=117.5, rules="Ouvrir prudemment")
     assert me.put(f"/api/attempt-plans/{ids['attempt']}", json=body).status_code == 200
     return ids
 
@@ -91,7 +91,7 @@ def test_a_program_reads_back_nested(me, built):
         None,
     )
     [plan] = body["attempt_plans"]
-    assert (plan["opener_kg"], plan["second_kg"], plan["third_kg"]) == (100, 107.5, None)
+    assert (plan["opener_kg"], plan["second_kg"], plan["third_kg"]) == (110, 117.5, None)
     assert plan["rules"] == "Ouvrir prudemment"
 
 

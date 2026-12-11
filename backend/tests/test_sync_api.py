@@ -95,7 +95,7 @@ def plan_one(client: TestClient, exercise_id: str) -> dict[str, str]:
     ).is_success
     body = {"session_id": ses, "position": 0, "exercise_id": exercise_id, "sets": 3}
     assert put(f"/api/prescriptions/{rx}", json={**body, "updated_at": at(0)}).is_success
-    body = {"exercise_id": exercise_id, "max_kg": 100, "updated_at": at(len(_REF_CALLS))}
+    body = {"exercise_id": exercise_id, "max_kg": 120, "updated_at": at(len(_REF_CALLS))}
     _REF_CALLS.append(ref)
     assert put(f"/api/reference-maxes/{ref}", json=body).json()["id"] == ref
     body = {"program_id": pid, "exercise_id": exercise_id, "position": 0, "updated_at": at(0)}

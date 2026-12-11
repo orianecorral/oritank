@@ -25,7 +25,7 @@ test("builds a Program and runs it Session by Session with the network off", asy
 
   await context.setOffline(true);
 
-  // Build: a new Program with two Sessions of squats, the first at 70 % of a 100 kg max.
+  // Build: a new Program with two Sessions of squats, the first at 75 % of a 120 kg max.
   await page.getByRole("link", { name: "Programme", exact: true }).click();
   await page.getByRole("link", { name: "Mes programmes" }).click();
   await page.getByLabel("Nouveau programme").fill("Bloc e2e");
@@ -41,11 +41,11 @@ test("builds a Program and runs it Session by Session with the network off", asy
   const sets = page.getByLabel(/^Séries – squat/i);
   await expect(sets).toHaveCount(1);
   await sets.fill("2");
-  await page.getByLabel(/^% – squat/i).fill("70");
+  await page.getByLabel(/^% – squat/i).fill("75");
   await page.getByRole("button", { name: "+ Séance" }).click();
   await addSquat("Semaine 1 · Jour 2");
   await expect(page.getByLabel(/^Séries – squat/i)).toHaveCount(2);
-  await page.getByLabel(/^Max de référence – squat/i).fill("100");
+  await page.getByLabel(/^Max de référence – squat/i).fill("120");
   await page.getByRole("button", { name: "Rendre ce programme actif" }).click();
   await expect(page.getByText("Actif")).toBeVisible();
 
@@ -53,14 +53,14 @@ test("builds a Program and runs it Session by Session with the network off", asy
   await page.getByRole("link", { name: "Programme", exact: true }).click();
   const today = page.getByRole("region", { name: "Séance du jour" });
   await expect(today).toContainText("Semaine 1 · Jour 1");
-  await expect(today).toContainText("2 × 5 @ 70 kg · 70 %");
+  await expect(today).toContainText("2 × 5 @ 90 kg · 75 %");
   await page.getByRole("button", { name: "Commencer la séance du jour" }).click();
 
   // The Workout is pre-filled with the targets and shows target vs actual.
-  await expect(page.getByText("Cible : 2 × 5 @ 70 kg · 70 %")).toBeVisible();
-  await expect(page.getByLabel("Charge série 1")).toHaveValue("70");
+  await expect(page.getByText("Cible : 2 × 5 @ 90 kg · 75 %")).toBeVisible();
+  await expect(page.getByLabel("Charge série 1")).toHaveValue("90");
   await expect(page.getByLabel("Reps série 2")).toHaveValue("5");
-  await expect(page.getByText("cible 70").first()).toBeVisible();
+  await expect(page.getByText("cible 90").first()).toBeVisible();
   await page.getByLabel("Reps série 2").fill("4"); // one rep short: the Session is modified
   for (const n of [1, 2]) await page.getByLabel(`Série ${n} faite`).click();
   await page.getByRole("button", { name: "Terminer la séance" }).click();
@@ -71,15 +71,15 @@ test("builds a Program and runs it Session by Session with the network off", asy
   const week1 = page.getByRole("region", { name: "Semaine 1" });
   await expect(week1.getByRole("link").first()).toContainText("Modifiée");
   await week1.getByRole("link").first().click();
-  await expect(page.getByText("Fait : 70 × 5, 70 × 4 · modifié")).toBeVisible();
+  await expect(page.getByText("Fait : 90 × 5, 90 × 4 · modifié")).toBeVisible();
 
   // Still offline after a reload, and the load was never adjusted.
   await page.reload();
-  await expect(page.getByText("Fait : 70 × 5, 70 × 4 · modifié")).toBeVisible();
+  await expect(page.getByText("Fait : 90 × 5, 90 × 4 · modifié")).toBeVisible();
   await page.getByRole("link", { name: "← Programme" }).click();
   await page.getByRole("link", { name: "Modifier" }).click();
-  await expect(page.getByLabel(/^Max de référence – squat/i)).toHaveValue("100");
-  await expect(page.getByLabel(/^% – squat/i).first()).toHaveValue("70");
+  await expect(page.getByLabel(/^Max de référence – squat/i)).toHaveValue("120");
+  await expect(page.getByLabel(/^% – squat/i).first()).toHaveValue("75");
 
   // Clean up this phone's storage so reruns start from no Program.
   await page.getByRole("button", { name: "Supprimer le programme" }).click();

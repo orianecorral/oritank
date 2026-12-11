@@ -183,11 +183,11 @@ describe("Reference Maxes and Attempt Plans", () => {
     const row = await repo.addAttemptPlan(db, program.id, "sq", now());
     const second = await repo.addAttemptPlan(db, program.id, "wp", now());
     expect(second.position).toBe(1);
-    await repo.updateAttemptPlan(db, row.id, { opener_kg: 100, second_kg: 107.5, rules: "Prudent" }, now());
+    await repo.updateAttemptPlan(db, row.id, { opener_kg: 110, second_kg: 117.5, rules: "Prudent" }, now());
     await repo.deleteAttemptPlan(db, second.id, now());
     await repo.deleteAttemptPlan(db, second.id, now());
     const loaded = (await repo.loadProgram(db, program.id))!;
-    expect(loaded.attemptPlans.map((a) => [a.opener_kg, a.second_kg, a.rules])).toEqual([[100, 107.5, "Prudent"]]);
+    expect(loaded.attemptPlans.map((a) => [a.opener_kg, a.second_kg, a.rules])).toEqual([[110, 117.5, "Prudent"]]);
   });
 });
 
