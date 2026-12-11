@@ -104,13 +104,13 @@ The latest Weigh-in has the highest `measured_on`; on a tie, the latest `created
 
 ## Steps (each: failing test first, then code; commit when green)
 
-1. [ ] **Models and migration** `0003_workouts` (down_revision `0002`).
+1. [x] **Models and migration** `0003_workouts` (down_revision `0002`).
    - Test: the drift check stays empty, and the upgrade/downgrade round trip works.
-2. [ ] **Weigh-in API**: PUT, DELETE and GET.
+2. [x] **Weigh-in API**: PUT, DELETE and GET.
    - Tests: upsert, the latest edit wins, a tombstone sticks, validation, and another Athlete's row is a 404.
-3. [ ] **Workout, block and set API**: PUT, DELETE and GET (nested).
+3. [x] **Workout, block and set API**: PUT, DELETE and GET (nested).
    - Tests: upsert, the latest edit wins, the cascade delete, a parent belonging to another Athlete is a 404, an invisible or other Athlete's custom Exercise is a 404, validation (RPE, `set_type`, `side`), and a cross-athlete test on every table.
-4. [ ] **Dexie v3 and the `workouts/repo.ts` domain module**:
+4. [x] **Dexie v3 and the `workouts/repo.ts` domain module**:
    - `startWorkout`
    - `addBlock`, which creates 3 empty sets.
    - `addSet`, `updateSet`, `tickSet` (sets `done_at` and the bodyweight snapshot)
@@ -121,7 +121,7 @@ The latest Weigh-in has the highest `measured_on`; on a tie, the latest `created
 
    Every write bumps `updated_at`.
    - Tests use fake-indexeddb.
-5. [ ] **Pure helpers** in `workouts/logic.ts`:
+5. [x] **Pure helpers** in `workouts/logic.ts`:
    - `pairSides` (TS, in `lib/training-math.ts`) and `pair_sides` (Python, in `training_math.py`): a left/right pair counts as the weaker side for PRs, e1RM and the "last time" hint.
    - load display (added kg and total)
    - the RPE options
@@ -129,9 +129,9 @@ The latest Weigh-in has the highest `measured_on`; on a tie, the latest `created
    - `isBlockDone`, `nextOpenBlock`
    - `weighInIsStale` (more than 7 days)
    - Tests: unit tests.
-6. [ ] **Workout tab** (`/workout`): the list of past Workouts, a "Start an empty Workout" button, and the Weigh-in card with the nudge.
+6. [x] **Workout tab** (`/workout`): the list of past Workouts, a "Start an empty Workout" button, and the Weigh-in card with the nudge.
    - Tests: component tests.
-7. [ ] **Workout screen** (`/workout/:id`):
+7. [x] **Workout screen** (`/workout/:id`):
    - The timeline of blocks. The open block is a logbook table: Set | Last time | +kg/kg | Reps | RPE | ✓ | Uncounted.
    - Closed blocks show as chips, with Uncounted Sets struck through.
    - Finishing a block opens the next one.
@@ -139,10 +139,10 @@ The latest Weigh-in has the highest `measured_on`; on a tie, the latest `created
    - There are "add set" and "delete set" actions, plus the per-side toggle.
    - Finish and delete the Workout.
    - Tests: component tests.
-8. [ ] **Playwright** `e2e/workout.spec.ts` on the Pixel 7 viewport, with the network off.
+8. [x] **Playwright** `e2e/workout.spec.ts` on the Pixel 7 viewport, with the network off.
    - It signs in, goes offline, enters a Weigh-in, starts a Workout, adds two Exercises, logs sets (ticks, RPE, Uncounted), finishes it, reloads and finds it in the list.
-9. [ ] **Security pass**, then the **coverage pass**: about 99% backend and 97%+ frontend.
-10. [ ] **Docs**: update the backend and frontend READMEs and the PR.
+9. [x] **Security pass**, then the **coverage pass**: about 99% backend and 97%+ frontend.
+10. [x] **Docs**: update the backend and frontend READMEs and the PR.
 
 ## Decisions (accepted by the user, 2026-12-11)
 
