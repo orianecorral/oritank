@@ -151,5 +151,30 @@
       "uncountedShort": "NC",
       "deleteOf": "Supprimer la série {{label}}"
     }
+  },
+  "sheet": {
+    "back": "Retour aux exercices",
+    "notFound": "Cet exercice n'est pas dans le catalogue.",
+    "schema": "Démonstration",
+    "schemaFrom": "Repris de {{name}}.",
+    "imageAlt": "Démonstration : {{name}}",
+    "videoOffline": "La vidéo nécessite une connexion à internet.",
+    "videoUnsupported": "Ce navigateur ne peut pas lire la vidéo.",
+    "by": "par {{author}}",
+    "source": "Source",
+    "muscles": "Muscles",
+    "primary": "Principaux",
+    "secondary": "Secondaires",
+    "steps": "Étapes",
+    "mistakes": "Erreurs fréquentes",
+    "ruleset": "Critères du règlement",
+    "rulesetPending": "Les critères d'arbitrage apparaîtront ici.",
+    "open": "Ouvrir la fiche de {{name}}",
+    "licence": {
+      "ccBySa3": "CC BY-SA 3.0",
+      "ccBySa4": "CC BY-SA 4.0",
+      "cc0": "CC0 1.0",
+      "pd": "Domaine public"
+    }
   }
 }

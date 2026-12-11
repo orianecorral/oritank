@@ -83,7 +83,7 @@
    - the allow-list (https only, exact hosts, no userinfo tricks);
    - `schemaFor`: own media, then the parent's, then none;
    - unsafe items are dropped.
-8. [ ] **`ExerciseSheet` + route.** Tests:
+8. [x] **`ExerciseSheet` + route.** Tests:
    - it renders muscles, steps and mistakes in fr/en;
    - a video or image shows the licence, author and source;
    - a Variation shows its parent's Schema;
