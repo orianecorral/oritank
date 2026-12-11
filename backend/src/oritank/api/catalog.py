@@ -21,6 +21,8 @@ router = APIRouter(prefix="/catalog", tags=["catalog"])
 
 # The phone always revalidates; nothing shared may cache an Athlete's own rows.
 CACHE_CONTROL = "private, no-cache"
+# Bump whenever the JSON shape of an Exercise changes, so phones re-download their cache.
+FORMAT = "2"  # 2: unilateral, overridden, inherits (#27)
 
 
 def _fingerprint(db, athlete, seed_version: str | None, media_version: str | None) -> str:
@@ -34,6 +36,7 @@ def _fingerprint(db, athlete, seed_version: str | None, media_version: str | Non
         )
     ).one()
     parts = [
+        FORMAT,
         seed_version or "",
         media_version or "",
         str(count),
