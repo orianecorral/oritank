@@ -22,6 +22,9 @@ def test_migrations_upgrade_and_downgrade_from_empty(server_uri):
         assert {"exercises", "exercise_media"} <= tables
         columns = {c["name"] for c in inspect(eng).get_columns("exercises")}
         assert "mistakes" in columns
+        assert "sync_xid" in {c["name"] for c in inspect(eng).get_columns("workout_sets")}
+        command.downgrade(cfg, "0005_personal")
+        assert "sync_xid" not in {c["name"] for c in inspect(eng).get_columns("workout_sets")}
         command.downgrade(cfg, "0002")
         assert "exercise_media" not in set(inspect(eng).get_table_names())
         assert "mistakes" not in {c["name"] for c in inspect(eng).get_columns("exercises")}
