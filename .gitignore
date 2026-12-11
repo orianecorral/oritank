@@ -1,0 +1,3 @@
+# Agent worktrees and per-machine Claude Code settings
+.claude/worktrees/
+.claude/settings.local.json
