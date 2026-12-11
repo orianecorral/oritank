@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { SCHEMA_IMAGE_CACHE } from "./src/catalog/schemaImageCache.ts";
 
 export default defineConfig({
   plugins: [
@@ -36,11 +37,20 @@ export default defineConfig({
       },
       workbox: {
         // Precache the app shell; any page opens offline. Data is never cached here:
-        // the sync layer owns it, and /api must always hit the network.
+        // the sync layer owns it, and /api must always hit the network. The one runtime
+        // cache holds Exercise Schema images from wger.de and upload.wikimedia.org.
         globPatterns: ["**/*.{js,css,html,png,svg,woff2}"],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
-        runtimeCaching: [],
+        runtimeCaching: [
+          {
+            ...SCHEMA_IMAGE_CACHE,
+            options: {
+              ...SCHEMA_IMAGE_CACHE.options,
+              cacheableResponse: { statuses: [...SCHEMA_IMAGE_CACHE.options.cacheableResponse.statuses] },
+            },
+          },
+        ],
       },
     }),
   ],

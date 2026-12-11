@@ -166,6 +166,24 @@ def _check_aliases(exercises: list[dict]) -> None:
         e["aliases"] = kept
 
 
+def _mistakes(entry: dict) -> dict[str, list[str]]:
+    """Our own Common mistakes text: non-empty en and fr lists of non-empty strings."""
+    mistakes = entry["mistakes"]
+    ok = (
+        isinstance(mistakes, dict)
+        and set(mistakes) == set(LANGUAGES)
+        and all(
+            isinstance(lines, list)
+            and lines
+            and all(isinstance(t, str) and t.strip() for t in lines)
+            for lines in mistakes.values()
+        )
+    )
+    if not ok:
+        raise SeedError(f"{entry['slug']}: mistakes need non-empty en and fr text")
+    return {lang: list(mistakes[lang]) for lang in LANGUAGES}
+
+
 def build_seed(raw: list[dict], own: list[dict], generic: dict, *, source: Source) -> dict:
     """Build the seed.
 
@@ -194,6 +212,7 @@ def build_seed(raw: list[dict], own: list[dict], generic: dict, *, source: Sourc
         if parent is not None and parent not in slugs:
             raise SeedError(f"{entry['slug']}: unknown parent {parent!r}")
         absorbed_names = [base_name(n) for n in entry.get("absorbs", [])]
+        extra = {"mistakes": _mistakes(entry)} if "mistakes" in entry else {}
         exercises.append(
             {
                 "id": exercise_id(f"oritank:{entry['slug']}"),
@@ -216,6 +235,7 @@ def build_seed(raw: list[dict], own: list[dict], generic: dict, *, source: Sourc
                 "is_competition_lift": bool(entry.get("competition_lift", False)),
                 "folded_refs": [],
                 "absorbed_refs": sorted(i for n in absorbed_names for i in absorbed[n]),
+                **extra,
             }
         )
 

@@ -151,5 +151,30 @@
       "uncountedShort": "UC",
       "deleteOf": "Delete set {{label}}"
     }
+  },
+  "sheet": {
+    "back": "Back to exercises",
+    "notFound": "This exercise isn't in the catalog.",
+    "schema": "Demonstration",
+    "schemaFrom": "Shown from {{name}}.",
+    "imageAlt": "Demonstration of {{name}}",
+    "videoOffline": "The video needs an internet connection.",
+    "videoUnsupported": "This browser can't play the video.",
+    "by": "by {{author}}",
+    "source": "Source",
+    "muscles": "Muscles",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "steps": "Steps",
+    "mistakes": "Common mistakes",
+    "ruleset": "Ruleset criteria",
+    "rulesetPending": "The judging criteria will appear here.",
+    "open": "Open the sheet for {{name}}",
+    "licence": {
+      "ccBySa3": "CC BY-SA 3.0",
+      "ccBySa4": "CC BY-SA 4.0",
+      "cc0": "CC0 1.0",
+      "pd": "Public domain"
+    }
   }
 }

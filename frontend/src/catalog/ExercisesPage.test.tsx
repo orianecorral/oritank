@@ -85,6 +85,16 @@ describe("Exercises tab", () => {
     expect(screen.getByText(/exercises-dataset/).closest("a")).toBeNull();
   });
 
+  it("opens an Exercise's Sheet from its row", async () => {
+    const user = userEvent.setup();
+    renderApp("/exercises");
+    await waitFor(() => expect(results()).toHaveLength(5));
+    const link = within(results()[1]!).getByRole("link");
+    expect(link).toHaveAttribute("href", "/exercises/wp");
+    await user.click(link);
+    expect(await screen.findByRole("heading", { level: 1, name: "Weighted pull-up" })).toBeInTheDocument();
+  });
+
   it("explains that the catalog needs one online visit", async () => {
     backend.catalogOffline = true;
     renderApp("/exercises");

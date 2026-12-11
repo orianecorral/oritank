@@ -18,6 +18,12 @@ def test_migrations_upgrade_and_downgrade_from_empty(server_uri):
     try:
         tables = set(inspect(eng).get_table_names())
         assert {"accounts", "athletes", "auth_sessions", "login_failures"} <= tables
+        assert {"exercises", "exercise_media"} <= tables
+        columns = {c["name"] for c in inspect(eng).get_columns("exercises")}
+        assert "mistakes" in columns
+        command.downgrade(cfg, "0002")
+        assert "exercise_media" not in set(inspect(eng).get_table_names())
+        assert "mistakes" not in {c["name"] for c in inspect(eng).get_columns("exercises")}
         command.downgrade(cfg, "base")
         assert set(inspect(eng).get_table_names()) <= {"alembic_version"}
         command.upgrade(cfg, "head")

@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
 import { RequireAuth } from "./auth/RequireAuth";
+import { ExerciseSheet } from "./catalog/ExerciseSheet";
 import { ExercisesPage } from "./catalog/ExercisesPage";
 import { Placeholder } from "./shell/Placeholder";
 import { SettingsPage } from "./shell/SettingsPage";
@@ -20,6 +21,7 @@ export function AppRoutes() {
           <Route path="/program" element={<Placeholder titleKey="nav.program" />} />
           <Route path="/progress" element={<Placeholder titleKey="nav.progress" />} />
           <Route path="/exercises" element={<ExercisesPage />} />
+          <Route path="/exercises/:id" element={<ExerciseSheet />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/workout" replace />} />
         </Route>

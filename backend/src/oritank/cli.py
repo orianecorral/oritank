@@ -42,13 +42,22 @@ def _create_account(args, read_password, session: Session) -> int:
 
 
 def _seed_catalog(session: Session) -> int:
-    from oritank.catalog.seeding import load_packaged_seed, seed_catalog
+    from oritank.catalog.seeding import (
+        load_packaged_media,
+        load_packaged_seed,
+        seed_catalog,
+        seed_media,
+    )
 
     seed = load_packaged_seed()
+    media = load_packaged_media()
     counts = seed_catalog(session, seed)
+    media_counts = seed_media(session, media)
     session.commit()
     summary = ", ".join(f"{n} {k}" for k, n in counts.items())
+    media_summary = ", ".join(f"{n} {k}" for k, n in media_counts.items())
     print(f"Catalog {seed['version']}: {summary}.")
+    print(f"Exercise Schema media {media['version']}: {media_summary}.")
     return 0
 
 

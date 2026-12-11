@@ -1,13 +1,15 @@
-"""Load the catalog seed into the database: an idempotent upsert by deterministic id."""
+"""Load the catalog and media seeds into the database: idempotent upserts by deterministic id."""
 
 import json
 import uuid
 from importlib import resources
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from oritank.catalog.models import CatalogMeta, Exercise, ExerciseAlias, ExerciseTag
+from oritank.catalog.build import exercise_id
+from oritank.catalog.media import validate_item
+from oritank.catalog.models import CatalogMeta, Exercise, ExerciseAlias, ExerciseMedia, ExerciseTag
 from oritank.catalog.text import normalise_name
 from oritank.db import utcnow
 
@@ -22,12 +24,34 @@ _FIELDS = (
     "muscles",
     "steps",
     "is_competition_lift",
+    "mistakes",
+)
+_MEDIA_FIELDS = (
+    "kind",
+    "provider",
+    "url",
+    "thumb_url",
+    "licence",
+    "licence_url",
+    "author",
+    "source_url",
 )
 
 
+def _packaged(name: str) -> dict:
+    return json.loads(resources.files("oritank.catalog.seed").joinpath(name).read_text("utf-8"))
+
+
 def load_packaged_seed() -> dict:
-    text = resources.files("oritank.catalog.seed").joinpath("catalog.json").read_text("utf-8")
-    return json.loads(text)
+    return _packaged("catalog.json")
+
+
+def load_packaged_media() -> dict:
+    return _packaged("media.json")
+
+
+def _value(e: dict, field: str):
+    return e.get("mistakes", {}) if field == "mistakes" else e[field]
 
 
 def _set_meta(db: Session, key: str, value) -> None:
@@ -61,7 +85,7 @@ def seed_catalog(db: Session, seed: dict) -> dict[str, int]:
         if row is None:
             row = Exercise(id=ex_id, athlete_id=None, hidden=False, parent_id=None)
             for field in _FIELDS:
-                setattr(row, field, e[field])
+                setattr(row, field, _value(e, field))
             row.tags = [ExerciseTag(tag=t) for t in tags]
             row.aliases = [ExerciseAlias(alias=a, normalised=normalise_name(a)) for a in aliases]
             db.add(row)
@@ -70,8 +94,8 @@ def seed_catalog(db: Session, seed: dict) -> dict[str, int]:
         changed = row.hidden
         row.hidden = False
         for field in _FIELDS:
-            if getattr(row, field) != e[field]:
-                setattr(row, field, e[field])
+            if getattr(row, field) != _value(e, field):
+                setattr(row, field, _value(e, field))
                 changed = True
         if row.parent_id != parent:
             changed = True
@@ -110,4 +134,49 @@ def seed_catalog(db: Session, seed: dict) -> dict[str, int]:
     _set_meta(db, "version", seed["version"])
     _set_meta(db, "attribution", seed["attribution"])
     db.flush()
+    return counts
+
+
+def seed_media(db: Session, seed: dict) -> dict[str, int]:
+    """Replace each shared Exercise's Schema media with the seed's, in order.
+
+    Every item is re-checked against the licence, credit and https host rules, and every key
+    must name a shared Exercise; on any problem nothing is written. Media of Exercises the seed
+    no longer lists is cleared. Run after `seed_catalog`. The caller commits."""
+    errors: list[str] = []
+    wanted: dict[uuid.UUID, list[dict]] = {}
+    shared = set(db.scalars(select(Exercise.id).where(Exercise.athlete_id.is_(None))))
+    for key, items in seed["media"].items():
+        ex_id = uuid.UUID(exercise_id(key))
+        if ex_id not in shared:
+            errors.append(f"{key}: not a shared exercise")
+            continue
+        for position, item in enumerate(items):
+            for problem in validate_item(item):
+                errors.append(f"{key} #{position}: {problem}")
+        wanted[ex_id] = [{f: item[f] for f in _MEDIA_FIELDS} for item in items]
+    if errors:
+        raise ValueError("media seed rejected:\n  " + "\n  ".join(errors))
+
+    current: dict[uuid.UUID, list[dict]] = {}
+    for row in db.scalars(select(ExerciseMedia).order_by(ExerciseMedia.position)):
+        current.setdefault(row.exercise_id, []).append({f: getattr(row, f) for f in _MEDIA_FIELDS})
+
+    counts = {"replaced": 0, "unchanged": 0, "cleared": 0}
+    for ex_id in current.keys() - wanted.keys():
+        db.execute(delete(ExerciseMedia).where(ExerciseMedia.exercise_id == ex_id))
+        counts["cleared"] += 1
+    for ex_id, items in wanted.items():
+        if current.get(ex_id) == items:
+            counts["unchanged"] += 1
+            continue
+        db.execute(delete(ExerciseMedia).where(ExerciseMedia.exercise_id == ex_id))
+        db.add_all(
+            ExerciseMedia(exercise_id=ex_id, position=i, **item) for i, item in enumerate(items)
+        )
+        counts["replaced"] += 1
+
+    _set_meta(db, "media_version", seed["version"])
+    db.flush()
+    db.expire_all()  # Exercise.media relationships loaded earlier are stale now
     return counts
