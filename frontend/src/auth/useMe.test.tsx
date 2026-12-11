@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
 import { localDb } from "../db/local";
 import { backend, server } from "../test/server";
-import { forgetAccount, ME_META_KEY, useMe } from "./useMe";
+import { forgetAccount, ME_META_KEY, UNSYNCED_OWNER_META_KEY, useMe } from "./useMe";
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -19,6 +19,54 @@ beforeEach(async () => {
 });
 
 const ME = { account_id: "a1", email: "me@example.com", athlete_id: "t1" };
+
+async function unsyncedWorkout() {
+  await localDb.workouts.put({ id: "w" } as never);
+  await localDb.outbox.put({ key: "workouts/w", store: "workouts", id: "w", queued_at: "2026-03-02T18:00:00.000Z" });
+}
+
+describe("an expired session with unsynced changes (#31)", () => {
+  it("keeps them, and the Athlete they belong to, instead of erasing them", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    await unsyncedWorkout();
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
+    expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
+    expect((await localDb.meta.get(UNSYNCED_OWNER_META_KEY))?.value).toBe("t1");
+    expect(await localDb.outbox.count()).toBe(1);
+    expect(await localDb.workouts.get("w")).toBeDefined();
+  });
+
+  it("hands them back when the same Athlete signs in again", async () => {
+    await localDb.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: "t1" });
+    await unsyncedWorkout();
+    backend.signedIn = true;
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect(await localDb.outbox.count()).toBe(1);
+    expect(await localDb.meta.get(UNSYNCED_OWNER_META_KEY)).toBeUndefined();
+  });
+
+  it("erases them before another Athlete signs in, so they never reach that account", async () => {
+    await localDb.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: "someone-else" });
+    await unsyncedWorkout();
+    backend.signedIn = true;
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect(await localDb.outbox.count()).toBe(0);
+    expect(await localDb.workouts.count()).toBe(0);
+    expect(await localDb.meta.get(UNSYNCED_OWNER_META_KEY)).toBeUndefined();
+    expect((await localDb.meta.get(ME_META_KEY))?.value).toEqual(ME);
+  });
+
+  it("erases them when nobody is known to own them", async () => {
+    await unsyncedWorkout();
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(await localDb.outbox.count()).toBe(0);
+  });
+});
 
 describe("useMe", () => {
   it("is null when signed out", async () => {

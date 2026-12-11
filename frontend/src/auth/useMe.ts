@@ -9,6 +9,8 @@ export type Me = { account_id: string; email: string; athlete_id: string };
 
 export const ME_KEY = ["me"] as const;
 export const ME_META_KEY = "me";
+/** The Athlete whose unsynced changes were kept when their session expired (#31). */
+export const UNSYNCED_OWNER_META_KEY = "unsyncedOwner";
 
 /**
  * The signed-in Account, or null when signed out.
@@ -22,11 +24,12 @@ export function useMe() {
     queryFn: async (): Promise<Me | null> => {
       try {
         const me = await api.get<Me>("/auth/me");
+        await adoptKeptChanges(localDb, me);
         await localDb.meta.put({ key: ME_META_KEY, value: me });
         return me;
       } catch (error) {
         if (error instanceof Unauthenticated) {
-          await forgetAccount(localDb);
+          await sessionExpired(localDb);
           return null;
         }
         const remembered = (await localDb.meta.get(ME_META_KEY))?.value as Me | undefined;
@@ -40,6 +43,32 @@ export function useMe() {
 }
 
 /**
+ * The server no longer knows this phone's session. Unsynced changes are not erased without
+ * asking: they are kept, marked with the Athlete they belong to, until someone signs in.
+ * Without unsynced changes (or a known owner), everything is forgotten as on sign-out.
+ */
+async function sessionExpired(db: LocalDb): Promise<void> {
+  const owner = ((await db.meta.get(ME_META_KEY))?.value as Me | undefined)?.athlete_id;
+  if (owner && (await db.outbox.count()) > 0) {
+    await db.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: owner });
+    await db.meta.delete(ME_META_KEY);
+    return;
+  }
+  await forgetAccount(db);
+}
+
+/**
+ * Kept changes go back to their own Athlete only. Anyone else signing in on this phone starts
+ * from a clean phone, so another Athlete's rows can never be pushed into their account.
+ */
+async function adoptKeptChanges(db: LocalDb, me: Me): Promise<void> {
+  const owner = (await db.meta.get(UNSYNCED_OWNER_META_KEY))?.value;
+  if (owner === undefined) return;
+  if (owner !== me.athlete_id) await forgetAccount(db);
+  await db.meta.delete(UNSYNCED_OWNER_META_KEY);
+}
+
+/**
  * Drop everything on the phone that belongs to the signed-out Athlete, unsynced changes
  * included: Settings asks first when the outbox is not empty.
  */
@@ -47,7 +76,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
   const owned = [db.catalogExercises, db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns, db.outbox];
   await syncIdle(db);
   await db.transaction("rw", [db.meta, ...owned], async () => {
-    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY]);
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY]);
     await Promise.all(owned.map((table) => table.clear()));
   });
 }
