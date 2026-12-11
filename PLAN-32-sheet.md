@@ -42,7 +42,7 @@
   - `source_url` (the wger exercise page or the Commons file page)
   - `provider` wger|commons
 - **Storage:**
-  - Migration `0003_exercise_media` (rev `0003_media`, revises `0002`) adds the shared table `exercise_media` and `exercises.mistakes` JSONB.
+  - Migration `0004_exercise_media` (rev `0004_media`, revises `0003_workouts` after the rebase onto #29) adds the shared table `exercise_media` and `exercises.mistakes` JSONB.
   - `oritank seed-catalog` also loads `media.json` (idempotent, replace per exercise), re-checking the allow-list and licence.
   - The media version goes into `catalog_meta` and into the catalog ETag.
 - **API:** each exercise in `GET /api/catalog` gains `media: [...]` and `mistakes: {en, fr}`.
@@ -99,7 +99,7 @@
 
 - **M1. Hot-link, and cache images.** Media load from `wger.de` and `upload.wikimedia.org` only: an https allow-list enforced on the server (pipeline and seeding) and in the client. The service worker caches images cache-first for those two hosts with bounded entries and age (`request.destination === "image"` only, so videos never enter it). wger sends no CORS headers, so cached images are opaque responses whose size cannot be read: the bound is the entry count, a max age, and purge-on-quota. Videos (4–30 MB) stream online only; offline the Sheet says the video needs a connection. No third-party media file is committed.
 - **M2. Mapping files** as planned: `catalog/seed/media_map.json` (hand-checked input) → `media.json` (resolved output), both committed, keyed by catalog key.
-- **M3. Storage** as planned: shared `exercise_media` table + `exercises.mistakes` JSONB in migration `0003_exercise_media` (rev `0003_media`, revises `0002`).
+- **M3. Storage** as planned: shared `exercise_media` table + `exercises.mistakes` JSONB in migration `0004_exercise_media` (rev `0004_media`, revises `0003_workouts`).
 - **M4. Public domain is allowed** alongside CC BY-SA 3.0/4.0 and CC0 1.0 (code `PD`, licence link to Commons' public-domain help page). Each Commons file is still checked by hand, with licence, author and source shown. Everything else is rejected by the pipeline, with tests.
 
 ## Notes from the build (fetched 2026-12-11)

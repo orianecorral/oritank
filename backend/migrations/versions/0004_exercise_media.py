@@ -1,7 +1,7 @@
 """exercise media and common mistakes
 
-Revision ID: 0003_media
-Revises: 0002
+Revision ID: 0004_media
+Revises: 0003_workouts
 Create Date: 2026-12-11 11:00:00.000000
 """
 
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "0003_media"
-down_revision: str | None = "0002"
+revision: str = "0004_media"
+down_revision: str | None = "0003_workouts"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

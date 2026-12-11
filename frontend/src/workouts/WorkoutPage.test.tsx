@@ -11,7 +11,21 @@ import { addBlock, addWeighIn, liveSets, startWorkout, tickSet, updateSet } from
 const PLANK = exercise("pl", "Plank", { load_kind: "timed" });
 const ASSISTED = exercise("ap", "Assisted pull-up", { load_kind: "assisted" });
 const DIP = exercise("bd", "Bar dip", { load_kind: "bodyweight" });
-const ALL = [...CATALOG, PLANK, ASSISTED, DIP];
+const PICTURED = exercise("pi", "Pictured row", {
+  media: [
+    {
+      kind: "image",
+      provider: "wger",
+      url: "https://wger.de/media/exercise-images/1/row.png",
+      thumb_url: null,
+      licence: "CC-BY-SA-4.0",
+      licence_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+      author: "Invented Author",
+      source_url: "https://wger.de/en/exercise/1/view-base",
+    },
+  ],
+});
+const ALL = [...CATALOG, PLANK, ASSISTED, DIP, PICTURED];
 
 beforeEach(async () => {
   backend.signedIn = true;
@@ -31,6 +45,20 @@ const table = (name: string) => screen.findByRole("table", { name: `Carnet de ${
 const rows = (t: HTMLElement) => within(t).getAllByRole("row").slice(1);
 
 describe("Workout screen", () => {
+  it("shows the credited Schema beside the open block's logbook, linking to the Sheet", async () => {
+    await openWorkout(PICTURED.id);
+    await table("Pictured row");
+    const link = await screen.findByRole("link", { name: "Ouvrir la fiche de Pictured row" });
+    expect(link).toHaveAttribute("href", `/exercises/${PICTURED.id}`);
+    expect(link).toHaveTextContent("Invented Author");
+  });
+
+  it("shows no Schema when the Exercise has no media", async () => {
+    await openWorkout(SQUAT.id);
+    await table("Squat");
+    expect(screen.queryByRole("link", { name: /Ouvrir la fiche/ })).not.toBeInTheDocument();
+  });
+
   it("adds an Exercise from the offline catalog and logs a set", async () => {
     const user = userEvent.setup();
     const { workout } = await openWorkout();
