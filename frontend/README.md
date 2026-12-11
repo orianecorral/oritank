@@ -58,3 +58,7 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.
+- **Personal Exercise writes** go through `catalog/personal.ts` (`usePersonalWrite`), which
+  resyncs the cached catalog afterwards; screens never patch Dexie rows themselves.
+- **Imports show `catalog/MatchReview.tsx`** with the `matchNames()` result and store the ids
+  its `onDone` returns. Never apply a close match without it.

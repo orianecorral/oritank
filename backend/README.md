@@ -52,6 +52,21 @@ Environment variables, prefixed `ORITANK_` (or a `.env` file):
   catalog has `athlete_id` NULL, an Athlete's custom Exercises carry their `athlete_id`, so
   logged sets always point at one table. `oritank.catalog.queries.visible_exercises` is the
   read filter. `exercise_aliases` follows the same rule (shared or learned per Athlete).
+- **The personal layer** (`oritank.catalog.personal`, issue #27). Edits of a shared Exercise go
+  to the owned `exercise_overrides` (one row per Athlete and Exercise, NULL = shared value); an
+  Athlete's own Exercises are edited in place. An own Variation lists the fields it still takes
+  from its parent in `exercises.inherits`. `effective_catalog()` applies all of it and is what
+  `GET /api/catalog` serves; anything that reads the catalog for an Athlete uses it.
+- **Merge into…** writes a flat redirect row in the owned `exercise_merges`; sets and Aliases keep
+  their ids. **Every write that takes an exercise id stores `personal.resolve(...)`, and every
+  history or PR query selects sets with `exercise_id IN personal.history_ids(...)`**, so sets
+  logged before the merge, or queued offline under the old id, count for the kept Exercise.
+- **The Alias matcher** (`oritank.catalog.matcher`) is the one way an import turns a written
+  name into an Exercise. Feed it `personal.match_entries()` (or call `POST /api/exercises/match`).
+  Only an `exact` result may be applied without asking; `candidates` go to the review screen,
+  and confirming one calls `POST /api/exercises/aliases`.
+- The catalog ETag covers overrides, merges, Athlete Aliases and a response `FORMAT`; bump
+  `FORMAT` in `api/catalog.py` whenever an Exercise's JSON shape changes.
 - Seeded Exercises have deterministic UUIDs (v5 of `exds:<dataset id>` or `oritank:<slug>`).
   Reseeding never deletes: a row dropped from the seed is set `hidden`, because sets may
   point at it.

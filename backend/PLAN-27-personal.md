@@ -63,19 +63,19 @@
 
 ## Steps (failing test first, commit when green)
 
-1. [ ] Migration `0003_personal_exercises.py` (rev `0003_personal`, down `0002`), with the models. *Test:* the drift check is empty; upgrade/downgrade round trip.
-2. [ ] `matcher.match_key` plus test vectors: French and English, plurals, accents, notes, punctuation.
-3. [ ] `matcher.match`: exact (Athlete over shared), ambiguous → review, top 3 ordering, never auto on a close match.
-4. [ ] `personal.effective_catalog`:
+1. [x] Migration `0003_personal_exercises.py` (rev `0003_personal`, down `0002`), with the models. *Test:* the drift check is empty; upgrade/downgrade round trip.
+2. [x] `matcher.match_key` plus test vectors: French and English, plurals, accents, notes, punctuation.
+3. [x] `matcher.match`: exact (Athlete over shared), ambiguous → review, top 3 ordering, never auto on a close match.
+4. [x] `personal.effective_catalog`:
    - an override changes only that Athlete;
    - reset to NULL;
    - Variation inheritance follows the parent's override until the field is changed.
-5. [ ] Custom Exercise and PATCH API, with display-name Aliases. *Tests:* validation; Athlete B gets a 404 on Athlete A's custom Exercise; B's catalog is unchanged by A's rename (acceptance 1).
-6. [ ] Merge: redirect, flattening, Alias move, re-parent own Variations, hidden from the catalog, `history_ids`/`resolve`. Acceptance 2, with PRs computed by `training_math.personal_records` over sets selected through `history_ids`. Cross-athlete: merging into another Athlete's Exercise is a 404.
-7. [ ] `/match` and `/aliases` API; the catalog ETag changes on override, merge and alias.
-8. [ ] Frontend API layer + edit page + New Exercise.
-9. [ ] `MatchReview` component.
-10. [ ] READMEs and GLOSSARY (Merge, override).
+5. [x] Custom Exercise and PATCH API, with display-name Aliases. *Tests:* validation; Athlete B gets a 404 on Athlete A's custom Exercise; B's catalog is unchanged by A's rename (acceptance 1).
+6. [x] Merge: redirect, flattening, Alias move, re-parent own Variations, hidden from the catalog, `history_ids`/`resolve`. Acceptance 2, with PRs computed by `training_math.personal_records` over sets selected through `history_ids`. Cross-athlete: merging into another Athlete's Exercise is a 404.
+7. [x] `/match` and `/aliases` API; the catalog ETag changes on override, merge and alias.
+8. [x] Frontend API layer + edit page + New Exercise.
+9. [x] `MatchReview` component.
+10. [x] READMEs and GLOSSARY (Merge, override).
 
 ## Decisions (accepted by the user, 2026-12-11)
 
