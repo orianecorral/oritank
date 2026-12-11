@@ -1,7 +1,10 @@
 """Workouts, blocks and sets: per-row PUT upserts, cascading tombstones, nested GET."""
 
+import uuid
+
 import pytest
 
+from oritank.catalog.models import Exercise
 from tests.api_helpers import at, custom_exercise, new_id
 from tests.test_catalog_db import BENCH, SQUAT
 
@@ -232,3 +235,20 @@ def test_another_athletes_rows_are_404_everywhere(me, other, logged):
     their_block = new_id()
     other.put(f"/api/workout-blocks/{their_block}", json=block(own))
     assert me.put(f"/api/workout-sets/{new_id()}", json=a_set(their_block)).status_code == 404
+
+
+def test_a_hidden_catalog_exercise_cannot_be_logged(me, db, logged):
+    db.get(Exercise, uuid.UUID(BENCH["id"])).hidden = True
+    db.commit()
+    body = block(logged["workout"], BENCH["id"])
+    assert me.put(f"/api/workout-blocks/{new_id()}", json=body).status_code == 404
+
+
+def test_ids_never_cross_tables_or_athletes_on_create(me, other, logged):
+    """Creating a row with an id another Athlete already uses is a 404, not a takeover."""
+    sid = logged["sets"][0]
+    theirs = new_id()
+    other.put(f"/api/workouts/{theirs}", json=workout())
+    their_block = new_id()
+    assert other.put(f"/api/workout-blocks/{their_block}", json=block(theirs)).status_code == 200
+    assert other.put(f"/api/workout-sets/{sid}", json=a_set(their_block)).status_code == 404
