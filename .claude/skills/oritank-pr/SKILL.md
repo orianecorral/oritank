@@ -34,7 +34,7 @@ Prepend `/c/Users/shini/AppData/Local/Programs/node-v22.23.5-win-x64` to PATH in
 | `backend/` | `uv run ruff check src tests migrations && uv run ruff format --check src tests migrations` | clean |
 | `backend/` | `uv run pytest -q --cov=oritank --cov-report=term-missing` | all green; about 99% coverage, and new modules at or near 100% |
 | `frontend/` | `npx tsc -b && npx eslint .` | clean |
-| `frontend/` | `npx vitest run --coverage` | all green; 97%+ branches |
+| `frontend/` | `npx vitest run --coverage` | all green; new files at 97%+ branches, and the overall branch figure no lower than main's |
 | `frontend/` | `npx playwright test` | all specs pass, including the full-stack ones |
 
 The full-stack specs skip silently without a backend, and a skipped spec is not a pass. When the branch touches the frontend, run them against a real backend: [e2e-backend.md](e2e-backend.md).
