@@ -3,6 +3,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
+import oritank.workouts.models  # noqa: F401
 from oritank.api import athlete, auth, catalog
 from oritank.ownership import NotFound
 
