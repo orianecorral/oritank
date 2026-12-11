@@ -289,3 +289,63 @@ describe("the last time hint", () => {
     expect(await lastTimeHint(db, "sq", 0, today.id)).toMatchObject({ load_kg: 110, reps: 3 });
   });
 });
+
+describe("outbox (#31)", () => {
+  const queued = async () => (await db.outbox.toArray()).map((e) => e.key).sort();
+
+  it("queues every row a write creates, in the same transaction", async () => {
+    const w = await startWorkout(db, now());
+    const b = await addBlock(db, w.id, "sq", now(), { sets: 2 });
+    const sets = await liveSets(db, b.id);
+    const weigh = await addWeighIn(db, 80, "2026-03-02", now());
+    expect(await queued()).toEqual(
+      [`workouts/${w.id}`, `workoutBlocks/${b.id}`, ...sets.map((s) => `workoutSets/${s.id}`), `weighIns/${weigh.id}`].sort(),
+    );
+  });
+
+  it("keeps one entry per row and the first queued time across edits", async () => {
+    const w = await startWorkout(db, now());
+    const b = await addBlock(db, w.id, "sq", now(), { sets: 1 });
+    const [set] = await liveSets(db, b.id);
+    const firstQueued = (await db.outbox.get(`workoutSets/${set!.id}`))?.queued_at;
+    await updateSet(db, set!.id, { reps: 5 }, now());
+    await tickSet(db, set!.id, "external", now());
+    const entries = await db.outbox.where("store").equals("workoutSets").toArray();
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ id: set!.id, store: "workoutSets", queued_at: firstQueued });
+  });
+
+  it("queues tombstones and the rows a cascade touches", async () => {
+    const w = await startWorkout(db, now());
+    const b = await addBlock(db, w.id, "sq", now(), { sets: 1 });
+    const [set] = await liveSets(db, b.id);
+    await db.outbox.clear(); // as if everything had been sent
+    await deleteWorkout(db, w.id, now());
+    expect(await queued()).toEqual([`workoutBlocks/${b.id}`, `workoutSets/${set!.id}`, `workouts/${w.id}`].sort());
+  });
+
+  it("queues what finishing, adding a set and switching sides change", async () => {
+    const w = await startWorkout(db, now());
+    const b = await addBlock(db, w.id, "sq", now(), { sets: 1 });
+    await db.outbox.clear();
+    await finishWorkout(db, w.id, now());
+    const added = await addSet(db, b.id, now());
+    await setPerSide(db, b.id, true, now());
+    const all = await liveSets(db, b.id);
+    expect(await queued()).toEqual(
+      [`workouts/${w.id}`, `workoutBlocks/${b.id}`, ...all.map((s) => `workoutSets/${s.id}`)].sort(),
+    );
+    expect(all.map((s) => s.id)).toEqual(expect.arrayContaining(added.map((s) => s.id)));
+  });
+
+  it("queues a deleted set and a deleted block", async () => {
+    const w = await startWorkout(db, now());
+    const b = await addBlock(db, w.id, "sq", now(), { sets: 2 });
+    const [first, second] = await liveSets(db, b.id);
+    await db.outbox.clear();
+    await deleteSet(db, first!.id, now());
+    expect(await queued()).toEqual([`workoutSets/${first!.id}`]);
+    await deleteBlock(db, b.id, now());
+    expect(await queued()).toEqual([`workoutBlocks/${b.id}`, `workoutSets/${first!.id}`, `workoutSets/${second!.id}`].sort());
+  });
+});
