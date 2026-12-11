@@ -157,6 +157,14 @@ def test_an_item_without_an_author_is_rejected(author):
         "https://wger.de:8443/x.png",
         "javascript:alert(1)",
         "//wger.de/x.png",
+        "HTTPS://wger.de/x.png",
+        "https://WGER.de/x.png",
+        "https://wger.de",
+        "https://wger.de#@evil.example/x.png",
+        "https://wger.de?@evil.example",
+        "https://wger.de/x.png\n",
+        "https://wger.de/x y.png",
+        " https://wger.de/x.png",
     ],
 )
 def test_a_url_off_the_https_allow_list_is_rejected(url):

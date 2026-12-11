@@ -16,8 +16,12 @@ export const LICENCE_LABELS: Record<string, string> = {
   PD: "sheet.licence.pd",
 };
 
+// Whitespace, control characters and backslashes: the browser would rewrite the URL.
+// eslint-disable-next-line no-control-regex
+const UNSAFE_CHARS = /[\s\u0000-\u001f\u007f\\]/;
+
 function isAllowed(url: unknown, hosts: readonly string[]): url is string {
-  if (typeof url !== "string") return false;
+  if (typeof url !== "string" || UNSAFE_CHARS.test(url)) return false;
   // The raw text must already be canonical, so what is checked is what the browser loads.
   if (!hosts.some((host) => url.startsWith(`https://${host}/`))) return false;
   let parsed: URL;

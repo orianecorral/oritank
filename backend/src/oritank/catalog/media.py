@@ -41,6 +41,7 @@ _COMMONS_LICENCES = {
 _EXCLUDED = re.compile(
     r"free[\s_-]*exercise[\s_-]*db|gym[\s_-]*visual|exercises[\s_-]*dataset", re.I
 )
+_UNSAFE_CHARS = re.compile(r"[\s\x00-\x1f\x7f\\]")
 _VIDEO_SUFFIXES = (".webm", ".ogv", ".mp4")
 _FIELDS = {
     "kind",
@@ -61,8 +62,12 @@ class MediaError(ValueError):
 
 
 def is_allowed_url(url, hosts=MEDIA_HOSTS) -> bool:
-    """https, an exact allow-listed host, no port and no userinfo."""
-    if not isinstance(url, str):
+    """https, an exact allow-listed host, no port and no userinfo, written canonically
+    (`https://<host>/...`, no whitespace or control characters) so the text that is checked
+    is the text a browser loads. The phone's `isAllowedMediaUrl` applies the same rule."""
+    if not isinstance(url, str) or _UNSAFE_CHARS.search(url):
+        return False
+    if not any(url.startswith(f"https://{host}/") for host in hosts):
         return False
     try:
         parts = urlsplit(url)
