@@ -1,5 +1,5 @@
 {
- "version": "1a380fcfabe8dbd5",
+ "version": "d36d6fd0f2754b11",
  "attribution": {
   "dataset": "exercises-dataset",
   "repository": "https://github.com/hasaneyldrm/exercises-dataset",
@@ -54,7 +54,21 @@
    "folded_refs": [],
    "absorbed_refs": [
     "0631"
-   ]
+   ],
+   "mistakes": {
+    "en": [
+     "Kipping or swinging the legs to get over the bar.",
+     "Pulling too low, so the transition stalls at the bar.",
+     "Turning one arm over before the other (chicken wing).",
+     "Finishing with bent arms instead of a full lockout above the bar."
+    ],
+    "fr": [
+     "Donner un kip ou balancer les jambes pour passer la barre.",
+     "Tirer trop bas, si bien que la transition bloque à la barre.",
+     "Passer un bras avant l'autre au-dessus de la barre (chicken wing).",
+     "Finir bras fléchis au lieu de verrouiller bras tendus au-dessus de la barre."
+    ]
+   }
   },
   {
    "id": "94b87104-6de2-50db-a7a2-e5c66e8692ef",
@@ -102,7 +116,21 @@
    "folded_refs": [],
    "absorbed_refs": [
     "0841"
-   ]
+   ],
+   "mistakes": {
+    "en": [
+     "Starting from bent arms instead of a full dead hang.",
+     "Kicking or swinging the legs to finish the rep.",
+     "Craning the neck so the chin only just touches the bar.",
+     "Dropping on the way down instead of lowering under control."
+    ],
+    "fr": [
+     "Partir bras fléchis au lieu d'une suspension bras complètement tendus.",
+     "Donner un coup de jambes ou se balancer pour finir la répétition.",
+     "Tendre le cou pour que le menton effleure à peine la barre.",
+     "Se laisser tomber au lieu de redescendre sous contrôle."
+    ]
+   }
   },
   {
    "id": "82588ed5-3c7e-56bd-bd3c-672116ec3db0",
@@ -147,7 +175,21 @@
    ],
    "is_competition_lift": true,
    "folded_refs": [],
-   "absorbed_refs": []
+   "absorbed_refs": [],
+   "mistakes": {
+    "en": [
+     "Starting from bent arms instead of a full dead hang.",
+     "Kicking or swinging the legs to finish the rep.",
+     "Craning the neck so the chin only just touches the bar.",
+     "Letting the load swing the body, then pulling out of the swing."
+    ],
+    "fr": [
+     "Partir bras fléchis au lieu d'une suspension bras complètement tendus.",
+     "Donner un coup de jambes ou se balancer pour finir la répétition.",
+     "Tendre le cou pour que le menton effleure à peine la barre.",
+     "Laisser la charge balancer le corps, puis tirer dans l'élan."
+    ]
+   }
   },
   {
    "id": "4dd83c27-aea0-5062-acf4-c430c90c4afe",
@@ -192,7 +234,21 @@
    "folded_refs": [],
    "absorbed_refs": [
     "1755"
-   ]
+   ],
+   "mistakes": {
+    "en": [
+     "Stopping short: the shoulders never pass below the elbows.",
+     "Bouncing out of the bottom instead of pressing.",
+     "Not locking the elbows at the top.",
+     "Kicking the legs to start the press."
+    ],
+    "fr": [
+     "Descendre trop peu : les épaules ne passent jamais sous les coudes.",
+     "Rebondir en bas au lieu de pousser.",
+     "Ne pas verrouiller les coudes en haut.",
+     "Donner un coup de jambes pour lancer la poussée."
+    ]
+   }
   },
   {
    "id": "96510eda-7ec4-50ff-b9b0-7bfb81eba989",
@@ -241,7 +297,21 @@
     "0043",
     "1461",
     "1462"
-   ]
+   ],
+   "mistakes": {
+    "en": [
+     "Cutting depth: the hip crease stays above the top of the knee.",
+     "Letting the knees cave in on the way up.",
+     "Hips shooting up first, so the chest drops and the bar drifts forward.",
+     "Racking before the knees and hips are fully locked out."
+    ],
+    "fr": [
+     "Descendre trop haut : le pli de la hanche reste au-dessus du haut du genou.",
+     "Laisser les genoux rentrer vers l'intérieur à la remontée.",
+     "Monter les hanches en premier, si bien que le buste plonge et la barre part en avant.",
+     "Reposer la barre avant le verrouillage complet des genoux et des hanches."
+    ]
+   }
   },
   {
    "id": "2f65f6be-17d8-56de-8d7b-8b0ff9ff78fb",

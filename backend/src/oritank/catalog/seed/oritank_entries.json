@@ -14,6 +14,10 @@
     "steps": {
       "en": ["Hang from the bar with a false grip if you use one, arms straight.", "Pull explosively until the bar reaches your lower chest, then turn the wrists over the bar.", "Press out to straight arms above the bar and hold the lockout."],
       "fr": ["Suspends-toi à la barre, bras tendus, en prise fausse si tu l'utilises.", "Tire de façon explosive jusqu'à amener la barre au bas de la poitrine, puis bascule les poignets au-dessus.", "Pousse jusqu'aux bras tendus au-dessus de la barre et marque le verrouillage."]
+    },
+    "mistakes": {
+      "en": ["Kipping or swinging the legs to get over the bar.", "Pulling too low, so the transition stalls at the bar.", "Turning one arm over before the other (chicken wing).", "Finishing with bent arms instead of a full lockout above the bar."],
+      "fr": ["Donner un kip ou balancer les jambes pour passer la barre.", "Tirer trop bas, si bien que la transition bloque à la barre.", "Passer un bras avant l'autre au-dessus de la barre (chicken wing).", "Finir bras fléchis au lieu de verrouiller bras tendus au-dessus de la barre."]
     }
   },
   {
@@ -31,6 +35,10 @@
     "steps": {
       "en": ["Hang with an overhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
       "fr": ["Suspends-toi en pronation, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+    },
+    "mistakes": {
+      "en": ["Starting from bent arms instead of a full dead hang.", "Kicking or swinging the legs to finish the rep.", "Craning the neck so the chin only just touches the bar.", "Dropping on the way down instead of lowering under control."],
+      "fr": ["Partir bras fléchis au lieu d'une suspension bras complètement tendus.", "Donner un coup de jambes ou se balancer pour finir la répétition.", "Tendre le cou pour que le menton effleure à peine la barre.", "Se laisser tomber au lieu de redescendre sous contrôle."]
     }
   },
   {
@@ -48,6 +56,10 @@
     "steps": {
       "en": ["Hang with an underhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
       "fr": ["Suspends-toi en supination, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+    },
+    "mistakes": {
+      "en": ["Starting from bent arms instead of a full dead hang.", "Kicking or swinging the legs to finish the rep.", "Craning the neck so the chin only just touches the bar.", "Letting the load swing the body, then pulling out of the swing."],
+      "fr": ["Partir bras fléchis au lieu d'une suspension bras complètement tendus.", "Donner un coup de jambes ou se balancer pour finir la répétition.", "Tendre le cou pour que le menton effleure à peine la barre.", "Laisser la charge balancer le corps, puis tirer dans l'élan."]
     }
   },
   {
@@ -65,6 +77,10 @@
     "steps": {
       "en": ["Support yourself on the parallel bars, arms locked, load on a belt.", "Lower until your shoulders pass below your elbows.", "Press back up to locked arms."],
       "fr": ["En appui sur les barres parallèles, bras verrouillés, la charge à la ceinture.", "Descends jusqu'à ce que les épaules passent sous les coudes.", "Remonte jusqu'aux bras verrouillés."]
+    },
+    "mistakes": {
+      "en": ["Stopping short: the shoulders never pass below the elbows.", "Bouncing out of the bottom instead of pressing.", "Not locking the elbows at the top.", "Kicking the legs to start the press."],
+      "fr": ["Descendre trop peu : les épaules ne passent jamais sous les coudes.", "Rebondir en bas au lieu de pousser.", "Ne pas verrouiller les coudes en haut.", "Donner un coup de jambes pour lancer la poussée."]
     }
   },
   {
@@ -82,6 +98,10 @@
     "steps": {
       "en": ["Unrack the bar on your upper back and step back to a stable stance.", "Sit down until the hip crease is below the top of the knee.", "Stand back up to full knee and hip lockout."],
       "fr": ["Sors la barre sur le haut du dos et recule en position stable.", "Descends jusqu'à ce que le pli de la hanche passe sous le haut du genou.", "Remonte jusqu'au verrouillage complet des genoux et des hanches."]
+    },
+    "mistakes": {
+      "en": ["Cutting depth: the hip crease stays above the top of the knee.", "Letting the knees cave in on the way up.", "Hips shooting up first, so the chest drops and the bar drifts forward.", "Racking before the knees and hips are fully locked out."],
+      "fr": ["Descendre trop haut : le pli de la hanche reste au-dessus du haut du genou.", "Laisser les genoux rentrer vers l'intérieur à la remontée.", "Monter les hanches en premier, si bien que le buste plonge et la barre part en avant.", "Reposer la barre avant le verrouillage complet des genoux et des hanches."]
     }
   },
   {

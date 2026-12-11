@@ -70,7 +70,7 @@
    - all errors are reported together;
    - Commons `License` codes are mapped and HTML Artist text is stripped.
 2. [x] **`scripts/build_media.py`** (thin network wrapper, `# pragma: no cover` on the fetch) + **`media_map.json`** + generated **`media.json`**. Test: the committed `media.json` re-validates, and every key in `media_map.json` exists in `catalog.json`.
-3. [ ] **Mistakes text** in `oritank_entries.json` → `build_seed` passes `mistakes` through (only when present). Test: the fixture's own entry carries mistakes; every Competition Lift in the committed seed has en and fr mistakes.
+3. [x] **Mistakes text** in `oritank_entries.json` → `build_seed` passes `mistakes` through (only when present). Test: the fixture's own entry carries mistakes; every Competition Lift in the committed seed has en and fr mistakes.
 4. [ ] **Migration 0003 + models.** Test: the drift check stays empty and the upgrade/downgrade round trip works.
 5. [ ] **Seeding media + mistakes.** Tests:
    - it is idempotent;

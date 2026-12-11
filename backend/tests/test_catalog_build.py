@@ -22,6 +22,7 @@ OWN = [
         "equipment": "weighted",
         "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps"]},
         "steps": {"en": ["Hang.", "Pull."], "fr": ["Suspends-toi.", "Tire."]},
+        "mistakes": {"en": ["Kipping."], "fr": ["Le kip."]},
     },
     {
         "slug": "muscle-up",
@@ -260,3 +261,35 @@ def test_transitions_into_a_hold_are_not_timed(name, kind):
 
 def test_muscle_up_names_get_the_mu_tag():
     assert build.tags("ring muscle-up transition", "upper arms") == ["MU", "Upper"]
+
+
+def test_common_mistakes_pass_through_only_when_present(seed):
+    assert by_name(seed, "Weighted pull-up")["mistakes"] == {"en": ["Kipping."], "fr": ["Le kip."]}
+    assert "mistakes" not in by_name(seed, "Squat")
+    assert all("mistakes" not in e for e in seed["exercises"] if e["source"] == "exds")
+
+
+@pytest.mark.parametrize(
+    "mistakes",
+    [
+        {"en": ["Kipping."]},
+        {"en": ["Kipping."], "fr": []},
+        {"en": ["Kipping."], "fr": ["Le kip."], "de": ["Kippen."]},
+        {"en": [""], "fr": ["Le kip."]},
+        {"en": "Kipping.", "fr": "Le kip."},
+    ],
+)
+def test_common_mistakes_need_non_empty_english_and_french_text(mistakes):
+    bad = [dict(OWN[0], absorbs=[], mistakes=mistakes)]
+    with pytest.raises(build.SeedError, match="mistakes"):
+        build.build_seed([], bad, {}, source=build.Source("x/y", "abc"))
+
+
+def test_every_committed_competition_lift_has_english_and_french_mistakes():
+    from importlib import resources
+
+    text = resources.files("oritank.catalog.seed").joinpath("catalog.json").read_text("utf-8")
+    lifts = [e for e in json.loads(text)["exercises"] if e["is_competition_lift"]]
+    assert len(lifts) == 5
+    for lift in lifts:
+        assert lift["mistakes"]["en"] and lift["mistakes"]["fr"], lift["name"]
