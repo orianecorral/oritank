@@ -1,0 +1,72 @@
+"""Logged training: Workouts, their Exercise blocks and sets, and Weigh-ins.
+
+All four tables are owned (`athlete_id`) and synced (client UUIDs, `updated_at`, tombstones).
+Rows are written on the phone first; the server receives the same rows through per-row PUTs.
+
+* A **block** is one Exercise for now (`kind` = "exercise"); Supersets and EMOMs add kinds.
+* A **set** keeps its own `exercise_id` (a plain FK), so history queries never need the block.
+* A unilateral set is **two rows** at the same `position`, `side` = "left" and "right";
+  `side` is null for a bilateral set. `training_math.pair_sides` folds a pair into its weaker
+  side for PRs and e1RM.
+* `bodyweight_kg` on a set is a snapshot of the latest Weigh-in, taken when the set is ticked
+  done (weighted bodyweight and assisted Exercises only). Later Weigh-ins never change it.
+"""
+
+import uuid
+from datetime import date, datetime
+
+from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+
+from oritank.db import Base, SyncMixin
+from oritank.ownership import OwnedMixin
+
+SET_TYPES = ("warmup", "working", "amrap")
+SIDES = ("left", "right")
+BLOCK_KINDS = ("exercise",)
+
+
+class Workout(SyncMixin, OwnedMixin, Base):
+    __tablename__ = "workouts"
+
+    started_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]
+    note: Mapped[str | None] = mapped_column(Text)
+
+
+class WorkoutBlock(SyncMixin, OwnedMixin, Base):
+    __tablename__ = "workout_blocks"
+
+    workout_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workouts.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(16), default="exercise")
+    exercise_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exercises.id"), index=True)
+    per_side: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class WorkoutSet(SyncMixin, OwnedMixin, Base):
+    __tablename__ = "workout_sets"
+
+    block_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("workout_blocks.id", ondelete="CASCADE"), index=True
+    )
+    exercise_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exercises.id"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    side: Mapped[str | None] = mapped_column(String(8))
+    set_type: Mapped[str] = mapped_column(String(16), default="working")
+    load_kg: Mapped[float | None] = mapped_column(Float)
+    reps: Mapped[int | None] = mapped_column(Integer)
+    duration_s: Mapped[float | None] = mapped_column(Float)
+    rpe: Mapped[float | None] = mapped_column(Float)
+    uncounted: Mapped[bool] = mapped_column(Boolean, default=False)
+    done_at: Mapped[datetime | None]
+    bodyweight_kg: Mapped[float | None] = mapped_column(Float)
+
+
+class WeighIn(SyncMixin, OwnedMixin, Base):
+    __tablename__ = "weigh_ins"
+
+    measured_on: Mapped[date] = mapped_column(Date)
+    bodyweight_kg: Mapped[float] = mapped_column(Float)

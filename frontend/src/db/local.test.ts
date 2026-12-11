@@ -25,6 +25,21 @@ describe("local database", () => {
     db.close();
   });
 
+  it("keeps the cached catalog when upgrading to the logging stores", async () => {
+    const name = `v2-${crypto.randomUUID()}`;
+    const v2 = new Dexie(name);
+    v2.version(1).stores({ meta: "key" });
+    v2.version(2).stores({ catalogExercises: "id, name, *tags" });
+    await v2.table("catalogExercises").put({ id: "sq", name: "Squat", tags: [] });
+    v2.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.catalogExercises.get("sq")).toMatchObject({ name: "Squat" });
+    expect(await db.workouts.count()).toBe(0);
+    expect(await db.workoutSets.where("exercise_id").equals("sq").count()).toBe(0);
+    db.close();
+  });
+
   it("upgrades a database created by an older app version", async () => {
     const name = `old-${crypto.randomUUID()}`;
     const old = new Dexie(name);

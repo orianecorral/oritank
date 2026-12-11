@@ -1,0 +1,279 @@
+"""Logging API: Workouts, their blocks and sets, and Weigh-ins.
+
+Rows are written on the phone first (Dexie) and reach the server through these per-row
+routes; the sync outbox that drives them is #31. See ``oritank.workouts.sync`` for the rules:
+idempotent PUT upserts by client UUID, the latest ``updated_at`` wins per row, DELETE
+tombstones (cascading to children) and deletes stick. Every parent and every Exercise is
+checked against the signed-in Athlete: anything else is a 404.
+"""
+
+import uuid
+from datetime import date, datetime
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, HTTPException, Query, Response, status
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from sqlalchemy import select
+
+from oritank.api.deps import CurrentAthlete, Db
+from oritank.catalog.models import Exercise
+from oritank.catalog.queries import visible_exercises
+from oritank.models import Athlete
+from oritank.ownership import NotFound, get_owned, scoped
+from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
+from oritank.workouts.sync import tombstone, tombstone_where, upsert
+
+router = APIRouter(tags=["logging"])
+
+MAX_LOAD_KG = 1000.0
+MAX_BODYWEIGHT_KG = 500.0
+MAX_DURATION_S = 86_400.0
+MAX_POSITION = 9_999
+
+Bodyweight = Annotated[float, Field(gt=0, le=MAX_BODYWEIGHT_KG)]
+
+
+class _Body(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    updated_at: AwareDatetime
+    created_at: AwareDatetime | None = None
+
+
+class _Out(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+
+# --- Weigh-ins -------------------------------------------------------------------------------
+
+
+class WeighInBody(_Body):
+    measured_on: date
+    bodyweight_kg: Bodyweight
+
+
+class WeighInOut(_Out):
+    measured_on: date
+    bodyweight_kg: float
+
+
+@router.get("/weigh-ins")
+def list_weigh_ins(athlete: CurrentAthlete, db: Db) -> list[WeighInOut]:
+    stmt = scoped(select(WeighIn), WeighIn, athlete).order_by(
+        WeighIn.measured_on.desc(), WeighIn.created_at.desc()
+    )
+    return [WeighInOut.model_validate(w) for w in db.scalars(stmt)]
+
+
+@router.put("/weigh-ins/{row_id}")
+def put_weigh_in(
+    row_id: uuid.UUID, body: WeighInBody, athlete: CurrentAthlete, db: Db
+) -> WeighInOut:
+    row = _upsert(db, WeighIn, row_id, athlete, body)
+    return WeighInOut.model_validate(row)
+
+
+@router.delete("/weigh-ins/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_weigh_in(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    tombstone(db, WeighIn, row_id, athlete)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# --- Workouts --------------------------------------------------------------------------------
+
+
+class WorkoutBody(_Body):
+    started_at: AwareDatetime
+    finished_at: AwareDatetime | None = None
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class WorkoutOut(_Out):
+    started_at: datetime
+    finished_at: datetime | None
+    note: str | None
+
+
+class BlockBody(_Body):
+    workout_id: uuid.UUID
+    position: int = Field(ge=0, le=MAX_POSITION)
+    kind: Literal["exercise"] = "exercise"
+    exercise_id: uuid.UUID
+    per_side: bool = False
+
+
+class SetBody(_Body):
+    block_id: uuid.UUID
+    exercise_id: uuid.UUID
+    position: int = Field(ge=0, le=MAX_POSITION)
+    side: Literal["left", "right"] | None = None
+    set_type: Literal["warmup", "working", "amrap"] = "working"
+    load_kg: float | None = Field(default=None, ge=0, le=MAX_LOAD_KG)
+    reps: int | None = Field(default=None, ge=0, le=999)
+    duration_s: float | None = Field(default=None, ge=0, le=MAX_DURATION_S)
+    rpe: float | None = None
+    uncounted: bool = False
+    done_at: AwareDatetime | None = None
+    bodyweight_kg: Bodyweight | None = None
+
+    @field_validator("rpe")
+    @classmethod
+    def half_step_rpe(cls, value: float | None) -> float | None:
+        if value is not None and not (6 <= value <= 10 and (value * 2).is_integer()):
+            raise ValueError("RPE is 6 to 10 in half steps")
+        return value
+
+
+class SetOut(_Out):
+    block_id: uuid.UUID
+    exercise_id: uuid.UUID
+    position: int
+    side: str | None
+    set_type: str
+    load_kg: float | None
+    reps: int | None
+    duration_s: float | None
+    rpe: float | None
+    uncounted: bool
+    done_at: datetime | None
+    bodyweight_kg: float | None
+
+
+class BlockOut(_Out):
+    workout_id: uuid.UUID
+    position: int
+    kind: str
+    exercise_id: uuid.UUID
+    per_side: bool
+
+
+class NestedBlockOut(BlockOut):
+    sets: list[SetOut]
+
+
+class WorkoutDetailOut(WorkoutOut):
+    blocks: list[NestedBlockOut]
+
+
+@router.get("/workouts")
+def list_workouts(
+    athlete: CurrentAthlete, db: Db, limit: Annotated[int, Query(ge=1, le=500)] = 100
+) -> list[WorkoutOut]:
+    stmt = (
+        scoped(select(Workout), Workout, athlete)
+        .order_by(Workout.started_at.desc(), Workout.id)
+        .limit(limit)
+    )
+    return [WorkoutOut.model_validate(w) for w in db.scalars(stmt)]
+
+
+@router.get("/workouts/{row_id}")
+def get_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> WorkoutDetailOut:
+    workout = get_owned(db, Workout, row_id, athlete)
+    blocks = db.scalars(
+        scoped(select(WorkoutBlock), WorkoutBlock, athlete)
+        .where(WorkoutBlock.workout_id == workout.id)
+        .order_by(WorkoutBlock.position, WorkoutBlock.created_at)
+    ).all()
+    sets = db.scalars(
+        scoped(select(WorkoutSet), WorkoutSet, athlete)
+        .where(WorkoutSet.block_id.in_([b.id for b in blocks]))
+        .order_by(WorkoutSet.position, WorkoutSet.side.nulls_first(), WorkoutSet.created_at)
+    ).all()
+    by_block: dict[uuid.UUID, list[SetOut]] = {b.id: [] for b in blocks}
+    for s in sets:
+        by_block[s.block_id].append(SetOut.model_validate(s))
+    nested = [
+        NestedBlockOut(**BlockOut.model_validate(b).model_dump(), sets=by_block[b.id])
+        for b in blocks
+    ]
+    return WorkoutDetailOut(**WorkoutOut.model_validate(workout).model_dump(), blocks=nested)
+
+
+@router.put("/workouts/{row_id}")
+def put_workout(
+    row_id: uuid.UUID, body: WorkoutBody, athlete: CurrentAthlete, db: Db
+) -> WorkoutOut:
+    if body.finished_at is not None and body.finished_at < body.started_at:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "finished before it started")
+    return WorkoutOut.model_validate(_upsert(db, Workout, row_id, athlete, body))
+
+
+@router.delete("/workouts/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    def cascade(now: datetime) -> None:
+        block_ids = select(WorkoutBlock.id).where(
+            WorkoutBlock.workout_id == row_id, WorkoutBlock.athlete_id == athlete.id
+        )
+        tombstone_where(
+            db,
+            WorkoutSet,
+            now,
+            WorkoutSet.athlete_id == athlete.id,
+            WorkoutSet.block_id.in_(block_ids),
+        )
+        tombstone_where(
+            db,
+            WorkoutBlock,
+            now,
+            WorkoutBlock.athlete_id == athlete.id,
+            WorkoutBlock.workout_id == row_id,
+        )
+
+    tombstone(db, Workout, row_id, athlete, cascade)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/workout-blocks/{row_id}")
+def put_block(row_id: uuid.UUID, body: BlockBody, athlete: CurrentAthlete, db: Db) -> BlockOut:
+    get_owned(db, Workout, body.workout_id, athlete)
+    _visible_exercise(db, body.exercise_id, athlete)
+    return BlockOut.model_validate(_upsert(db, WorkoutBlock, row_id, athlete, body))
+
+
+@router.delete("/workout-blocks/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_block(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    def cascade(now: datetime) -> None:
+        tombstone_where(
+            db, WorkoutSet, now, WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id == row_id
+        )
+
+    tombstone(db, WorkoutBlock, row_id, athlete, cascade)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/workout-sets/{row_id}")
+def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -> SetOut:
+    block = get_owned(db, WorkoutBlock, body.block_id, athlete)
+    _visible_exercise(db, body.exercise_id, athlete)
+    if block.kind == "exercise" and block.exercise_id != body.exercise_id:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "the set's Exercise is not its block's"
+        )
+    return SetOut.model_validate(_upsert(db, WorkoutSet, row_id, athlete, body))
+
+
+@router.delete("/workout-sets/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    tombstone(db, WorkoutSet, row_id, athlete)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# --- helpers ---------------------------------------------------------------------------------
+
+
+def _upsert(db, model, row_id: uuid.UUID, athlete: Athlete, body: _Body):
+    values = body.model_dump(exclude={"updated_at", "created_at"})
+    return upsert(db, model, row_id, athlete, values, body.updated_at, body.created_at)
+
+
+def _visible_exercise(db, exercise_id: uuid.UUID, athlete: Athlete) -> None:
+    found = db.scalars(
+        visible_exercises(athlete).with_only_columns(Exercise.id).where(Exercise.id == exercise_id)
+    ).first()
+    if found is None:
+        raise NotFound

@@ -39,8 +39,9 @@ export function useMe() {
 
 /** Drop everything on the phone that belongs to the signed-out Athlete. */
 export async function forgetAccount(db: LocalDb): Promise<void> {
-  await db.transaction("rw", db.meta, db.catalogExercises, async () => {
+  const owned = [db.catalogExercises, db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns];
+  await db.transaction("rw", [db.meta, ...owned], async () => {
     await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY]);
-    await db.catalogExercises.clear();
+    await Promise.all(owned.map((table) => table.clear()));
   });
 }

@@ -25,8 +25,8 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in and offline-catalog tests also run when a
-backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog and offline-Workout tests also
+run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
 ## Rules
@@ -42,6 +42,13 @@ backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAI
   with `If-None-Match` on app open. The last confirmed Account is remembered there too, so a
   signed-in phone opens offline; only a 401 or signing out forgets it (and the cached catalog).
 - **Queries that read Dexie use `networkMode: "always"`**, or TanStack Query pauses them offline.
+- **Logging lives in `src/workouts/`.** `repo.ts` is the only code that writes Workouts,
+  blocks, sets and Weigh-ins to Dexie: every write bumps `updated_at`, deletes are tombstones,
+  and screens refresh through `useLogWrite`. `logic.ts` holds the pure rules (parsing comma
+  decimals, totals, block order, the 7-day Weigh-in nudge). The "last time" hint goes through
+  `historyExerciseIds`, the one place to resolve merged Exercises (#27). The open block
+  renders `SchemaSlot` for the Exercise Schema thumbnail (#32). Signing out clears these
+  tables with the rest of the Athlete's data.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

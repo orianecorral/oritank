@@ -30,6 +30,10 @@ Formulas
   are not Training PRs, but Good Lifts feed the best e1RM.
 * **Competition PR:** the heaviest Good Lift.
 * **Timed Exercises:** the longest hold per load.
+* **Unilateral sets** are two rows, ``side`` "left" and "right", sharing a ``pair_key`` (the
+  block and position). ``pair_sides`` folds each pair into its weaker side (fewest reps; on a
+  tie the higher RPE, then left) before PRs and e1RM; the pair is Uncounted if either side is.
+  A pair missing a side is dropped: one side alone does not say what the weaker side did.
 
 Ties go to the earliest set; callers pass sets oldest first. Floats are not rounded here:
 rounding for display belongs to the interface.
@@ -43,7 +47,7 @@ own rule that half an RPE step is half a rep in reserve (RPE 6 at n reps = RPE 1
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 LoadKind = Literal["external", "weighted_bodyweight", "assisted", "bodyweight", "timed"]
@@ -84,6 +88,8 @@ class LoggedSet:
     uncounted: bool = False
     drop_step: int = 0
     attempt_result: Literal["good", "no"] | None = None
+    side: Literal["left", "right"] | None = None
+    pair_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -125,6 +131,33 @@ class PersonalRecords:
     best_e1rm: BestE1rm | None = None
     competition_pr: CompetitionPr | None = None
     longest_holds: list[LongestHold] = field(default_factory=list)
+
+
+def pair_sides(sets: list[LoggedSet]) -> list[LoggedSet]:
+    """Fold each left/right pair into one set: its weaker side. Order follows the first row."""
+    groups: dict[str, dict[str, LoggedSet]] = {}
+    for s in sets:
+        if s.side is not None:
+            groups.setdefault(s.pair_key or s.id, {})[s.side] = s
+    out: list[LoggedSet] = []
+    seen: set[str] = set()
+    for s in sets:
+        if s.side is None:
+            out.append(s)
+            continue
+        key = s.pair_key or s.id
+        pair = groups[key]
+        if key in seen or len(pair) < 2:
+            continue
+        seen.add(key)
+        left, right = pair["left"], pair["right"]
+        weaker = left if _side_rank(left) <= _side_rank(right) else right
+        out.append(replace(weaker, side=None, uncounted=left.uncounted or right.uncounted))
+    return out
+
+
+def _side_rank(s: LoggedSet) -> tuple[int, float]:
+    return (s.reps or 0, -(s.rpe or 0.0))
 
 
 def rts_percent(reps: int, rpe: float) -> float:

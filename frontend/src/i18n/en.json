@@ -71,5 +71,85 @@
     "assisted": "Assisted",
     "bodyweight": "Bodyweight",
     "timed": "Timed"
+  },
+  "workout": {
+    "start": "Start an empty workout",
+    "history": "Past workouts",
+    "noWorkouts": "No workouts yet.",
+    "noExercises": "No exercises yet.",
+    "unknownExercise": "Unknown exercise",
+    "doneSets_one": "{{count}} set done",
+    "doneSets_other": "{{count}} sets done",
+    "inProgress": "In progress",
+    "finished": "Finished",
+    "back": "← Workouts",
+    "notFound": "This workout does not exist or was deleted.",
+    "bodyweightNow": "BW {{kg}} kg",
+    "timeline": "Workout exercises",
+    "finish": "Finish workout",
+    "save": "Save",
+    "delete": "Delete workout",
+    "confirmDelete": "Confirm delete",
+    "addExercise": "Add an exercise",
+    "total": "{{kg}} kg total",
+    "seconds": "{{value}} s",
+    "bodyweightShort": "BW",
+    "weighIn": {
+      "title": "Weigh-in",
+      "latest": "Latest weigh-in: {{kg}} kg on {{date}}",
+      "none": "No weigh-in yet.",
+      "stale": "Your last weigh-in is more than 7 days old: weigh in for accurate total loads.",
+      "label": "Bodyweight (kg)",
+      "placeholder": "kg",
+      "save": "Save",
+      "invalid": "Enter a weight in kg, for example 72.5."
+    },
+    "block": {
+      "close": "Close",
+      "edit": "Edit",
+      "log": "Log",
+      "chips": "Sets of {{name}}",
+      "table": "Logbook for {{name}}",
+      "addSet": "+ Set",
+      "perSide": "Per side",
+      "delete": "Remove",
+      "confirmDelete": "Confirm"
+    },
+    "side": {
+      "left": "L",
+      "right": "R"
+    },
+    "setType": {
+      "working": "working",
+      "warmup": "warm-up",
+      "amrap": "AMRAP"
+    },
+    "setTypeShort": {
+      "working": "S",
+      "warmup": "W",
+      "amrap": "AMRAP"
+    },
+    "table": {
+      "set": "Set",
+      "lastTime": "Last time",
+      "kg": "kg",
+      "addedKg": "+kg",
+      "assistKg": "−kg",
+      "seconds": "s",
+      "reps": "Reps",
+      "rpe": "RPE",
+      "done": "Done",
+      "uncounted": "Uncounted",
+      "delete": "Delete",
+      "setLabel": "Set {{label}}, {{type}}: change the type",
+      "loadOf": "Load set {{label}}",
+      "secondsOf": "Seconds set {{label}}",
+      "repsOf": "Reps set {{label}}",
+      "rpeOf": "RPE set {{label}}",
+      "doneOf": "Set {{label}} done",
+      "uncountedOf": "Set {{label}} uncounted",
+      "uncountedShort": "UC",
+      "deleteOf": "Delete set {{label}}"
+    }
   }
 }

@@ -24,12 +24,17 @@
  *   PRs, but Good Lifts feed the best e1RM.
  * - Competition PR: the heaviest Good Lift.
  * - Timed Exercises: the longest hold per load.
+ * - Unilateral sets are two rows, side "left" and "right", sharing a pair_key (the block and
+ *   position). pairSides folds each pair into its weaker side (fewest reps; on a tie the higher
+ *   RPE, then left) before PRs, e1RM and the "last time" hint; the pair is Uncounted if either
+ *   side is. A pair missing a side is dropped: one side alone does not say what the weaker did.
  *
  * Ties go to the earliest set; callers pass sets oldest first. Floats are not rounded here:
  * rounding for display belongs to the interface.
  */
 
 export type LoadKind = "external" | "weighted_bodyweight" | "assisted" | "bodyweight" | "timed";
+export type Side = "left" | "right";
 export type SetType = "warmup" | "working" | "amrap" | "drop" | "attempt";
 
 /** One logged set, or one step of a Drop Set, or one Competition Attempt. */
@@ -45,6 +50,8 @@ export interface LoggedSet {
   uncounted?: boolean;
   drop_step?: number;
   attempt_result?: "good" | "no" | null;
+  side?: Side | null;
+  pair_key?: string | null;
 }
 
 export interface E1rm {
@@ -110,6 +117,46 @@ export const RTS_RPE_CHART: ReadonlyMap<number, readonly number[]> = new Map([
   [6.5, [87.8, 85.0, 82.4, 79.9, 77.4, 75.1, 72.3, 69.4, 66.7, 64.0]],
   [6, [86.3, 83.7, 81.1, 78.6, 76.2, 73.9, 70.7, 68.0, 65.3, 62.6]],
 ]);
+
+/** What pairSides needs from a row: workout sets and LoggedSets both fit. */
+export interface Sided {
+  id: string;
+  side?: Side | null;
+  pair_key?: string | null;
+  reps?: number | null;
+  rpe?: number | null;
+  uncounted?: boolean;
+}
+
+/** Fold each left/right pair into one set: its weaker side. Order follows the first row. */
+export function pairSides<T extends Sided>(sets: T[]): T[] {
+  const groups = new Map<string, Partial<Record<Side, T>>>();
+  for (const s of sets) {
+    if (!s.side) continue;
+    const key = s.pair_key ?? s.id;
+    groups.set(key, { ...groups.get(key), [s.side]: s });
+  }
+  const out: T[] = [];
+  const seen = new Set<string>();
+  for (const s of sets) {
+    if (!s.side) {
+      out.push(s);
+      continue;
+    }
+    const key = s.pair_key ?? s.id;
+    const { left, right } = groups.get(key)!;
+    if (seen.has(key) || !left || !right) continue;
+    seen.add(key);
+    const weaker = sideRank(left) <= sideRank(right) ? left : right;
+    out.push({ ...weaker, side: null, uncounted: Boolean(left.uncounted || right.uncounted) });
+  }
+  return out;
+}
+
+/** Fewer reps is weaker; on equal reps, the higher RPE (a harder set) is weaker. */
+function sideRank(s: Sided): number {
+  return (s.reps ?? 0) * 100 - (s.rpe ?? 0);
+}
 
 /** Percent of 1RM for `reps` (1-10) at `rpe` (6-10, half steps) from the RTS chart. */
 export function rtsPercent(reps: number, rpe: number): number {

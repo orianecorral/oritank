@@ -86,3 +86,6 @@ def app(db):
 @pytest.fixture
 def client(app) -> TestClient:
     return TestClient(app, base_url="https://testserver")
+
+
+from tests.api_helpers import me, other  # noqa: E402, F401  (logging API fixtures)

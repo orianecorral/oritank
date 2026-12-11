@@ -12,7 +12,7 @@ test("signs in, changes settings, signs out against the real backend", async ({ 
   await page.getByLabel("E-mail").fill(email!);
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("heading", { name: "Séance" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Réglages" }).click();
   await page.getByLabel("Langue").selectOption("en");
