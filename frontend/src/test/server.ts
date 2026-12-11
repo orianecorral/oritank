@@ -2,6 +2,7 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { exercise } from "../catalog/fixtures";
 import type { CatalogExercise } from "../catalog/types";
+import { fakeSync, syncHandlers } from "./fakeSync";
 
 export type Settings = { language: string; units: string; timezone: string };
 
@@ -24,6 +25,7 @@ export const backend = {
   exerciseRequests: [] as { method: string; path: string; body: unknown }[],
   failExercisesWith: null as number | null,
   reset() {
+    fakeSync.reset();
     this.exerciseRequests = [];
     this.failExercisesWith = null;
     this.signedIn = false;
@@ -56,6 +58,7 @@ const refused = () =>
 const unauthorized = () => HttpResponse.json({ detail: "Not signed in" }, { status: 401 });
 
 export const server = setupServer(
+  ...syncHandlers,
   http.post("*/api/auth/login", async ({ request }) => {
     if (backend.failLoginWith) {
       return HttpResponse.json({ detail: "x" }, { status: backend.failLoginWith });

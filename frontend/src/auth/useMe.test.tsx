@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
 import { localDb } from "../db/local";
 import { backend, server } from "../test/server";
-import { forgetAccount, ME_META_KEY, useMe } from "./useMe";
+import { forgetAccount, ME_META_KEY, UNSYNCED_OWNER_META_KEY, useMe } from "./useMe";
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -19,6 +19,54 @@ beforeEach(async () => {
 });
 
 const ME = { account_id: "a1", email: "me@example.com", athlete_id: "t1" };
+
+async function unsyncedWorkout() {
+  await localDb.workouts.put({ id: "w" } as never);
+  await localDb.outbox.put({ key: "workouts/w", store: "workouts", id: "w", queued_at: "2026-03-02T18:00:00.000Z" });
+}
+
+describe("an expired session with unsynced changes (#31)", () => {
+  it("keeps them, and the Athlete they belong to, instead of erasing them", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    await unsyncedWorkout();
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
+    expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
+    expect((await localDb.meta.get(UNSYNCED_OWNER_META_KEY))?.value).toBe("t1");
+    expect(await localDb.outbox.count()).toBe(1);
+    expect(await localDb.workouts.get("w")).toBeDefined();
+  });
+
+  it("hands them back when the same Athlete signs in again", async () => {
+    await localDb.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: "t1" });
+    await unsyncedWorkout();
+    backend.signedIn = true;
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect(await localDb.outbox.count()).toBe(1);
+    expect(await localDb.meta.get(UNSYNCED_OWNER_META_KEY)).toBeUndefined();
+  });
+
+  it("erases them before another Athlete signs in, so they never reach that account", async () => {
+    await localDb.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: "someone-else" });
+    await unsyncedWorkout();
+    backend.signedIn = true;
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect(await localDb.outbox.count()).toBe(0);
+    expect(await localDb.workouts.count()).toBe(0);
+    expect(await localDb.meta.get(UNSYNCED_OWNER_META_KEY)).toBeUndefined();
+    expect((await localDb.meta.get(ME_META_KEY))?.value).toEqual(ME);
+  });
+
+  it("erases them when nobody is known to own them", async () => {
+    await unsyncedWorkout();
+    const { result } = renderHook(() => useMe(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(await localDb.outbox.count()).toBe(0);
+  });
+});
 
 describe("useMe", () => {
   it("is null when signed out", async () => {
@@ -56,12 +104,15 @@ describe("useMe", () => {
     expect(await localDb.meta.get(ME_META_KEY)).toBeUndefined();
   });
 
-  it("forgetAccount clears the Account, the cached catalog and the logged training", async () => {
+  it("forgetAccount clears the Account, the cached catalog, the logged training and the outbox", async () => {
     await localDb.meta.bulkPut([
       { key: ME_META_KEY, value: ME },
       { key: "catalog", value: { etag: "x" } },
       { key: "device", value: "phone" },
+      { key: "syncCursor", value: "s.9" },
+      { key: "lastSyncAt", value: "2026-03-02T18:00:00.000Z" },
     ]);
+    await localDb.outbox.put({ key: "workouts/w", store: "workouts", id: "w", queued_at: "2026-03-02T18:00:00.000Z" });
     await localDb.catalogExercises.put({ id: "x" } as never);
     await localDb.workouts.put({ id: "w" } as never);
     await localDb.workoutBlocks.put({ id: "b" } as never);
@@ -69,7 +120,7 @@ describe("useMe", () => {
     await localDb.weighIns.put({ id: "i" } as never);
     await forgetAccount(localDb);
     expect(await localDb.meta.toArray()).toEqual([{ key: "device", value: "phone" }]);
-    for (const table of [localDb.catalogExercises, localDb.workouts, localDb.workoutBlocks, localDb.workoutSets, localDb.weighIns]) {
+    for (const table of [localDb.catalogExercises, localDb.workouts, localDb.workoutBlocks, localDb.workoutSets, localDb.weighIns, localDb.outbox]) {
       expect(await table.count()).toBe(0);
     }
   });

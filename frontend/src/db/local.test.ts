@@ -40,6 +40,34 @@ describe("local database", () => {
     db.close();
   });
 
+  it("queues every row logged before sync existed when upgrading to the outbox", async () => {
+    const name = `v3-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(1).stores({ meta: "key" });
+    v3.version(2).stores({ catalogExercises: "id, name, *tags" });
+    v3.version(3).stores({
+      workouts: "id, started_at",
+      workoutBlocks: "id, workout_id",
+      workoutSets: "id, block_id, exercise_id",
+      weighIns: "id, measured_on",
+    });
+    await v3.table("workouts").put({ id: "w1", started_at: "2026-03-02T18:00:00.000Z" });
+    await v3.table("workoutSets").bulkPut([{ id: "s1" }, { id: "s2" }]);
+    await v3.table("weighIns").put({ id: "b1" });
+    v3.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workouts.get("w1")).toMatchObject({ started_at: "2026-03-02T18:00:00.000Z" });
+    const keys = (await db.outbox.toArray()).map((e) => [e.store, e.id, e.key]);
+    expect(keys.sort()).toEqual([
+      ["weighIns", "b1", "weighIns/b1"],
+      ["workoutSets", "s1", "workoutSets/s1"],
+      ["workoutSets", "s2", "workoutSets/s2"],
+      ["workouts", "w1", "workouts/w1"],
+    ]);
+    db.close();
+  });
+
   it("upgrades a database created by an older app version", async () => {
     const name = `old-${crypto.randomUUID()}`;
     const old = new Dexie(name);

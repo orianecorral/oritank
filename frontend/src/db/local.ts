@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { CatalogExercise } from "../catalog/types";
+import type { SyncedStore } from "../sync/registry";
 import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
@@ -9,19 +10,24 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type MetaRow = { key: string; value: unknown };
+
+/** A row the server has not confirmed yet (#31): `store` is a Dexie table in `sync/registry`. */
+export type OutboxEntry = { key: string; store: SyncedStore; id: string; queued_at: string };
 
 export class LocalDb extends Dexie {
   meta!: Table<MetaRow, string>;
   /** The Exercise Catalog, replaced whole whenever the server's version changes. */
   catalogExercises!: Table<CatalogExercise, string>;
-  /** Logged training (#29). Tombstoned rows stay until sync (#31) has sent them. */
+  /** Logged training (#29). Tombstoned rows stay, so a delete reaches every device. */
   workouts!: Table<Workout, string>;
   workoutBlocks!: Table<WorkoutBlock, string>;
   workoutSets!: Table<WorkoutSet, string>;
   weighIns!: Table<WeighIn, string>;
+  /** Rows waiting to be sent to the server, one entry per row (#31). */
+  outbox!: Table<OutboxEntry, string>;
 
   constructor(name = "oritank") {
     super(name);
@@ -33,6 +39,16 @@ export class LocalDb extends Dexie {
       workoutSets: "id, block_id, exercise_id",
       weighIns: "id, measured_on",
     });
+    // Rows logged before sync existed never reached the server: queue them all.
+    this.version(4)
+      .stores({ outbox: "key, store, queued_at" })
+      .upgrade(async (tx) => {
+        const at = new Date().toISOString();
+        for (const store of ["workouts", "workoutBlocks", "workoutSets", "weighIns"] as const) {
+          const ids = (await tx.table(store).toCollection().primaryKeys()) as string[];
+          await tx.table("outbox").bulkPut(ids.map((id) => ({ key: `${store}/${id}`, store, id, queued_at: at })));
+        }
+      });
   }
 }
 

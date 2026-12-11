@@ -34,7 +34,11 @@
     "storage": "On-device storage",
     "storagePersisted": "Protected: the browser won't clear it.",
     "storageNotPersisted": "Not protected: the browser may clear it when space runs low.",
-    "storageUnknown": "Not checked."
+    "storageUnknown": "Not checked.",
+    "unsynced_one": "{{count}} change is not on the server yet. Signing out erases it from this phone.",
+    "unsynced_other": "{{count}} changes are not on the server yet. Signing out erases them from this phone.",
+    "signOutAnyway": "Sign out anyway",
+    "cancel": "Cancel"
   },
   "languages": {
     "fr": "Français",
@@ -220,5 +224,12 @@
     "exact": "“{{written}}” → {{name}}",
     "confirmed": "“{{written}}” confirmed",
     "continue": "Continue"
+  },
+  "sync": {
+    "synced": "Everything is synced",
+    "waiting_one": "{{count}} change waiting to sync",
+    "waiting_other": "{{count}} changes waiting to sync",
+    "stale_one": "{{count}} change not synced for over 24 h",
+    "stale_other": "{{count}} changes not synced for over 24 h"
   }
 }

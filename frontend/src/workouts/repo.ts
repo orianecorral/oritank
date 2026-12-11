@@ -1,13 +1,16 @@
 /**
  * The phone side of logging: every write goes to Dexie first, as the same rows the server
- * stores (#31 sends them). Deletes are tombstones, and every write bumps `updated_at`, since
- * the latest edit wins per row when devices sync.
+ * stores, and queues the row in the outbox in the same transaction (#31 sends it). Deletes are
+ * tombstones, and every write bumps `updated_at`, since the latest edit wins per row when
+ * devices sync. Nothing here touches the network.
  *
  * Functions take the database (tests pass a fresh one) and `now` (tests pass a clock).
  */
 import type { Table } from "dexie";
 import type { LoadKind } from "../catalog/types";
 import type { LocalDb } from "../db/local";
+import { enqueue } from "../sync/outbox";
+import type { SyncedStore } from "../sync/registry";
 import { type Side, pairSides } from "../lib/training-math";
 import { needsBodyweight } from "./logic";
 import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "./types";
@@ -24,13 +27,13 @@ function stamp(now: Date): SyncRow {
 
 export async function startWorkout(db: LocalDb, now: Date): Promise<Workout> {
   const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null };
-  await db.workouts.add(row);
+  await db.transaction("rw", logTables(db), () => add(db.workouts, [row], now));
   return row;
 }
 
 export async function finishWorkout(db: LocalDb, workoutId: string, now: Date): Promise<Workout> {
   const at = now.toISOString();
-  return db.transaction("rw", db.workouts, () => patch(db.workouts, workoutId, { finished_at: at }, at));
+  return db.transaction("rw", logTables(db), () => patch(db.workouts, workoutId, { finished_at: at }, at));
 }
 
 /** Live Workouts, newest first. */
@@ -71,7 +74,7 @@ export async function addBlock(
   now: Date,
   { perSide = false, sets = DEFAULT_SET_COUNT }: BlockOptions = {},
 ): Promise<WorkoutBlock> {
-  return db.transaction("rw", db.workouts, db.workoutBlocks, db.workoutSets, async () => {
+  return db.transaction("rw", logTables(db), async () => {
     const existing = (await db.workoutBlocks.where("workout_id").equals(workoutId).toArray()).filter(live);
     const block: WorkoutBlock = {
       ...stamp(now),
@@ -81,10 +84,10 @@ export async function addBlock(
       exercise_id: exerciseId,
       per_side: perSide,
     };
-    await db.workoutBlocks.add(block);
+    await add(db.workoutBlocks, [block], now);
     const rows: WorkoutSet[] = [];
     for (let position = 0; position < sets; position++) rows.push(...newSets(block, position, now, {}));
-    await db.workoutSets.bulkAdd(rows);
+    await add(db.workoutSets, rows, now);
     return block;
   });
 }
@@ -111,12 +114,12 @@ function newSets(block: WorkoutBlock, position: number, now: Date, copy: Partial
 
 /** Add a set (or pair) after the block's last one, carrying over its type and load. */
 export async function addSet(db: LocalDb, blockId: string, now: Date): Promise<WorkoutSet[]> {
-  return db.transaction("rw", db.workoutBlocks, db.workoutSets, async () => {
+  return db.transaction("rw", logTables(db), async () => {
     const block = await mustGet(db.workoutBlocks, blockId);
     const sets = await liveSets(db, blockId);
     const last = sets.at(-1);
     const rows = newSets(block, last ? last.position + 1 : 0, now, last ?? {});
-    await db.workoutSets.bulkAdd(rows);
+    await add(db.workoutSets, rows, now);
     return rows;
   });
 }
@@ -127,7 +130,7 @@ export type SetPatch = Partial<
 
 export async function updateSet(db: LocalDb, setId: string, changes: SetPatch, now: Date): Promise<WorkoutSet> {
   // A transaction per write: an edit and a ✓ on the same row queue instead of racing.
-  return db.transaction("rw", db.workoutSets, () => patch(db.workoutSets, setId, changes, now.toISOString()));
+  return db.transaction("rw", logTables(db), () => patch(db.workoutSets, setId, changes, now.toISOString()));
 }
 
 /**
@@ -135,7 +138,7 @@ export async function updateSet(db: LocalDb, setId: string, changes: SetPatch, n
  * snapshots the latest Weigh-in, so later Weigh-ins never change it.
  */
 export async function tickSet(db: LocalDb, setId: string, loadKind: LoadKind, now: Date): Promise<WorkoutSet> {
-  return db.transaction("rw", db.workoutSets, db.weighIns, async () => {
+  return db.transaction("rw", logTables(db), async () => {
     const set = await mustGet(db.workoutSets, setId);
     const at = now.toISOString();
     if (set.done_at !== null) return patch(db.workoutSets, setId, { done_at: null, bodyweight_kg: null }, at);
@@ -146,7 +149,7 @@ export async function tickSet(db: LocalDb, setId: string, loadKind: LoadKind, no
 
 /** Delete a set; a unilateral set goes with its other side. */
 export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<void> {
-  await db.transaction("rw", db.workoutSets, async () => {
+  await db.transaction("rw", logTables(db), async () => {
     const set = await db.workoutSets.get(setId);
     if (!live(set)) return;
     const rows = (await liveSets(db, set.block_id)).filter((s) => s.position === set.position);
@@ -155,7 +158,7 @@ export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<
 }
 
 export async function deleteBlock(db: LocalDb, blockId: string, now: Date): Promise<void> {
-  await db.transaction("rw", db.workoutBlocks, db.workoutSets, async () => {
+  await db.transaction("rw", logTables(db), async () => {
     const block = await db.workoutBlocks.get(blockId);
     if (!live(block)) return;
     await tombstone(db.workoutSets, await liveSets(db, blockId), now);
@@ -164,7 +167,7 @@ export async function deleteBlock(db: LocalDb, blockId: string, now: Date): Prom
 }
 
 export async function deleteWorkout(db: LocalDb, workoutId: string, now: Date): Promise<void> {
-  await db.transaction("rw", db.workouts, db.workoutBlocks, db.workoutSets, async () => {
+  await db.transaction("rw", logTables(db), async () => {
     const loaded = await loadWorkout(db, workoutId);
     if (!loaded) return;
     for (const { block, sets } of loaded.blocks) {
@@ -180,7 +183,7 @@ export async function deleteWorkout(db: LocalDb, workoutId: string, now: Date): 
  * gains a right side, or a pair keeps its left side); ticked sets are left as logged.
  */
 export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean, now: Date): Promise<void> {
-  await db.transaction("rw", db.workoutBlocks, db.workoutSets, async () => {
+  await db.transaction("rw", logTables(db), async () => {
     const block = await patch(db.workoutBlocks, blockId, { per_side: perSide }, now.toISOString());
     const byPosition = new Map<number, WorkoutSet[]>();
     for (const s of await liveSets(db, blockId)) byPosition.set(s.position, [...(byPosition.get(s.position) ?? []), s]);
@@ -190,7 +193,7 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
       if (!first) continue;
       if (perSide && first.side === null) {
         await patch(db.workoutSets, first.id, { side: "left" }, now.toISOString());
-        await db.workoutSets.add({ ...first, ...stamp(now), side: "right", block_id: block.id });
+        await add(db.workoutSets, [{ ...first, ...stamp(now), side: "right", block_id: block.id }], now);
       } else if (!perSide && first.side !== null) {
         await patch(db.workoutSets, first.id, { side: null }, now.toISOString());
         if (second) await tombstone(db.workoutSets, [second], now);
@@ -201,7 +204,7 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
 
 export async function addWeighIn(db: LocalDb, bodyweightKg: number, measuredOn: string, now: Date): Promise<WeighIn> {
   const row: WeighIn = { ...stamp(now), measured_on: measuredOn, bodyweight_kg: bodyweightKg };
-  await db.weighIns.add(row);
+  await db.transaction("rw", logTables(db), () => add(db.weighIns, [row], now));
   return row;
 }
 
@@ -276,6 +279,19 @@ export async function lastTimeHint(
 
 type SyncTable<T extends SyncRow> = Table<T, string>;
 
+/** Every write transaction takes the logging tables and the outbox. */
+export const logTables = (db: LocalDb) => [db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns, db.outbox];
+
+/** Queue rows of `table` for the server; `table.name` is its outbox store name. */
+function queue<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
+  return enqueue(table.db as LocalDb, table.name as SyncedStore, rows, now);
+}
+
+async function add<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
+  await table.bulkAdd(rows);
+  await queue(table, rows, now);
+}
+
 async function mustGet<T extends SyncRow>(table: SyncTable<T>, id: string): Promise<T> {
   const row = await table.get(id);
   if (!live(row)) throw new Error(`No live row ${id}`);
@@ -285,10 +301,13 @@ async function mustGet<T extends SyncRow>(table: SyncTable<T>, id: string): Prom
 async function patch<T extends SyncRow>(table: SyncTable<T>, id: string, changes: Partial<NoInfer<T>>, at: string): Promise<T> {
   const row = { ...(await mustGet(table, id)), ...changes, updated_at: at };
   await table.put(row);
+  await queue(table, [row], new Date(at));
   return row;
 }
 
 async function tombstone<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
   const at = now.toISOString();
-  await table.bulkPut(rows.map((row) => ({ ...row, deleted_at: at, updated_at: at })));
+  const dead = rows.map((row) => ({ ...row, deleted_at: at, updated_at: at }));
+  await table.bulkPut(dead);
+  await queue(table, dead, now);
 }

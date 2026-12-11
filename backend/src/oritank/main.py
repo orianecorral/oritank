@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
 import oritank.workouts.models  # noqa: F401
-from oritank.api import athlete, auth, catalog, exercises, logging
+from oritank.api import athlete, auth, catalog, exercises, logging, sync
 from oritank.ownership import NotFound
 
 # Everything lives under /api so the built frontend can be served from the same origin
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
     api.include_router(catalog.router)
     api.include_router(logging.router)
     api.include_router(exercises.router)
+    api.include_router(sync.router)
 
     @api.get("/health")
     def health() -> dict[str, str]:

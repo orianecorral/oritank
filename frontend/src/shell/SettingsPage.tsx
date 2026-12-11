@@ -8,6 +8,8 @@ import { LANGUAGES, setLanguage } from "../i18n";
 import { storageStatus } from "../storage/persist";
 import { forgetAccount } from "../auth/useMe";
 import { localDb } from "../db/local";
+import { outboxStatus } from "../sync/outbox";
+import { syncNow } from "../sync/sync";
 
 const STORAGE_KEYS = {
   persisted: "settings.storagePersisted",
@@ -70,6 +72,17 @@ export function SettingsPage() {
   const settings = useSettings();
   const storage = useQuery({ queryKey: ["storage-status"], queryFn: storageStatus });
 
+  /** Rows the server has not confirmed; set when signing out would erase them. */
+  const [unsynced, setUnsynced] = useState(0);
+
+  async function requestSignOut() {
+    // Try to send them first; ask only if some are still waiting.
+    if ((await outboxStatus(localDb)).count > 0) await syncNow(localDb);
+    const { count } = await outboxStatus(localDb);
+    if (count > 0) setUnsynced(count);
+    else await signOut();
+  }
+
   async function signOut() {
     await api.post("/auth/logout");
     await forgetAccount(localDb);
@@ -89,9 +102,21 @@ export function SettingsPage() {
         <span className="font-medium">{t("settings.storage")}</span>
         <span className="text-muted">{t(STORAGE_KEYS[storage.data ?? "unknown"])}</span>
       </div>
-      <button className="btn-secondary" type="button" onClick={() => void signOut()}>
-        {t("settings.signOut")}
-      </button>
+      {unsynced > 0 ? (
+        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-danger p-3">
+          <p className="text-sm">{t("settings.unsynced", { count: unsynced })}</p>
+          <button className="btn-secondary border-danger text-danger" type="button" onClick={() => void signOut()}>
+            {t("settings.signOutAnyway")}
+          </button>
+          <button className="btn-secondary" type="button" onClick={() => setUnsynced(0)}>
+            {t("settings.cancel")}
+          </button>
+        </div>
+      ) : (
+        <button className="btn-secondary" type="button" onClick={() => void requestSignOut()}>
+          {t("settings.signOut")}
+        </button>
+      )}
     </section>
   );
 }

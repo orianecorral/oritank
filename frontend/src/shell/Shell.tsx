@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
+import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 
 const TABS = [
   { to: "/workout", key: "nav.workout", icon: "M4 12h4m8 0h4M8 8v8m8-8v8M8 12h8" },
@@ -22,9 +23,13 @@ export function Shell() {
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <span className="text-lg font-black tracking-tight text-accent">{t("app.name")}</span>
-        <Link to="/settings" className="rounded-full p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
+        <SyncRunner />
+        <span className="flex items-center gap-1">
+          <SyncBadge />
+          <Link to="/settings" className="rounded-full p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
           <Icon path="M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />
         </Link>
+        </span>
       </header>
       <main className="flex-1 px-4 pb-24">
         <Outlet />

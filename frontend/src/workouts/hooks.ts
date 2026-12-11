@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import type { CatalogExercise } from "../catalog/types";
 import { useCatalog } from "../catalog/useCatalog";
 import { localDb } from "../db/local";
+import { requestSync } from "../sync/sync";
 import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
@@ -61,12 +62,16 @@ export function useLatestWeighIn() {
   });
 }
 
-/** Run a write against the phone's database, then refresh every logging query. */
+/**
+ * Run a write against the phone's database, refresh every logging query (the sync count
+ * included), then ask for a sync without waiting for it: logging never waits on the network.
+ */
 export function useLogWrite() {
   const queryClient = useQueryClient();
   return useCallback(
     async <T,>(write: () => Promise<T>): Promise<T> => {
       const result = await write();
+      requestSync();
       await queryClient.invalidateQueries({ queryKey: LOG_KEY });
       return result;
     },

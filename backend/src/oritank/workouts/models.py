@@ -1,6 +1,7 @@
 """Logged training: Workouts, their Exercise blocks and sets, and Weigh-ins.
 
-All four tables are owned (`athlete_id`) and synced (client UUIDs, `updated_at`, tombstones).
+All four tables are owned (`athlete_id`) and synced (client UUIDs, `updated_at`, tombstones),
+and pulled by the phone (`sync_xid`, see `oritank.changes`).
 Rows are written on the phone first; the server receives the same rows through per-row PUTs.
 
 * A **block** is one Exercise for now (`kind` = "exercise"); Supersets and EMOMs add kinds.
@@ -18,6 +19,7 @@ from datetime import date, datetime
 from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from oritank.changes import PulledMixin
 from oritank.db import Base, SyncMixin
 from oritank.ownership import OwnedMixin
 
@@ -26,7 +28,7 @@ SIDES = ("left", "right")
 BLOCK_KINDS = ("exercise",)
 
 
-class Workout(SyncMixin, OwnedMixin, Base):
+class Workout(SyncMixin, PulledMixin, OwnedMixin, Base):
     __tablename__ = "workouts"
 
     started_at: Mapped[datetime]
@@ -34,7 +36,7 @@ class Workout(SyncMixin, OwnedMixin, Base):
     note: Mapped[str | None] = mapped_column(Text)
 
 
-class WorkoutBlock(SyncMixin, OwnedMixin, Base):
+class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
     __tablename__ = "workout_blocks"
 
     workout_id: Mapped[uuid.UUID] = mapped_column(
@@ -46,7 +48,7 @@ class WorkoutBlock(SyncMixin, OwnedMixin, Base):
     per_side: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
-class WorkoutSet(SyncMixin, OwnedMixin, Base):
+class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
     __tablename__ = "workout_sets"
 
     block_id: Mapped[uuid.UUID] = mapped_column(
@@ -65,7 +67,7 @@ class WorkoutSet(SyncMixin, OwnedMixin, Base):
     bodyweight_kg: Mapped[float | None] = mapped_column(Float)
 
 
-class WeighIn(SyncMixin, OwnedMixin, Base):
+class WeighIn(SyncMixin, PulledMixin, OwnedMixin, Base):
     __tablename__ = "weigh_ins"
 
     measured_on: Mapped[date] = mapped_column(Date)
