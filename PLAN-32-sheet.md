@@ -91,7 +91,7 @@
    - a Competition Lift shows the Ruleset slot;
    - an unknown id shows "not found";
    - it works offline from Dexie.
-9. [ ] **`SchemaThumb`** + Exercises rows → links. Tests: the thumb links to the Sheet and renders nothing without media; tapping a row navigates.
+9. [x] **`SchemaThumb`** + Exercises rows → links. Tests: the thumb links to the Sheet and renders nothing without media; tapping a row navigates.
 10. [ ] **Offline media**, according to the answer to decision M1.
 11. [ ] **READMEs:** how to rebuild `media.json`, and the licence rules.
 

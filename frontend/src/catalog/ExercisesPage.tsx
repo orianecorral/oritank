@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { buildIndex, searchCatalog } from "./search";
 import { useCatalog, useCatalogSync } from "./useCatalog";
 
@@ -69,12 +70,14 @@ export function ExercisesPage() {
           ) : (
             <ul aria-label={t("exercises.results")} className="flex flex-col divide-y divide-border">
               {hits.slice(0, MAX_SHOWN).map(({ exercise, alias }) => (
-                <li key={exercise.id} className="flex flex-col gap-0.5 py-3">
-                  <p className="font-semibold first-letter:uppercase">{exercise.name}</p>
-                  {alias && <p className="text-sm text-muted">{alias}</p>}
-                  <p className="text-xs text-muted">
-                    {[t(`loadKind.${exercise.load_kind}`), ...exercise.tags.map((name) => t(`tags.${name}`, { defaultValue: name }))].join(" · ")}
-                  </p>
+                <li key={exercise.id}>
+                  <Link to={`/exercises/${encodeURIComponent(exercise.id)}`} className="flex flex-col gap-0.5 py-3">
+                    <span className="font-semibold first-letter:uppercase">{exercise.name}</span>
+                    {alias && <span className="text-sm text-muted">{alias}</span>}
+                    <span className="text-xs text-muted">
+                      {[t(`loadKind.${exercise.load_kind}`), ...exercise.tags.map((name) => t(`tags.${name}`, { defaultValue: name }))].join(" · ")}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
