@@ -230,6 +230,8 @@ def test_a_cursor_is_bound_to_nothing_but_rows_you_own(me, other):
         "p.1.2.9.3." + new_id(),
         "p.1.2.0.3.not-a-uuid",
         "s." + "9" * 40,
+        "s." + "9" * 19,  # well-formed, but no real xid is that large
+        "p.1.2.0." + "9" * 19 + "." + new_id(),
     ],
 )
 def test_a_malformed_cursor_is_a_422(me, cursor):

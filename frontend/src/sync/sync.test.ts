@@ -320,6 +320,52 @@ describe("two phones (convergence)", () => {
   });
 });
 
+describe("two phones, the other order", () => {
+  it("an edit pushed after the delete reached the server loses, and the pull brings the tombstone", async () => {
+    const desk = await openDb();
+    const { workout, sets } = await logged(phone, 1);
+    await syncNow(phone);
+    await syncNow(desk);
+
+    await updateSet(desk, sets[0]!.id, { reps: 12 }, now());
+    await deleteWorkout(phone, workout.id, now()); // later, but either order must end deleted
+    await syncNow(phone);
+    await syncNow(desk); // the PUT is a 404: dropped, and the pull brings the tombstone
+
+    expect(await loadWorkout(desk, workout.id)).toBeNull();
+    expect((await desk.workoutSets.get(sets[0]!.id))?.deleted_at).not.toBeNull();
+    expect((await outboxStatus(desk)).count).toBe(0);
+  });
+
+  it("an older edit pushed later is ignored, and its phone takes the newer one", async () => {
+    const desk = await openDb();
+    const { sets } = await logged(phone, 1);
+    await syncNow(phone);
+    await syncNow(desk);
+
+    await updateSet(phone, sets[0]!.id, { reps: 4 }, now()); // older
+    await updateSet(desk, sets[0]!.id, { reps: 7 }, now()); // newer
+    await syncNow(desk);
+    await syncNow(phone);
+
+    expect((await phone.workoutSets.get(sets[0]!.id))?.reps).toBe(7);
+    expect(fakeSync.get("workout_sets", sets[0]!.id)?.reps).toBe(7);
+  });
+
+  it("deleting on both phones is fine: the second DELETE is a no-op", async () => {
+    const desk = await openDb();
+    const { workout } = await logged(phone, 1);
+    await syncNow(phone);
+    await syncNow(desk);
+    await deleteWorkout(phone, workout.id, now());
+    await deleteWorkout(desk, workout.id, now());
+    expect(await syncNow(phone)).toBe("done");
+    expect(await syncNow(desk)).toBe("done");
+    expect((await outboxStatus(desk)).count).toBe(0);
+    expect(fakeSync.get("workouts", workout.id)?.deleted_at).not.toBeNull();
+  });
+});
+
 describe("syncIdle", () => {
   it("waits for the run and the one queued after it", async () => {
     const { syncIdle } = await import("./sync");
