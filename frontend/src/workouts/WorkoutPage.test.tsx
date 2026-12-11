@@ -219,6 +219,16 @@ describe("Workout screen", () => {
     expect((await localDb.workouts.get(workout.id))?.deleted_at).not.toBeNull();
   });
 
+  it("explains that the picker needs the catalog, and says when nothing matches", async () => {
+    await localDb.catalogExercises.clear();
+    backend.catalogOffline = true;
+    const user = userEvent.setup();
+    await openWorkout();
+    expect(await screen.findByText(/première connexion/)).toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox"), "zzz");
+    expect(await screen.findByText("Aucun exercice trouvé.")).toBeInTheDocument();
+  });
+
   it("says when a Workout does not exist", async () => {
     renderApp("/workout/nope");
     expect(await screen.findByText(/n'existe pas/)).toBeInTheDocument();
