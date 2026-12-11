@@ -3,7 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { localDb } from "../db/local";
-import { BlockNode } from "./BlockNode";
+import { describePrescription, formatTarget } from "../programs/format";
+import { useTargets } from "../programs/hooks";
+import { repsText } from "../programs/logic";
+import { type BlockTarget, BlockNode } from "./BlockNode";
 import { ConfirmButton } from "./ConfirmButton";
 import { ExercisePicker } from "./ExercisePicker";
 import { formatNumber } from "./format";
@@ -26,6 +29,8 @@ export function WorkoutPage() {
   const write = useLogWrite();
   /** undefined: follow the first block not done; null: everything closed. */
   const [chosenOpen, setChosenOpen] = useState<string | null | undefined>(undefined);
+  const bodyweight = weighIn.data?.bodyweight_kg ?? null;
+  const targetOf = useTargets(view.data?.maxes, bodyweight);
 
   if (view.isPending) return <p className="pt-4 text-muted">{t("common.loading")}</p>;
   if (!view.data) {
@@ -43,8 +48,20 @@ export function WorkoutPage() {
   const order = blocks.map((b) => b.block.id);
   const setsByBlock = new Map(blocks.map((b) => [b.block.id, b.sets]));
   const openId = chosenOpen === undefined ? nextOpenBlock(order, setsByBlock) : chosenOpen;
-  const bodyweight = weighIn.data?.bodyweight_kg ?? null;
   const now = () => new Date();
+
+  /** Target vs actual: what the block's Prescription asks for, in the block's load semantics. */
+  function blockTarget(prescriptionId: string | null, exercise: CatalogExercise | undefined): BlockTarget | null {
+    const rx = prescriptionId ? view.data?.prescriptions.get(prescriptionId) : undefined;
+    if (!rx) return null;
+    const kind = exercise?.load_kind ?? "external";
+    const load = targetOf(rx);
+    return {
+      line: describePrescription(rx, kind, load, t, i18n.language),
+      load: load ? formatTarget(kind, load, t, i18n.language) : null,
+      reps: repsText(rx),
+    };
+  }
 
   async function tick(blockId: string, set: WorkoutSet, exercise: CatalogExercise | undefined) {
     await write(() => repo.tickSet(localDb, set.id, exercise?.load_kind ?? "external", now()));
@@ -103,6 +120,7 @@ export function WorkoutPage() {
                 open={open}
                 lastTime={lastTime.get(block.exercise_id) ?? []}
                 bodyweightKg={bodyweight}
+                target={blockTarget(block.prescription_id, exercise)}
                 actions={{
                   toggleOpen: () => setChosenOpen(open ? null : block.id),
                   update: (set, changes) => void write(() => repo.updateSet(localDb, set.id, changes, now())),

@@ -66,6 +66,17 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   into a warning after 24 h. Signing out first tries to send them, then asks before erasing
   what is left. A new synced table joins with one entry in `sync/registry.ts`, a Dexie store of
   the same name, and writes that call `enqueue` inside their transaction.
+- **Programs live in `src/programs/`.** `repo.ts` is the only code that writes Programs, Weeks,
+  Sessions, Prescriptions, Reference Maxes and Attempt Plans to Dexie (bump `updated_at`,
+  tombstone, renumber `position`s), and it queues every row in the outbox in the same
+  transaction. The Program tables come first in `sync/registry.ts`, so a Session reaches the
+  server before a Workout that follows it. `useProgramWrite` refreshes the screens and syncs. `logic.ts` holds the pure rules: `targetLoad` (explicit kg wins; % of total mass
+  shown as added kg, rounded to the load step), the e1RM suggestion, Session statuses
+  (done, modified, in progress, missed, upcoming) and today's Session (an open one, else the
+  first after the last logged one). `startSession` creates the Workout linked to the Session,
+  its sets pre-filled with the targets; nothing ever adjusts a load or a Reference Max on its
+  own. The Program tab warms the image cache with the Program's Exercise Schemas while online.
+  Running Supersets, EMOMs and Drop Sets in the Workout screen is #30's.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

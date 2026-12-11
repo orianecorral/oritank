@@ -157,6 +157,10 @@
       "uncountedOf": "Série {{label}} non comptée",
       "uncountedShort": "NC",
       "deleteOf": "Supprimer la série {{label}}"
+    },
+    "target": {
+      "line": "Cible : {{target}}",
+      "cell": "cible {{value}}"
     }
   },
   "sheet": {
@@ -231,5 +235,106 @@
     "waiting_other": "{{count}} modifications en attente de synchronisation",
     "stale_one": "{{count}} modification non synchronisée depuis plus de 24 h",
     "stale_other": "{{count}} modifications non synchronisées depuis plus de 24 h"
+  },
+  "program": {
+    "noActive": "Aucun programme actif. Crée un programme ou active-en un.",
+    "back": "← Programme",
+    "edit": "Modifier",
+    "today": "Séance du jour",
+    "start": "Commencer la séance du jour",
+    "resume": "Reprendre la séance",
+    "finished": "Programme terminé : toutes les séances sont notées.",
+    "emptySession": "Aucun exercice dans cette séance.",
+    "week": "Semaine {{n}}",
+    "day": "Jour {{n}}",
+    "competitionOn": "Objectif : {{name}} ({{date}})",
+    "notFound": "Ce programme n'existe pas ou a été supprimé.",
+    "sessionNotFound": "Cette séance n'existe pas ou a été supprimée.",
+    "status": {
+      "done": "Faite",
+      "modified": "Modifiée",
+      "inProgress": "En cours",
+      "missed": "Manquée",
+      "upcoming": "À venir"
+    },
+    "rx": {
+      "kg": "{{load}} kg",
+      "rpe": "RPE {{rpe}}",
+      "amrap": "AMRAP",
+      "perSide": "par côté",
+      "emom": "EMOM {{minutes}} min",
+      "superset": "Superset {{group}}"
+    },
+    "list": {
+      "title": "Mes programmes",
+      "none": "Aucun programme pour l'instant.",
+      "active": "Actif",
+      "activate": "Activer",
+      "activateOf": "Activer {{name}}",
+      "newName": "Nouveau programme",
+      "create": "Créer le programme"
+    },
+    "editor": {
+      "title": "Modifier le programme",
+      "name": "Nom du programme",
+      "activate": "Rendre ce programme actif",
+      "addWeek": "+ Semaine",
+      "addSession": "+ Séance",
+      "duplicate": "Dupliquer",
+      "duplicateOf": "Dupliquer la {{week}}",
+      "deleteWeek": "Supprimer la semaine",
+      "deleteSession": "Supprimer la séance",
+      "phaseOf": "Phase de la {{week}}",
+      "sessionNameOf": "Nom de {{session}}",
+      "weekdayOf": "Jour de la semaine de {{session}}",
+      "addExercise": "+ Exercice",
+      "addExerciseTo": "Ajouter un exercice à {{session}}",
+      "moveUp": "Monter {{label}}",
+      "moveDown": "Descendre {{label}}",
+      "delete": "Supprimer le programme"
+    },
+    "field": {
+      "of": "{{field}} – {{name}}",
+      "sets": "Séries",
+      "repsMin": "Reps",
+      "repsMax": "Reps max",
+      "percentMin": "%",
+      "percentMax": "% max",
+      "rpeMin": "RPE",
+      "rpeMax": "RPE max",
+      "emom": "EMOM min",
+      "amrap": "AMRAP",
+      "perSide": "Par côté",
+      "superset": "Superset",
+      "note": "Note"
+    },
+    "maxes": {
+      "title": "Max de référence",
+      "hint": "Les % s'appliquent à la masse totale (max + poids du corps pour les exercices lestés) et s'affichent en kg ajoutés. Le max n'est jamais changé automatiquement.",
+      "none": "Aucun exercice chargé dans ce programme.",
+      "of": "Max de référence – {{name}}",
+      "suggest": "Utiliser l'e1RM : {{kg}} kg"
+    },
+    "competition": {
+      "title": "Compétition",
+      "name": "Nom de la compétition",
+      "date": "Date de la compétition",
+      "attempts": "Plan de tentatives",
+      "addLift": "+ Mouvement",
+      "opener_kg": "1re",
+      "second_kg": "2e",
+      "third_kg": "3e",
+      "rules": "Règles"
+    },
+    "session": {
+      "comparison": "Prévu et fait",
+      "prescribed": "Prévu :",
+      "done": "Fait :",
+      "asWritten": "comme prévu",
+      "differs": "modifié",
+      "extra": "En plus : {{names}}",
+      "openWorkout": "Ouvrir la séance notée",
+      "log": "Noter cette séance"
+    }
   }
 }

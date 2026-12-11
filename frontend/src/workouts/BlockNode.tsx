@@ -21,8 +21,13 @@ export type BlockActions = {
   deleteBlock: () => void;
 };
 
+/** What the block's Prescription asks for (#33): the whole line and each set's load and reps. */
+export type BlockTarget = { line: string; load: string | null; reps: string | null };
+
 type Props = {
   loaded: LoadedBlock;
+  /** Set when the block follows a Prescription. */
+  target?: BlockTarget | null;
   exercise: CatalogExercise | undefined;
   open: boolean;
   lastTime: WorkoutSet[];
@@ -32,7 +37,7 @@ type Props = {
 };
 
 /** One Exercise of the timeline: a logbook table while open, chips once closed. */
-export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions }: Props) {
+export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null }: Props) {
   const { t, i18n } = useTranslation();
   const { sets } = loaded;
   const done = isBlockDone(sets);
@@ -57,8 +62,13 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
           {open ? t("workout.block.close") : done ? t("workout.block.edit") : t("workout.block.log")}
         </span>
       </button>
+      {target && (
+        <p className="mt-1 text-sm text-muted">
+          {t("workout.target.line", { target: target.line })}
+        </p>
+      )}
       {open ? (
-        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, rows }} />
+        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, rows, target }} />
       ) : (
         <ul aria-label={t("workout.block.chips", { name })} className="mt-2 flex flex-wrap gap-1.5">
           {rows.map(({ set, number }) => (
@@ -77,9 +87,14 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
   );
 }
 
-type OpenProps = Omit<Props, "exercise" | "open"> & { kind: LoadKind; name: string; rows: ReturnType<typeof setRows> };
+type OpenProps = Omit<Props, "exercise" | "open" | "target"> & {
+  kind: LoadKind;
+  name: string;
+  rows: ReturnType<typeof setRows>;
+  target: BlockTarget | null;
+};
 
-function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows }: OpenProps) {
+function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, target }: OpenProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const timed = kind === "timed";
@@ -148,6 +163,11 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows }
                             {t("workout.total", { kg: formatNumber(total, lang) })}
                           </span>
                         )}
+                        {target?.load && set.set_type !== "warmup" && (
+                          <span className="text-[10px] whitespace-nowrap text-muted">
+                            {t("workout.target.cell", { value: target.load })}
+                          </span>
+                        )}
                       </div>
                     )}
                   </td>
@@ -160,13 +180,20 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows }
                         label={t("workout.table.secondsOf", { label })}
                       />
                     ) : (
-                      <NumberField
-                        value={set.reps}
-                        parse={parseReps}
-                        onSave={(reps) => actions.update(set, { reps })}
-                        label={t("workout.table.repsOf", { label })}
-                        inputMode="numeric"
-                      />
+                      <div className="flex flex-col items-center">
+                        <NumberField
+                          value={set.reps}
+                          parse={parseReps}
+                          onSave={(reps) => actions.update(set, { reps })}
+                          label={t("workout.table.repsOf", { label })}
+                          inputMode="numeric"
+                        />
+                        {target?.reps && set.set_type !== "warmup" && (
+                          <span className="text-[10px] whitespace-nowrap text-muted">
+                            {t("workout.target.cell", { value: target.reps })}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </td>
                   <td className="px-0.5 py-1">

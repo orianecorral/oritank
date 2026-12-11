@@ -34,6 +34,10 @@ class Workout(SyncMixin, PulledMixin, OwnedMixin, Base):
     started_at: Mapped[datetime]
     finished_at: Mapped[datetime | None]
     note: Mapped[str | None] = mapped_column(Text)
+    # The Program Session this Workout follows (#33), or null for an ad hoc Workout.
+    session_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("program_sessions.id"), index=True
+    )
 
 
 class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -46,6 +50,10 @@ class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
     kind: Mapped[str] = mapped_column(String(16), default="exercise")
     exercise_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exercises.id"), index=True)
     per_side: Mapped[bool] = mapped_column(Boolean, default=False)
+    # The Prescription this block was started from (#33), for prescribed vs done.
+    prescription_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("prescriptions.id"), index=True
+    )
 
 
 class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):

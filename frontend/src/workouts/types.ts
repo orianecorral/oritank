@@ -17,6 +17,8 @@ export type Workout = SyncRow & {
   started_at: string;
   finished_at: string | null;
   note: string | null;
+  /** The Program Session this Workout follows (#33), or null for an ad hoc Workout. */
+  session_id: string | null;
 };
 
 /** One Exercise of a Workout; `kind` leaves room for Supersets and EMOMs. */
@@ -27,6 +29,8 @@ export type WorkoutBlock = SyncRow & {
   exercise_id: string;
   /** New sets are created as left/right pairs. */
   per_side: boolean;
+  /** The Prescription this block was started from (#33), for target vs actual. */
+  prescription_id: string | null;
 };
 
 /**

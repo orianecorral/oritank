@@ -1,6 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import type { CatalogExercise } from "../catalog/types";
 import type { SyncedStore } from "../sync/registry";
+import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "../programs/types";
 import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
@@ -10,7 +11,7 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -28,6 +29,13 @@ export class LocalDb extends Dexie {
   weighIns!: Table<WeighIn, string>;
   /** Rows waiting to be sent to the server, one entry per row (#31). */
   outbox!: Table<OutboxEntry, string>;
+  /** Programs (#33). `programs/repo.ts` is the only code that writes them. */
+  programs!: Table<Program, string>;
+  programWeeks!: Table<ProgramWeek, string>;
+  programSessions!: Table<ProgramSession, string>;
+  prescriptions!: Table<Prescription, string>;
+  referenceMaxes!: Table<ReferenceMax, string>;
+  attemptPlans!: Table<AttemptPlan, string>;
 
   constructor(name = "oritank") {
     super(name);
@@ -48,6 +56,32 @@ export class LocalDb extends Dexie {
           const ids = (await tx.table(store).toCollection().primaryKeys()) as string[];
           await tx.table("outbox").bulkPut(ids.map((id) => ({ key: `${store}/${id}`, store, id, queued_at: at })));
         }
+      });
+    this.version(5)
+      .stores({
+        workouts: "id, started_at, session_id",
+        workoutBlocks: "id, workout_id, prescription_id",
+        programs: "id",
+        programWeeks: "id, program_id",
+        programSessions: "id, week_id",
+        prescriptions: "id, session_id, exercise_id",
+        referenceMaxes: "id, exercise_id",
+        attemptPlans: "id, program_id",
+      })
+      .upgrade(async (tx) => {
+        // Workouts and blocks logged before Programs follow no Session.
+        await tx
+          .table("workouts")
+          .toCollection()
+          .modify((w: Partial<Workout>) => {
+            w.session_id ??= null;
+          });
+        await tx
+          .table("workoutBlocks")
+          .toCollection()
+          .modify((b: Partial<WorkoutBlock>) => {
+            b.prescription_id ??= null;
+          });
       });
   }
 }

@@ -26,7 +26,7 @@ function stamp(now: Date): SyncRow {
 }
 
 export async function startWorkout(db: LocalDb, now: Date): Promise<Workout> {
-  const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null };
+  const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null, session_id: null };
   await db.transaction("rw", logTables(db), () => add(db.workouts, [row], now));
   return row;
 }
@@ -83,6 +83,7 @@ export async function addBlock(
       kind: "exercise",
       exercise_id: exerciseId,
       per_side: perSide,
+      prescription_id: null,
     };
     await add(db.workoutBlocks, [block], now);
     const rows: WorkoutSet[] = [];
@@ -93,7 +94,7 @@ export async function addBlock(
 }
 
 /** One bilateral set, or a left/right pair for a per-side block. */
-function newSets(block: WorkoutBlock, position: number, now: Date, copy: Partial<WorkoutSet>): WorkoutSet[] {
+export function newSets(block: WorkoutBlock, position: number, now: Date, copy: Partial<WorkoutSet>): WorkoutSet[] {
   const sides: (Side | null)[] = block.per_side ? ["left", "right"] : [null];
   return sides.map((side) => ({
     ...stamp(now),

@@ -73,7 +73,20 @@ async function adoptKeptChanges(db: LocalDb, me: Me): Promise<void> {
  * included: Settings asks first when the outbox is not empty.
  */
 export async function forgetAccount(db: LocalDb): Promise<void> {
-  const owned = [db.catalogExercises, db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns, db.outbox];
+  const owned = [
+    db.catalogExercises,
+    db.workouts,
+    db.workoutBlocks,
+    db.workoutSets,
+    db.weighIns,
+    db.programs,
+    db.programWeeks,
+    db.programSessions,
+    db.prescriptions,
+    db.referenceMaxes,
+    db.attemptPlans,
+    db.outbox,
+  ];
   await syncIdle(db);
   await db.transaction("rw", [db.meta, ...owned], async () => {
     await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY]);

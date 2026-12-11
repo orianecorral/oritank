@@ -4,7 +4,7 @@ The phone pushes rows through the per-row logging routes (``api/logging.py``) an
 changed elsewhere (another device, the desktop, the server's own fixes such as a merged
 Exercise resolved to the kept one) through this route. See ``oritank.changes`` for the cursor.
 
-``SYNCED`` is the registry of pulled tables, parents first. A new synced table joins the pull
+``SYNCED`` is the registry of pulled tables, parents before children. A new synced table joins the pull
 with one entry here, ``PulledMixin`` on its model, and ``changes.track_ddl`` in its migration.
 """
 
@@ -17,7 +17,23 @@ from pydantic import BaseModel
 
 from oritank.api.deps import CurrentAthlete, Db
 from oritank.api.logging import BlockOut, SetOut, WeighInOut, WorkoutOut
+from oritank.api.programs import (
+    AttemptOut,
+    PrescriptionOut,
+    ProgramOut,
+    ReferenceMaxOut,
+    SessionOut,
+    WeekOut,
+)
 from oritank.changes import BadCursor, changes_page, parse_cursor
+from oritank.programs.models import (
+    AttemptPlan,
+    Prescription,
+    Program,
+    ProgramSession,
+    ProgramWeek,
+    ReferenceMax,
+)
 from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
 
 router = APIRouter(prefix="/sync", tags=["sync"])
@@ -39,6 +55,15 @@ SYNCED: list[SyncedTable] = [
     SyncedTable("workout_blocks", WorkoutBlock, BlockOut),
     SyncedTable("workout_sets", WorkoutSet, SetOut),
     SyncedTable("weigh_ins", WeighIn, WeighInOut),
+    # Programs (#33). Appended, not put first: a page cursor names its table by index, so a
+    # pull interrupted across this deploy resumes on the same table. The phone has no foreign
+    # keys, so the order rows are applied in does not matter there; it pushes parents first.
+    SyncedTable("programs", Program, ProgramOut),
+    SyncedTable("program_weeks", ProgramWeek, WeekOut),
+    SyncedTable("program_sessions", ProgramSession, SessionOut),
+    SyncedTable("prescriptions", Prescription, PrescriptionOut),
+    SyncedTable("reference_maxes", ReferenceMax, ReferenceMaxOut),
+    SyncedTable("attempt_plans", AttemptPlan, AttemptOut),
 ]
 
 

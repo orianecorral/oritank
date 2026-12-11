@@ -157,6 +157,10 @@
       "uncountedOf": "Set {{label}} uncounted",
       "uncountedShort": "UC",
       "deleteOf": "Delete set {{label}}"
+    },
+    "target": {
+      "line": "Target: {{target}}",
+      "cell": "target {{value}}"
     }
   },
   "sheet": {
@@ -231,5 +235,106 @@
     "waiting_other": "{{count}} changes waiting to sync",
     "stale_one": "{{count}} change not synced for over 24 h",
     "stale_other": "{{count}} changes not synced for over 24 h"
+  },
+  "program": {
+    "noActive": "No active Program. Create one or activate one.",
+    "back": "← Program",
+    "edit": "Edit",
+    "today": "Today's Session",
+    "start": "Start today's Session",
+    "resume": "Resume the Session",
+    "finished": "Program finished: every Session is logged.",
+    "emptySession": "No Exercises in this Session.",
+    "week": "Week {{n}}",
+    "day": "Day {{n}}",
+    "competitionOn": "Target: {{name}} ({{date}})",
+    "notFound": "This Program doesn't exist or was deleted.",
+    "sessionNotFound": "This Session doesn't exist or was deleted.",
+    "status": {
+      "done": "Done",
+      "modified": "Modified",
+      "inProgress": "In progress",
+      "missed": "Missed",
+      "upcoming": "Upcoming"
+    },
+    "rx": {
+      "kg": "{{load}} kg",
+      "rpe": "RPE {{rpe}}",
+      "amrap": "AMRAP",
+      "perSide": "per side",
+      "emom": "EMOM {{minutes}} min",
+      "superset": "Superset {{group}}"
+    },
+    "list": {
+      "title": "My Programs",
+      "none": "No Programs yet.",
+      "active": "Active",
+      "activate": "Activate",
+      "activateOf": "Activate {{name}}",
+      "newName": "New Program",
+      "create": "Create the Program"
+    },
+    "editor": {
+      "title": "Edit the Program",
+      "name": "Program name",
+      "activate": "Make this Program active",
+      "addWeek": "+ Week",
+      "addSession": "+ Session",
+      "duplicate": "Duplicate",
+      "duplicateOf": "Duplicate {{week}}",
+      "deleteWeek": "Delete the Week",
+      "deleteSession": "Delete the Session",
+      "phaseOf": "Phase of {{week}}",
+      "sessionNameOf": "Name of {{session}}",
+      "weekdayOf": "Weekday of {{session}}",
+      "addExercise": "+ Exercise",
+      "addExerciseTo": "Add an Exercise to {{session}}",
+      "moveUp": "Move {{label}} up",
+      "moveDown": "Move {{label}} down",
+      "delete": "Delete the Program"
+    },
+    "field": {
+      "of": "{{field}} – {{name}}",
+      "sets": "Sets",
+      "repsMin": "Reps",
+      "repsMax": "Max reps",
+      "percentMin": "%",
+      "percentMax": "Max %",
+      "rpeMin": "RPE",
+      "rpeMax": "Max RPE",
+      "emom": "EMOM min",
+      "amrap": "AMRAP",
+      "perSide": "Per side",
+      "superset": "Superset",
+      "note": "Note"
+    },
+    "maxes": {
+      "title": "Reference Maxes",
+      "hint": "Percentages apply to total mass (max + bodyweight on weighted lifts) and show as added kg. A max is never changed automatically.",
+      "none": "No loaded Exercises in this Program.",
+      "of": "Reference Max – {{name}}",
+      "suggest": "Use the e1RM: {{kg}} kg"
+    },
+    "competition": {
+      "title": "Competition",
+      "name": "Competition name",
+      "date": "Competition date",
+      "attempts": "Attempt Plan",
+      "addLift": "+ Lift",
+      "opener_kg": "1st",
+      "second_kg": "2nd",
+      "third_kg": "3rd",
+      "rules": "Rules"
+    },
+    "session": {
+      "comparison": "Prescribed and done",
+      "prescribed": "Prescribed:",
+      "done": "Done:",
+      "asWritten": "as written",
+      "differs": "modified",
+      "extra": "Extra: {{names}}",
+      "openWorkout": "Open the logged Workout",
+      "log": "Log this Session"
+    }
   }
 }

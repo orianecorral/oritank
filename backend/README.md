@@ -114,6 +114,35 @@ another device, a set whose Exercise the server resolved after a merge) through 
   pull: they stay online-only writes and reach the phone through the catalog ETag.
 - Tests for the pull use their own database (`tests/test_sync_api.py`), where every request
   commits, because the usual fixture runs a whole test in one transaction (one xid).
+## Programs API (Programs, Weeks, Sessions, Prescriptions, Reference Maxes)
+
+Planned training (`oritank.programs`, `api/programs.py`) follows the logging rules above:
+per-row idempotent PUT by client UUID where the latest edit wins, tombstoning DELETE.
+
+- `PUT`/`DELETE /api/programs|program-weeks|program-sessions|prescriptions|attempt-plans/{uuid}`.
+  Deletes cascade down: Program → Weeks → Sessions → Prescriptions, and Program → Attempt Plans.
+- `GET /api/programs` (newest first) and `GET /api/programs/{id}` (Weeks, Sessions,
+  Prescriptions and Attempt Plans nested, in `position` order).
+- **One active Program:** a PUT with `active: true` clears `active` on the Athlete's other
+  Programs whose last edit is older than it.
+- **Intensity columns are independent** (decision D2): `percent_min/max`, `rpe_min/max` and
+  `load_kg`; an explicit kg wins over the % on the phone. A range's top needs its bottom and
+  may not be below it (422).
+- **Reference Maxes** (`PUT`/`DELETE /api/reference-maxes/{uuid}`, `GET /api/reference-maxes`):
+  one live row per Athlete and Exercise, in the Exercise's load semantics (added kg for weighted
+  bodyweight). A PUT with a new id for an Exercise that already has one follows
+  latest-edit-wins: a newer body tombstones the old row, an older one gets the stored row back.
+  The GET resolves merges and keeps the newest row per kept Exercise. The server never sets
+  a Reference Max or any load on its own.
+- Prescriptions, Attempt Plans and Reference Maxes store `personal.resolve(...)` of their
+  Exercise, which must be visible to the Athlete.
+- `workouts.session_id` and `workout_blocks.prescription_id` link a Workout to the Session it
+  follows. Both must be the Athlete's own row (404 otherwise); a tombstoned one is accepted,
+  so a Workout queued offline still syncs after its Session was deleted elsewhere.
+- A 422 lists where and why, never the input (a non-finite number cannot be encoded).
+- All six tables are in the sync pull (`PulledMixin`, `track_ddl` in `0007_programs`). They are
+  appended to `SYNCED` after the logging tables, so a page cursor taken before this migration
+  still names the same table.
 
 ## Exercise Catalog seed
 

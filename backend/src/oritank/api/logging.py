@@ -21,6 +21,7 @@ from oritank.catalog.models import Exercise
 from oritank.catalog.queries import visible_exercises
 from oritank.models import Athlete
 from oritank.ownership import NotFound, get_owned, scoped
+from oritank.programs.models import Prescription, ProgramSession
 from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
 from oritank.workouts.sync import tombstone, tombstone_where, upsert
 
@@ -91,12 +92,14 @@ class WorkoutBody(_Body):
     started_at: AwareDatetime
     finished_at: AwareDatetime | None = None
     note: str | None = Field(default=None, max_length=2000)
+    session_id: uuid.UUID | None = None
 
 
 class WorkoutOut(_Out):
     started_at: datetime
     finished_at: datetime | None
     note: str | None
+    session_id: uuid.UUID | None
 
 
 class BlockBody(_Body):
@@ -105,6 +108,7 @@ class BlockBody(_Body):
     kind: Literal["exercise"] = "exercise"
     exercise_id: uuid.UUID
     per_side: bool = False
+    prescription_id: uuid.UUID | None = None
 
 
 class SetBody(_Body):
@@ -150,6 +154,7 @@ class BlockOut(_Out):
     kind: str
     exercise_id: uuid.UUID
     per_side: bool
+    prescription_id: uuid.UUID | None
 
 
 class NestedBlockOut(BlockOut):
@@ -201,6 +206,8 @@ def put_workout(
 ) -> WorkoutOut:
     if body.finished_at is not None and body.finished_at < body.started_at:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "finished before it started")
+    if body.session_id is not None:  # a Workout may follow only the Athlete's own Session
+        _own_link(db, ProgramSession, body.session_id, athlete)
     return WorkoutOut.model_validate(_upsert(db, Workout, row_id, athlete, body))
 
 
@@ -232,6 +239,8 @@ def delete_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Respon
 @router.put("/workout-blocks/{row_id}")
 def put_block(row_id: uuid.UUID, body: BlockBody, athlete: CurrentAthlete, db: Db) -> BlockOut:
     get_owned(db, Workout, body.workout_id, athlete)
+    if body.prescription_id is not None:
+        _own_link(db, Prescription, body.prescription_id, athlete)
     _visible_exercise(db, body.exercise_id, athlete)
     body.exercise_id = personal.resolve(db, athlete, body.exercise_id)
     return BlockOut.model_validate(_upsert(db, WorkoutBlock, row_id, athlete, body))
@@ -275,6 +284,17 @@ def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
 def _upsert(db, model, row_id: uuid.UUID, athlete: Athlete, body: _Body):
     values = body.model_dump(exclude={"updated_at", "created_at"})
     return upsert(db, model, row_id, athlete, values, body.updated_at, body.created_at)
+
+
+def _own_link(db, model, row_id: uuid.UUID, athlete: Athlete) -> None:
+    """A Workout's link to a Session or Prescription: the Athlete's own row, even tombstoned.
+
+    Logged training must still sync when its Session was deleted on another device after the
+    Workout was queued; another Athlete's row (or no row) stays a 404.
+    """
+    row = db.get(model, row_id)
+    if row is None or row.athlete_id != athlete.id:
+        raise NotFound
 
 
 def _visible_exercise(db, exercise_id: uuid.UUID, athlete: Athlete) -> None:

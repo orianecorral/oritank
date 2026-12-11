@@ -3,6 +3,7 @@ from sqlalchemy import create_engine, pool
 
 import oritank.catalog.models  # noqa: F401  (registers the tables)
 import oritank.models  # noqa: F401
+import oritank.programs.models  # noqa: F401
 import oritank.workouts.models  # noqa: F401
 from oritank.config import get_settings
 from oritank.db import Base
