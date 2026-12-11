@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, Float, ForeignKey, Index, String, UniqueConstraint
+from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, String, UniqueConstraint, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -36,6 +36,9 @@ class Exercise(Base):
     equipment: Mapped[str | None] = mapped_column(String(40))
     muscles: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     steps: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mistakes: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
     is_competition_lift: Mapped[bool] = mapped_column(Boolean, default=False)
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
@@ -47,6 +50,9 @@ class Exercise(Base):
     )
     aliases: Mapped[list["ExerciseAlias"]] = relationship(
         cascade="all, delete-orphan", order_by="ExerciseAlias.alias", lazy="selectin"
+    )
+    media: Mapped[list["ExerciseMedia"]] = relationship(
+        cascade="all, delete-orphan", order_by="ExerciseMedia.position", lazy="selectin"
     )
 
 
@@ -82,6 +88,28 @@ class ExerciseAlias(Base):
     )
     alias: Mapped[str] = mapped_column(String(200))
     normalised: Mapped[str] = mapped_column(String(200))
+
+
+class ExerciseMedia(Base):
+    """One openly licensed Exercise Schema item, hot-linked from wger or Wikimedia Commons.
+
+    Shared and seeded from `catalog/seed/media.json`; every row passed
+    `oritank.catalog.media.validate_item` before it was written."""
+
+    __tablename__ = "exercise_media"
+
+    exercise_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("exercises.id", ondelete="CASCADE"), primary_key=True
+    )
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))  # image | video
+    provider: Mapped[str] = mapped_column(String(16))  # wger | commons
+    url: Mapped[str] = mapped_column(String(500))
+    thumb_url: Mapped[str | None] = mapped_column(String(500))
+    licence: Mapped[str] = mapped_column(String(24))
+    licence_url: Mapped[str] = mapped_column(String(200))
+    author: Mapped[str] = mapped_column(String(200))
+    source_url: Mapped[str] = mapped_column(String(500))
 
 
 class CatalogMeta(Base):
