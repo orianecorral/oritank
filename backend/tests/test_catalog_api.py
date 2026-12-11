@@ -59,6 +59,7 @@ def test_the_catalog_lists_shared_exercises(client, athlete):
         "custom": False,
         "overridden": [],
         "inherits": [],
+        "merged_ids": [],
         "mistakes": {},
         "media": [],
     }

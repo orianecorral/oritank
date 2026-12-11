@@ -78,6 +78,8 @@ class Effective:
     # Shared rows: the fields this Athlete overrides. Own Variations: the fields still inherited.
     overridden: list[str] = field(default_factory=list)
     inherits: list[str] = field(default_factory=list)
+    # Exercises this Athlete merged into this one: the phone's history lookups follow them.
+    merged_ids: list[str] = field(default_factory=list)
 
     @property
     def id(self) -> uuid.UUID:
@@ -107,6 +109,7 @@ class Effective:
             "custom": self.custom,
             "overridden": self.overridden,
             "inherits": self.inherits,
+            "merged_ids": self.merged_ids,
             "mistakes": ex.mistakes or {},
             "media": [_media_json(m) for m in ex.media],
         }
@@ -211,6 +214,12 @@ def effective_catalog(db: Session, athlete: Athlete) -> list[Effective]:
 
     for eff in own.values():
         settle(eff, frozenset())
+
+    merged_into: dict[uuid.UUID, list[str]] = {}
+    for from_id, into_id in merges.items():
+        merged_into.setdefault(into_id, []).append(str(from_id))
+    for eff in own.values():
+        eff.merged_ids = sorted(merged_into.get(eff.id, []))
 
     visible = [e for e in own.values() if e.id not in merges]
     return sorted(visible, key=lambda e: (e.name.casefold(), str(e.id)))

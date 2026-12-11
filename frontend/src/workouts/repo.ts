@@ -213,11 +213,13 @@ export async function latestWeighIn(db: LocalDb): Promise<WeighIn | null> {
 }
 
 /**
- * The Exercise ids whose history counts for `exerciseId`. Only itself for now; when #27
- * lands, Exercises merged into it are resolved here and every history lookup follows.
+ * The Exercise ids whose history counts for `exerciseId`: itself plus every Exercise the
+ * Athlete merged into it (#27), read from the cached catalog. Every history lookup goes
+ * through here, so sets logged or queued under a merged-away id still count.
  */
-export function historyExerciseIds(exerciseId: string): string[] {
-  return [exerciseId];
+export async function historyExerciseIds(db: LocalDb, exerciseId: string): Promise<string[]> {
+  const kept = await db.catalogExercises.get(exerciseId);
+  return [exerciseId, ...(kept?.merged_ids ?? [])];
 }
 
 /**
@@ -227,7 +229,7 @@ export function historyExerciseIds(exerciseId: string): string[] {
 export async function lastTimeSets(db: LocalDb, exerciseId: string, beforeWorkoutId: string): Promise<WorkoutSet[]> {
   const current = await db.workouts.get(beforeWorkoutId);
   const before = current?.started_at ?? "￿";
-  const sets = (await db.workoutSets.where("exercise_id").anyOf(historyExerciseIds(exerciseId)).toArray()).filter(live);
+  const sets = (await db.workoutSets.where("exercise_id").anyOf(await historyExerciseIds(db, exerciseId)).toArray()).filter(live);
   const blocks = new Map(
     (await db.workoutBlocks.bulkGet([...new Set(sets.map((s) => s.block_id))])).filter(live).map((b) => [b.id, b]),
   );

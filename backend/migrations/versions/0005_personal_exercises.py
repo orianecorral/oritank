@@ -1,7 +1,7 @@
 """personal exercises
 
-Revision ID: 0003_personal
-Revises: 0002
+Revision ID: 0005_personal
+Revises: 0004_media
 Create Date: 2026-12-11
 """
 
@@ -11,8 +11,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision: str = "0003_personal"
-down_revision: str | None = "0002"
+revision: str = "0005_personal"
+down_revision: str | None = "0004_media"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

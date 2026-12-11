@@ -20,6 +20,8 @@ export type CatalogExercise = {
   overridden: EditableField[];
   /** Own Variation: the fields still following the parent ("media" is the Exercise Schema). */
   inherits: (InheritableField | "media")[];
+  /** Exercises this Athlete merged into this one. Absent on rows cached before format 3. */
+  merged_ids?: string[];
   /** Common mistakes, our own text. Absent on rows cached before the Exercise Sheet. */
   mistakes?: { en?: string[]; fr?: string[] };
   /** The Exercise Schema: openly licensed media hot-linked from wger or Wikimedia Commons. */

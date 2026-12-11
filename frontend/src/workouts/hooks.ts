@@ -75,8 +75,14 @@ export function useLogWrite() {
 }
 
 /** Cached catalog rows by id, for names and load kinds. */
+/** Exercises by id. A merged-away id (#27) maps to the Exercise it was merged into. */
 export function useExerciseLookup(): Map<string, CatalogExercise> {
   const catalog = useCatalog();
   const exercises = catalog.data?.exercises;
-  return useMemo(() => new Map((exercises ?? []).map((e) => [e.id, e])), [exercises]);
+  return useMemo(() => {
+    const byId = new Map<string, CatalogExercise>();
+    for (const e of exercises ?? []) for (const from of e.merged_ids ?? []) byId.set(from, e);
+    for (const e of exercises ?? []) byId.set(e.id, e);
+    return byId;
+  }, [exercises]);
 }

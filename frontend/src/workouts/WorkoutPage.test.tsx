@@ -215,6 +215,15 @@ describe("Workout screen", () => {
     expect(screen.getByText("Exercice inconnu")).toBeInTheDocument();
   });
 
+  it("shows a block logged under a merged-away Exercise as the kept one", async () => {
+    const kept = { ...SQUAT, merged_ids: ["merged-away"] };
+    await localDb.catalogExercises.put(kept);
+    backend.catalog = { version: "v2", attribution: null, exercises: [...ALL.filter((e) => e.id !== SQUAT.id), kept] };
+    await openWorkout("merged-away");
+    expect(await table("Squat")).toBeInTheDocument();
+    expect(screen.queryByText("Exercice inconnu")).not.toBeInTheDocument();
+  });
+
   it("finishes the Workout and goes back to the list", async () => {
     const user = userEvent.setup();
     const { workout } = await openWorkout(SQUAT.id);

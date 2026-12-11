@@ -252,3 +252,42 @@ def test_ids_never_cross_tables_or_athletes_on_create(me, other, logged):
     their_block = new_id()
     assert other.put(f"/api/workout-blocks/{their_block}", json=block(theirs)).status_code == 200
     assert other.put(f"/api/workout-sets/{sid}", json=a_set(their_block)).status_code == 404
+
+
+# --- #27's merge redirect: writes store the kept Exercise --------------------------------
+
+
+def make_duplicate(me) -> str:
+    """An own Exercise the Athlete will merge into the shared Squat."""
+    created = me.post("/api/exercises", json={"name": "Squat barre basse"})
+    assert created.status_code == 201
+    return created.json()["id"]
+
+
+def merge_into_squat(me, duplicate: str) -> None:
+    merged = me.post(f"/api/exercises/{duplicate}/merge", json={"into_id": SQUAT["id"]})
+    assert merged.status_code == 200
+
+
+def test_blocks_and_sets_logged_after_a_merge_store_the_kept_exercise(me):
+    dup = make_duplicate(me)
+    merge_into_squat(me, dup)
+    wid, bid, sid = new_id(), new_id(), new_id()
+    me.put(f"/api/workouts/{wid}", json=workout())
+    blk = me.put(f"/api/workout-blocks/{bid}", json=block(wid, exercise_id=dup))
+    assert blk.status_code == 200 and blk.json()["exercise_id"] == SQUAT["id"]
+    one = me.put(f"/api/workout-sets/{sid}", json=a_set(bid, exercise_id=dup, reps=5))
+    assert one.status_code == 200 and one.json()["exercise_id"] == SQUAT["id"]
+
+
+def test_a_set_queued_offline_under_the_old_id_joins_its_pre_merge_block(me):
+    dup = make_duplicate(me)
+    wid, bid = new_id(), new_id()
+    me.put(f"/api/workouts/{wid}", json=workout())
+    assert me.put(f"/api/workout-blocks/{bid}", json=block(wid, exercise_id=dup)).status_code == 200
+    merge_into_squat(me, dup)
+    late = me.put(f"/api/workout-sets/{new_id()}", json=a_set(bid, exercise_id=dup, reps=3))
+    assert late.status_code == 200 and late.json()["exercise_id"] == SQUAT["id"]
+    # a set naming a different Exercise than its block is still refused
+    wrong = me.put(f"/api/workout-sets/{new_id()}", json=a_set(bid, exercise_id=BENCH["id"]))
+    assert wrong.status_code == 422

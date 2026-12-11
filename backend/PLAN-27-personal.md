@@ -63,7 +63,7 @@
 
 ## Steps (failing test first, commit when green)
 
-1. [x] Migration `0003_personal_exercises.py` (rev `0003_personal`, down `0002`), with the models. *Test:* the drift check is empty; upgrade/downgrade round trip.
+1. [x] Migration `0005_personal_exercises.py` (rev `0005_personal`, down `0004_media` after rebasing onto #29 and #32), with the models. *Test:* the drift check is empty; upgrade/downgrade round trip.
 2. [x] `matcher.match_key` plus test vectors: French and English, plurals, accents, notes, punctuation.
 3. [x] `matcher.match`: exact (Athlete over shared), ambiguous → review, top 3 ordering, never auto on a close match.
 4. [x] `personal.effective_catalog`:

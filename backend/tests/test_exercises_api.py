@@ -154,6 +154,9 @@ def test_merge_into(me):
     assert "Squat barre basse" in response.json()["aliases"]
     mine = catalog(me)
     assert own not in mine
+    # the phone's "last time" hint follows merges through the kept Exercise's merged_ids
+    assert mine[SQUAT_ID]["merged_ids"] == [own]
+    assert mine[BENCH_ID]["merged_ids"] == []
     assert me.post(f"/api/exercises/{own}/merge", json={"into_id": BENCH_ID}).status_code == 404
     selfie = me.post(f"/api/exercises/{BENCH_ID}/merge", json={"into_id": BENCH_ID})
     assert selfie.status_code == 422

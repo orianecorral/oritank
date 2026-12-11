@@ -3,15 +3,17 @@
 import uuid
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import select
 
 from oritank import accounts
 from oritank.catalog import personal
 from oritank.catalog.matcher import match
 from oritank.catalog.models import Exercise, ExerciseAlias, ExerciseMerge, ExerciseOverride
 from oritank.catalog.seeding import seed_catalog
-from oritank.ownership import NotFound
+from oritank.db import utcnow
+from oritank.ownership import NotFound, scoped
 from oritank.training_math import LoggedSet, personal_records
+from oritank.workouts.models import Workout, WorkoutBlock, WorkoutSet
 from tests.test_catalog_db import BENCH, PAUSE, SQUAT, make_seed
 
 SQUAT_ID = uuid.UUID(SQUAT["id"])
@@ -270,6 +272,8 @@ def test_merges_stay_flat(db, two):
         (own, SQUAT_ID),
     }
     assert personal.history_ids(db, a, SQUAT_ID) == {SQUAT_ID, PAUSE_ID, own}
+    squat = next(e for e in personal.effective_catalog(db, a) if e.id == SQUAT_ID)
+    assert squat.as_json()["merged_ids"] == sorted([str(PAUSE_ID), str(own)])
     aliases = db.scalars(
         select(ExerciseAlias.alias).where(
             ExerciseAlias.athlete_id == a.id, ExerciseAlias.exercise_id == SQUAT_ID
@@ -340,43 +344,45 @@ def test_confirm_alias_resolves_through_merges(db, two):
 
 
 # --- acceptance: a merge moves sets and PRs ------------------------------------------------
-# Sets arrive with #29 (`workout_sets.exercise_id`). Until then a test-only table stands in:
-# what matters is that the PR query selects sets through `history_ids`.
-
-
-@pytest.fixture
-def sets_table(db):
-    db.execute(
-        text(
-            "CREATE TEMP TABLE test_sets (id text, athlete_id uuid, exercise_id uuid,"
-            " load_kg float, reps int) ON COMMIT DROP"
-        )
-    )
-    return "test_sets"
+# Sets are #29's `workout_sets`. The PR query selects them through `history_ids`, so sets
+# logged (or queued offline) under a merged-away id count for the kept Exercise.
 
 
 def log(db, athlete, exercise_id, load, reps):
-    db.execute(
-        text("INSERT INTO test_sets VALUES (:id, :a, :e, :l, :r)"),
-        {"id": uuid.uuid4().hex, "a": athlete.id, "e": exercise_id, "l": load, "r": reps},
+    now = utcnow()
+    w = Workout(athlete_id=athlete.id, started_at=now)
+    db.add(w)
+    db.flush()
+    b = WorkoutBlock(athlete_id=athlete.id, workout_id=w.id, position=0, exercise_id=exercise_id)
+    db.add(b)
+    db.flush()
+    db.add(
+        WorkoutSet(
+            athlete_id=athlete.id,
+            block_id=b.id,
+            exercise_id=exercise_id,
+            position=0,
+            load_kg=load,
+            reps=reps,
+            done_at=now,
+        )
     )
+    db.flush()
 
 
 def prs(db, athlete, exercise_id):
     ids = personal.history_ids(db, athlete, exercise_id)
-    rows = db.execute(
-        text(
-            "SELECT id, load_kg, reps FROM test_sets WHERE athlete_id = :a"
-            " AND exercise_id = ANY(:ids) ORDER BY id"
-        ),
-        {"a": athlete.id, "ids": list(ids)},
+    rows = db.scalars(
+        scoped(select(WorkoutSet), WorkoutSet, athlete)
+        .where(WorkoutSet.exercise_id.in_(ids))
+        .order_by(WorkoutSet.id)
     ).all()
     kept = str(personal.resolve(db, athlete, exercise_id))
-    sets = [LoggedSet(r.id, kept, "working", r.load_kg, reps=r.reps) for r in rows]
+    sets = [LoggedSet(str(r.id), kept, "working", r.load_kg, reps=r.reps) for r in rows]
     return personal_records(kept, "external", sets)
 
 
-def test_a_merge_moves_sets_and_prs(db, two, sets_table):
+def test_a_merge_moves_sets_and_prs(db, two):
     a, b = two
     own = personal.create_exercise(db, a, {"name": "Squat barre basse"})
     log(db, a, SQUAT_ID, 100, 3)
