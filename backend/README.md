@@ -94,6 +94,38 @@ served by `GET /api/catalog`, and is shown on the Exercises tab. Never drop it. 
 images and GIFs belong to Gym visual and are **not** covered by the MIT licence: the builder
 never downloads or references them.
 
+## Exercise Schema media
+
+The Exercise Sheet shows openly licensed demonstration media, **hot-linked** from wger and
+Wikimedia Commons. No third-party media file is ever committed.
+
+- `src/oritank/catalog/seed/media_map.json` is the **hand-checked input**: per catalog key
+  (`oritank:<slug>` or `exds:<dataset id>`), an ordered list of `{"wger_image": id}`,
+  `{"wger_video": id}` or `{"commons": "File:…"}`, and a `checked` note saying who looked at
+  what and when. Look at every file (and, for Commons, its file page) before adding it.
+- `src/oritank/catalog/seed/media.json` is the **generated output**, committed. Rebuild it,
+  review its diff, then reseed:
+
+  ```sh
+  uv run python scripts/build_media.py
+  uv run oritank seed-catalog      # loads catalog.json, then media.json
+  ```
+
+**The rules** (`oritank.catalog.media`), enforced by the builder and again at seed time;
+if any item breaks one, nothing is written:
+
+- Licence: CC BY-SA 3.0, CC BY-SA 4.0, CC0 1.0 or public domain only. wger licences are
+  matched by URL, Commons by its `License` code. CC BY, ODbL, NC and anything else are rejected.
+- Credits: every item needs an author. Anything credited to free-exercise-db, Gym visual or
+  exercises-dataset is rejected (author, author history, object or derivative URLs).
+- URLs: media are https on exactly `wger.de` or `upload.wikimedia.org` (no port, no userinfo);
+  licence and source links may also be on `commons.wikimedia.org` or `creativecommons.org`.
+- Every item shown on the phone displays its licence (linked), author and source (linked).
+
+Media rows live in the shared `exercise_media` table; the media version is stored in
+`catalog_meta` and is part of the catalog ETag. Common mistakes are our own en/fr text in
+`oritank_entries.json` (`mistakes`), required for every Competition Lift.
+
 ## Privacy
 
 This repository is public. Never commit rulebooks, the athlete's spreadsheets, personal

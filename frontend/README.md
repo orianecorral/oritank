@@ -37,10 +37,16 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   API URLs.
 - **Local database.** `src/db/local.ts` is the phone's Dexie database. Never edit a shipped
   `version(n)`; add `version(n + 1)` and bump `SCHEMA_VERSION`. Rows use the server's UUIDs.
-- **The service worker caches the app shell only, never `/api`.** Data offline is the sync
+- **The service worker caches the app shell and Exercise Schema images, never `/api`.** The
+  image cache (`src/catalog/schemaImageCache.ts`) is cache-first, images only, for
+  `https://wger.de` and `https://upload.wikimedia.org` only, bounded by entry count, age and
+  purge-on-quota. Videos are never cached: offline, the Exercise Sheet says they need a connection. Data offline is the sync
   layer's job: the Exercise Catalog lives in Dexie (`catalogExercises`) and is revalidated
   with `If-None-Match` on app open. The last confirmed Account is remembered there too, so a
   signed-in phone opens offline; only a 401 or signing out forgets it (and the cached catalog).
+- **Schema media are checked again on the phone.** `src/catalog/media.ts` drops any item whose
+  URLs are off the https host allow-list or whose licence or author is missing, before it is
+  rendered or linked. Every item shown displays its licence, author and source.
 - **Queries that read Dexie use `networkMode: "always"`**, or TanStack Query pauses them offline.
 - **Logging lives in `src/workouts/`.** `repo.ts` is the only code that writes Workouts,
   blocks, sets and Weigh-ins to Dexie: every write bumps `updated_at`, deletes are tombstones,
