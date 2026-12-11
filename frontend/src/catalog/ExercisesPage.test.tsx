@@ -89,8 +89,11 @@ describe("Exercises tab", () => {
     const user = userEvent.setup();
     renderApp("/exercises");
     await waitFor(() => expect(results()).toHaveLength(5));
-    const link = within(results()[1]!).getByRole("link");
+    // each row has two links: the row opens the Sheet (#32), "Modifier" opens the edit page (#27)
+    const link = within(results()[1]!).getByRole("link", { name: /^Weighted pull-up/ });
     expect(link).toHaveAttribute("href", "/exercises/wp");
+    const edit = within(results()[1]!).getByRole("link", { name: /Modifier/ });
+    expect(edit).toHaveAttribute("href", "/exercises/wp/edit");
     await user.click(link);
     expect(await screen.findByRole("heading", { level: 1, name: "Weighted pull-up" })).toBeInTheDocument();
   });
