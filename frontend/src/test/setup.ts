@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import "fake-indexeddb/auto";
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { localDb } from "../db/local";
 import { syncIdle } from "../sync/sync";
@@ -12,6 +12,9 @@ import { backend, server } from "./server";
 // jsdom's: the Lift Video queue (#40) keeps originals as Blobs in Dexie.
 globalThis.Blob = NodeBlob as unknown as typeof Blob;
 globalThis.File = NodeFile as unknown as typeof File;
+
+// findBy* waits 1 s by default, too short when the whole suite runs with coverage on 4 cores.
+configure({ asyncUtilTimeout: 5000 });
 
 let realFetch: typeof fetch;
 
