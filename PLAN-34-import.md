@@ -99,7 +99,7 @@ bytes live only in memory for the request. A bad file is a 422 with a code, neve
 4. [x] API route: auth, 422s, matches included, nothing written.
 5. [x] Phone: `importProgram` (fake-indexeddb), tag merge.
 6. [x] Phone: `ProgramImportPage` (component tests with MSW).
-7. [ ] Playwright spec for the import against a real backend.
+7. [x] Playwright spec for the import against a real backend.
 8. [ ] Security pass, coverage pass, READMEs, PR.
 
 ## Decisions (accepted by the user, 2026-12-12)
