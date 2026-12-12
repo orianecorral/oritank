@@ -49,15 +49,15 @@ Migration `0008_blocks_drops` revises `0007_programs` (additive columns, server 
 
 ## Steps (failing test first, then code; commit when green)
 
-1. [ ] Shared vectors: Drop Set and Superset PR cases; Python + TS pass.
-2. [ ] Model + migration `0008`; drift check and round trip.
-3. [ ] API: kinds, group, EMOM minutes, drop steps, missed; validation; cross-athlete 404s.
-4. [ ] Dexie v6 + repo: Supersets, EMOM minutes, Drop Sets (fake-indexeddb).
-5. [ ] Pure logic: `toLoggedSets`, `timelineItems`, rounds, minutes, `emom.ts` clock (fake timers).
-6. [ ] `startSession` builds Supersets and EMOMs from Prescriptions.
-7. [ ] Superset block UI + add mid-Workout.
-8. [ ] Drop Set UI.
-9. [ ] EMOM block UI: clock, beep (fake AudioContext), Wake Lock (fake), Pause/Resume exact, minute cycling, never auto-logs.
+1. [x] Shared vectors: Drop Set and Superset PR cases; Python + TS pass.
+2. [x] Model + migration `0008`; drift check and round trip.
+3. [x] API: kinds, group, EMOM minutes, drop steps, missed; validation; cross-athlete 404s.
+4. [x] Dexie v6 + repo: Supersets, EMOM minutes, Drop Sets (fake-indexeddb).
+5. [x] Pure logic: `toLoggedSets`, `timelineItems`, rounds, minutes, `emom.ts` clock (fake timers).
+6. [x] `startSession` builds Supersets and EMOMs from Prescriptions.
+7. [x] Superset block UI + add mid-Workout.
+8. [x] Drop Set UI.
+9. [x] EMOM block UI: clock, beep (fake AudioContext), Wake Lock (fake), Pause/Resume exact, minute cycling, never auto-logs.
 10. [ ] Playwright spec: a Superset and an EMOM on a Pixel 7, offline.
 11. [ ] Security pass, coverage pass, READMEs/GLOSSARY, PR.
 
