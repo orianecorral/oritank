@@ -30,6 +30,8 @@ function row(position: number, extra: Partial<WorkoutSet> = {}): WorkoutSet {
     uncounted: false,
     done_at: null,
     bodyweight_kg: null,
+    drop_step: 0,
+    missed: false,
     ...extra,
   };
 }

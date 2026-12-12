@@ -163,7 +163,7 @@ def test_own_custom_exercises_can_be_logged(me, db):
         {"rpe": 5.5},
         {"rpe": 10.5},
         {"rpe": 8.25},
-        {"set_type": "drop"},
+        {"set_type": "cluster"},  # "drop" is a set type since #30
         {"side": "both"},
         {"reps": -1},
         {"reps": 1000},

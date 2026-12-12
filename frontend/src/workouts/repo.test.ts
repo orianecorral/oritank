@@ -236,6 +236,8 @@ describe("the last time hint", () => {
         uncounted: false,
         done_at: r.done === false ? null : stamp,
         bodyweight_kg: null,
+        drop_step: 0,
+        missed: false,
       });
     }
     return w;

@@ -524,6 +524,8 @@ export async function startSession(
           exercise_id: rx.exercise_id,
           per_side: rx.per_side,
           prescription_id: rx.id,
+          group_id: null,
+          emom_minutes: null,
         };
         await add(db.workoutBlocks, [block], now);
         const rows: WorkoutSet[] = [];

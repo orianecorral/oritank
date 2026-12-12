@@ -84,6 +84,8 @@ export async function addBlock(
       exercise_id: exerciseId,
       per_side: perSide,
       prescription_id: null,
+      group_id: null,
+      emom_minutes: null,
     };
     await add(db.workoutBlocks, [block], now);
     const rows: WorkoutSet[] = [];
@@ -110,6 +112,8 @@ export function newSets(block: WorkoutBlock, position: number, now: Date, copy: 
     uncounted: false,
     done_at: null,
     bodyweight_kg: null,
+    drop_step: 0,
+    missed: false,
   }));
 }
 
