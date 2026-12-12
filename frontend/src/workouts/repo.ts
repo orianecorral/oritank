@@ -12,6 +12,7 @@ import type { LocalDb } from "../db/local";
 import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { type Side, pairSides } from "../lib/training-math";
+import { dropClipsOfSets, videoTables } from "../videos/cascade";
 import { needsBodyweight } from "./logic";
 import type { MinuteState } from "./groups";
 import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet, WorkoutSetType } from "./types";
@@ -332,8 +333,8 @@ export async function tickSet(db: LocalDb, setId: string, loadKind: LoadKind, no
 }
 
 /**
- * Delete a set; a unilateral set goes with its other side, a Drop Set with its steps. Deleting
- * a later Drop Set step removes only that step (on both sides).
+ * Delete a set and its Lift Videos (#40); a unilateral set goes with its other side, a Drop
+ * Set with its steps. Deleting a later Drop Set step removes only that step (on both sides).
  */
 export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<void> {
   await db.transaction("rw", logTables(db), async () => {
@@ -342,6 +343,7 @@ export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<
     const rows = (await liveSets(db, set.block_id)).filter(
       (s) => s.position === set.position && (set.drop_step === 0 || s.drop_step === set.drop_step),
     );
+    await dropClipsOfSets(db, rows.map((s) => s.id), now);
     await tombstone(db.workoutSets, rows, now);
   });
 }
@@ -350,7 +352,9 @@ export async function deleteBlock(db: LocalDb, blockId: string, now: Date): Prom
   await db.transaction("rw", logTables(db), async () => {
     const block = await db.workoutBlocks.get(blockId);
     if (!live(block)) return;
-    await tombstone(db.workoutSets, await liveSets(db, blockId), now);
+    const sets = await liveSets(db, blockId);
+    await dropClipsOfSets(db, sets.map((s) => s.id), now);
+    await tombstone(db.workoutSets, sets, now);
     await tombstone(db.workoutBlocks, [block], now);
   });
 }
@@ -360,6 +364,7 @@ export async function deleteWorkout(db: LocalDb, workoutId: string, now: Date): 
     const loaded = await loadWorkout(db, workoutId);
     if (!loaded) return;
     for (const { block, sets } of loaded.blocks) {
+      await dropClipsOfSets(db, sets.map((s) => s.id), now);
       await tombstone(db.workoutSets, sets, now);
       await tombstone(db.workoutBlocks, [block], now);
     }
@@ -386,7 +391,10 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
         await add(db.workoutSets, [{ ...first, ...stamp(now), side: "right", block_id: block.id }], now);
       } else if (!perSide && first.side !== null) {
         await patch(db.workoutSets, first.id, { side: null }, now.toISOString());
-        if (second) await tombstone(db.workoutSets, [second], now);
+        if (second) {
+          await dropClipsOfSets(db, [second.id], now);
+          await tombstone(db.workoutSets, [second], now);
+        }
       }
     }
   });
@@ -472,8 +480,15 @@ export async function lastTimeHint(
 
 type SyncTable<T extends SyncRow> = Table<T, string>;
 
-/** Every write transaction takes the logging tables and the outbox. */
-export const logTables = (db: LocalDb) => [db.workouts, db.workoutBlocks, db.workoutSets, db.weighIns, db.outbox];
+/** Every write transaction takes the logging tables, the Lift Videos and the outbox. */
+export const logTables = (db: LocalDb) => [
+  db.workouts,
+  db.workoutBlocks,
+  db.workoutSets,
+  db.weighIns,
+  ...videoTables(db),
+  db.outbox,
+];
 
 /** Queue rows of `table` for the server; `table.name` is its outbox store name. */
 function queue<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {

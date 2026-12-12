@@ -17,6 +17,9 @@ export const SYNCED = [
   { store: "workoutBlocks", server: "workout_blocks", path: "/workout-blocks" },
   { store: "workoutSets", server: "workout_sets", path: "/workout-sets" },
   { store: "weighIns", server: "weigh_ins", path: "/weigh-ins" },
+  // Lift Videos (#40): a clip after its file and its set. The bytes go through the upload queue.
+  { store: "videoFiles", server: "video_files", path: "/video-files" },
+  { store: "liftVideos", server: "lift_videos", path: "/lift-videos" },
 ] as const;
 
 export type SyncedTable = (typeof SYNCED)[number];

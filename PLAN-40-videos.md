@@ -75,9 +75,9 @@ ownership check.
 4. [x] PUT/DELETE routes, validation, 2-per-set cap, cross-athlete 404 — `test_videos_api.py`.
 5. [x] upload-url / complete / view, local blob route — `test_videos_api.py`.
 6. [x] Cascades from set/block/Workout delete, object deletion, `purge-videos` — `test_videos_api.py`.
-7. [ ] Dexie v6, types, registry entries — `db/local.test.ts`, `sync.test.ts`.
-8. [ ] `videos/logic.ts` — `logic.test.ts`.
-9. [ ] `videos/repo.ts` + set/Workout delete cascade on the phone — `repo.test.ts`.
+7. [x] Dexie v6, types, registry entries — `db/local.test.ts`, `sync.test.ts`.
+8. [x] `videos/logic.ts` — `logic.test.ts`.
+9. [x] `videos/repo.ts` + set/Workout delete cascade on the phone — `repo.test.ts`.
 10. [ ] `videos/queue.ts` (Wi-Fi rule, override, retries, restart, local delete) — `queue.test.ts`.
 11. [ ] UI: 🎥 button, attach sheet, player, queue status — component tests.
 12. [ ] Security pass, coverage pass, READMEs, PR.

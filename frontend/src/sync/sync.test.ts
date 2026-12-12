@@ -12,6 +12,7 @@ import {
   tickSet,
   updateSet,
 } from "../workouts/repo";
+import { attachVideo } from "../videos/repo";
 import { outboxStatus } from "./outbox";
 import { CURSOR_META_KEY, applyPage, pull } from "./pull";
 import { push } from "./push";
@@ -135,6 +136,44 @@ describe("push", () => {
     fakeSync.networkDown = true;
     await expect(push(phone)).rejects.toThrow();
     expect((await outboxStatus(phone)).count).toBe(3);
+  });
+});
+
+describe("Lift Videos (#40)", () => {
+  it("push a file before its clip, after the set, and pull them on another phone", async () => {
+    const { sets } = await logged(phone, 1);
+    const { file, clips } = await attachVideo(
+      phone,
+      { blob: new Blob([new Uint8Array(4)]), contentType: "video/mp4", durationS: 30, recordedAt: null },
+      [{ setId: sets[0]!.id, start: 1, end: 20, angle: "back", repCalls: [] }],
+      now(),
+    );
+    await push(phone);
+    const order = fakeSync.requests.map((r) => r.split("/")[1]);
+    expect(order.slice(-2)).toEqual(["video-files", "lift-videos"]);
+    expect(fakeSync.get("lift_videos", clips[0]!.id)).toMatchObject({ file_id: file.id, angle: "back" });
+    const desk = await openDb();
+    await pull(desk);
+    expect(await desk.liftVideos.get(clips[0]!.id)).toMatchObject({ trim_start_s: 1, trim_end_s: 20 });
+    expect(await desk.videoFiles.get(file.id)).toMatchObject({ size_bytes: 4 });
+    expect(await desk.videoBlobs.count()).toBe(0); // the bytes never go through sync
+  });
+
+  it("a set deleted on the server takes its clip on the phone", async () => {
+    const { sets } = await logged(phone, 1);
+    const { clips } = await attachVideo(
+      phone,
+      { blob: new Blob([new Uint8Array(4)]), contentType: "video/webm", durationS: null, recordedAt: null },
+      [{ setId: sets[0]!.id, start: 0, end: 10, angle: "side", repCalls: [] }],
+      now(),
+    );
+    await syncNow(phone);
+    const desk = await openDb();
+    await pull(desk);
+    await deleteSet(desk, sets[0]!.id, now());
+    await push(desk);
+    await pull(phone);
+    expect((await phone.liftVideos.get(clips[0]!.id))?.deleted_at).not.toBeNull();
   });
 });
 

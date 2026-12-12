@@ -1,11 +1,17 @@
 import "@testing-library/jest-dom/vitest";
 import "fake-indexeddb/auto";
+import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { localDb } from "../db/local";
 import { syncIdle } from "../sync/sync";
 import i18n from "../i18n";
 import { backend, server } from "./server";
+
+// fake-indexeddb clones with Node's structuredClone, which keeps Node's Blobs but empties
+// jsdom's: the Lift Video queue (#40) keeps originals as Blobs in Dexie.
+globalThis.Blob = NodeBlob as unknown as typeof Blob;
+globalThis.File = NodeFile as unknown as typeof File;
 
 let realFetch: typeof fetch;
 

@@ -129,3 +129,22 @@ describe("version 6", () => {
     db.close();
   });
 });
+
+describe("version 7", () => {
+  it("keeps everything logged and adds the Lift Video stores", async () => {
+    const name = `v6-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(1).stores({ meta: "key" });
+    old.version(3).stores({ workouts: "id, started_at", workoutSets: "id, block_id, exercise_id" });
+    await old.table("workoutSets").put({ id: "s1", block_id: "b1", exercise_id: "sq" });
+    old.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workoutSets.get("s1")).toMatchObject({ exercise_id: "sq" });
+    expect(await db.liftVideos.where("set_id").equals("s1").count()).toBe(0);
+    expect(await db.liftVideos.where("file_id").equals("f1").count()).toBe(0);
+    expect(await db.videoFiles.count()).toBe(0);
+    expect(await db.videoBlobs.orderBy("queued_at").count()).toBe(0);
+    db.close();
+  });
+});
