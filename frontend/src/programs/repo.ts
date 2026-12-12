@@ -15,6 +15,7 @@ import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { latestWeighIn, loadWorkout, logTables, newSets } from "../workouts/repo";
 import type { SyncRow, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
+import type { ImportDraft } from "./importDraft";
 import { type SessionLog, prefillReps, targetLoad, validRanges } from "./logic";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "./types";
 
@@ -387,6 +388,97 @@ export async function deleteAttemptPlan(db: LocalDb, attemptId: string, now: Dat
   await db.transaction("rw", programTables(db), async () => {
     const row = await db.attemptPlans.get(attemptId);
     if (live(row)) await tombstone(db.attemptPlans, [row], now);
+  });
+}
+
+// --- Program Import (#34) ----------------------------------------------------------------------
+
+const cut = (text: string | null, max: number) => (text ? text.slice(0, max) : null);
+
+/** A range whose top is missing its bottom, or below it, keeps only the bottom. */
+function range(min: number | null, max: number | null): [number | null, number | null] {
+  return [min, min !== null && max !== null && max >= min ? max : null];
+}
+
+/**
+ * Create the Program an import draft describes, once the Athlete has reviewed it: a new,
+ * inactive Program (decision I3) with its Weeks (position = written number − 1), Sessions,
+ * Prescriptions and Attempt Plans, all in one transaction and all queued for sync like any
+ * edit. `resolutions` maps every written Exercise name to its Exercise id (`MatchReview`);
+ * a name left out writes nothing at all.
+ */
+export async function importProgram(
+  db: LocalDb,
+  draft: ImportDraft,
+  resolutions: Readonly<Record<string, string>>,
+  now: Date,
+): Promise<Program> {
+  const exerciseId = (name: string) => {
+    const id = resolutions[name];
+    if (!id) throw new Error(`No Exercise for "${name}"`);
+    return id;
+  };
+  return db.transaction("rw", programTables(db), async () => {
+    const program: Program = {
+      ...stamp(now),
+      name: draft.program.name.slice(0, 120),
+      active: false,
+      note: cut(draft.program.note, 2000),
+      competition_name: cut(draft.program.competition_name, 120),
+      competition_date: draft.program.competition_date,
+    };
+    const weeks: ProgramWeek[] = [];
+    const sessions: ProgramSession[] = [];
+    const prescriptions: Prescription[] = [];
+    for (const draftWeek of [...draft.weeks].sort((a, b) => a.number - b.number)) {
+      const week: ProgramWeek = { ...stamp(now), program_id: program.id, position: draftWeek.number - 1, phase: cut(draftWeek.phase, 40) };
+      weeks.push(week);
+      for (const [position, draftSession] of draftWeek.sessions.entries()) {
+        const name = [draftSession.label, draftSession.rest].filter(Boolean).join(" · ");
+        const session: ProgramSession = { ...stamp(now), week_id: week.id, position, weekday: draftSession.weekday, name: cut(name, 80) };
+        sessions.push(session);
+        for (const [index, row] of draftSession.rows.entries()) {
+          const [reps_min, reps_max] = range(row.reps_min, row.reps_max);
+          const [percent_min, percent_max] = range(row.percent_min, row.percent_max);
+          const [rpe_min, rpe_max] = range(row.rpe_min, row.rpe_max);
+          prescriptions.push({
+            ...stamp(now),
+            session_id: session.id,
+            position: index,
+            exercise_id: exerciseId(row.exercise),
+            sets: row.sets,
+            reps_min,
+            reps_max,
+            amrap: row.amrap,
+            per_side: row.per_side,
+            percent_min,
+            percent_max,
+            rpe_min,
+            rpe_max,
+            load_kg: row.load_kg,
+            emom_minutes: row.emom_minutes,
+            superset_group: row.superset_group,
+            note: cut(row.note, 2000),
+          });
+        }
+      }
+    }
+    const attemptPlans: AttemptPlan[] = draft.attempts.map((a, position) => ({
+      ...stamp(now),
+      program_id: program.id,
+      exercise_id: exerciseId(a.exercise),
+      position,
+      opener_kg: a.opener_kg,
+      second_kg: a.second_kg,
+      third_kg: a.third_kg,
+      rules: cut(a.rules, 2000),
+    }));
+    await add(db.programs, [program], now);
+    await add(db.programWeeks, weeks, now);
+    await add(db.programSessions, sessions, now);
+    await add(db.prescriptions, prescriptions, now);
+    await add(db.attemptPlans, attemptPlans, now);
+    return program;
   });
 }
 

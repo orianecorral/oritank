@@ -272,7 +272,8 @@
       "activate": "Activer",
       "activateOf": "Activer {{name}}",
       "newName": "Nouveau programme",
-      "create": "Créer le programme"
+      "create": "Créer le programme",
+      "import": "Importer un fichier .xlsx"
     },
     "editor": {
       "title": "Modifier le programme",
@@ -335,6 +336,43 @@
       "extra": "En plus : {{names}}",
       "openWorkout": "Ouvrir la séance notée",
       "log": "Noter cette séance"
+    },
+    "import": {
+      "title": "Importer un programme",
+      "intro": "Choisis un fichier .xlsx. Il est lu tel quel, sans IA, et rien n'est créé avant ta validation.",
+      "file": "Fichier .xlsx",
+      "reading": "Lecture du fichier…",
+      "another": "Choisir un autre fichier",
+      "summary": "{{name}} : {{weeks}} semaine(s), {{sessions}} séance(s), {{exercises}} exercice(s) prescrit(s), {{attempts}} plan(s) de tentatives",
+      "issues": "Points à vérifier dans le fichier",
+      "noIssues": "Tout a été lu.",
+      "at": "{{sheet}}, ligne {{row}}",
+      "noWeeks": "Ce fichier ne contient aucune semaine à importer.",
+      "resolved": "Tous les exercices sont reconnus.",
+      "create": "Créer le programme",
+      "creating": "Création…",
+      "createFailed": "Le programme n'a pas pu être créé. Réessaie.",
+      "inactive": "Le programme est créé inactif ; il s'ouvre dans l'éditeur.",
+      "issue": {
+        "unparsed_prescription": "Prescriptions non lues (gardées en note)",
+        "missing_prescription": "Prescriptions manquantes",
+        "unparsed_load": "Charges non lues (gardées en note)",
+        "unparsed_rpe": "RPE non lus (gardés en note)",
+        "rpe_conflict": "RPE différent dans la cellule et la colonne (la colonne est gardée)",
+        "orphan_superset": "Superset seul (importé sans groupe)",
+        "missing_exercise": "Lignes sans exercice (ignorées)",
+        "missing_week": "Lignes sans semaine (ignorées)",
+        "formula": "Formules (jamais calculées, ignorées)",
+        "ignored_cell": "Cellules ignorées",
+        "ignored_sheet": "Feuilles ignorées",
+        "no_weeks": "Aucune semaine trouvée"
+      },
+      "refused": {
+        "not_xlsx": "Ce fichier n'est pas un classeur .xlsx lisible.",
+        "too_large": "Ce fichier est trop gros (2 Mo au plus).",
+        "xml_entities": "Ce fichier contient des déclarations XML refusées.",
+        "other": "Le fichier n'a pas pu être lu. Vérifie ta connexion et réessaie."
+      }
     }
   }
 }

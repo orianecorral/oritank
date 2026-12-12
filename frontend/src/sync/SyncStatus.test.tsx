@@ -27,7 +27,8 @@ describe("sync icon", () => {
   it("says everything is synced once the app-open sync has sent the outbox", async () => {
     const w = await startWorkout(localDb, new Date());
     renderApp("/workout");
-    expect(await screen.findByRole("button", { name: "Tout est synchronisé" })).toBeInTheDocument();
+    // The first app-open sync takes most of a second under a loaded suite: wait longer for it.
+    expect(await screen.findByRole("button", { name: "Tout est synchronisé" }, { timeout: 5000 })).toBeInTheDocument();
     expect(fakeSync.get("workouts", w.id)).toBeDefined();
   });
 

@@ -2,6 +2,7 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { exercise } from "../catalog/fixtures";
 import type { CatalogExercise } from "../catalog/types";
+import type { ImportDraft } from "../programs/importDraft";
 import { fakeSync, syncHandlers } from "./fakeSync";
 
 export type Settings = { language: string; units: string; timezone: string };
@@ -24,7 +25,15 @@ export const backend = {
   /** Every /api/exercises write, in order. */
   exerciseRequests: [] as { method: string; path: string; body: unknown }[],
   failExercisesWith: null as number | null,
+  /** What `POST /api/programs/import` answers: a draft, or a refusal code. */
+  importDraft: null as ImportDraft | null,
+  importRefusal: null as string | null,
+  /** Every import upload: its filename, content type and size. */
+  importRequests: [] as { filename: string | null; type: string | null; size: number }[],
   reset() {
+    this.importDraft = null;
+    this.importRefusal = null;
+    this.importRequests = [];
     fakeSync.reset();
     this.exerciseRequests = [];
     this.failExercisesWith = null;
@@ -119,6 +128,15 @@ export const server = setupServer(
     const created = exercise(`new-${rows.length}`, body.name as string, { custom: true, parent_id: (body.parent_id as string) ?? null });
     rows.push(created);
     return HttpResponse.json(created, { status: 201 });
+  }),
+  http.post("*/api/programs/import", async ({ request }) => {
+    backend.importRequests.push({
+      filename: new URL(request.url).searchParams.get("filename"),
+      type: request.headers.get("content-type"),
+      size: (await request.arrayBuffer()).byteLength,
+    });
+    if (backend.importRefusal) return HttpResponse.json({ detail: { code: backend.importRefusal } }, { status: 422 });
+    return backend.importDraft ? HttpResponse.json(backend.importDraft) : HttpResponse.error();
   }),
   http.patch("*/api/exercises/:id", async ({ request, params }) => {
     const body = await recordExercise(request, `/exercises/${String(params.id)}`);
