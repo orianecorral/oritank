@@ -13,10 +13,12 @@ import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { type Side, pairSides } from "../lib/training-math";
 import { needsBodyweight } from "./logic";
-import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "./types";
+import type { MinuteState } from "./groups";
+import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet, WorkoutSetType } from "./types";
 
-/** Sets a new block starts with. */
+/** Sets a new block (and rounds a new Superset) starts with. */
 export const DEFAULT_SET_COUNT = 3;
+export const MAX_EMOM_MINUTES = 120;
 
 const live = <T extends SyncRow>(row: T | undefined): row is T => row !== undefined && row.deleted_at === null;
 
@@ -56,10 +58,10 @@ export async function loadWorkout(db: LocalDb, workoutId: string): Promise<Loade
   return { workout, blocks: loaded };
 }
 
-/** A block's live sets by position, left before right. */
+/** A block's live sets by position, left before right, Drop Set steps in order. */
 export async function liveSets(db: LocalDb, blockId: string): Promise<WorkoutSet[]> {
   const rows = (await db.workoutSets.where("block_id").equals(blockId).toArray()).filter(live);
-  return rows.sort((a, b) => a.position - b.position || sideRank(a.side) - sideRank(b.side));
+  return rows.sort((a, b) => a.position - b.position || sideRank(a.side) - sideRank(b.side) || a.drop_step - b.drop_step);
 }
 
 const sideRank = (side: Side | null) => (side === "right" ? 1 : 0);
@@ -95,6 +97,151 @@ export async function addBlock(
   });
 }
 
+type GroupOptions = { rounds?: number; minutes?: number; perSide?: boolean };
+
+/**
+ * Add a Superset or an EMOM at the end of the Workout (#30): one block per Exercise, in order
+ * (A, B, C…), sharing a new group id. A Superset starts with `rounds` sets per Exercise and
+ * needs two Exercises or more. An EMOM has its length in `minutes` (1–120) and every minute's
+ * rows from the start, blank: minute m of k Exercises is block (m − 1) mod k, position
+ * ⌊(m − 1) / k⌋. Returns the group id.
+ */
+export async function addGroup(
+  db: LocalDb,
+  workoutId: string,
+  kind: "superset" | "emom",
+  exerciseIds: readonly string[],
+  now: Date,
+  { rounds = DEFAULT_SET_COUNT, minutes, perSide = false }: GroupOptions = {},
+): Promise<string> {
+  if (kind === "superset" && exerciseIds.length < 2) throw new Error("A Superset needs two Exercises or more");
+  if (kind === "emom" && (exerciseIds.length < 1 || !validMinutes(minutes))) throw new Error("An EMOM needs an Exercise and 1–120 minutes");
+  const groupId = crypto.randomUUID();
+  await db.transaction("rw", logTables(db), async () => {
+    const start = await nextBlockPosition(db, workoutId);
+    const k = exerciseIds.length;
+    for (const [i, exerciseId] of exerciseIds.entries()) {
+      const block: WorkoutBlock = {
+        ...stamp(now),
+        workout_id: workoutId,
+        position: start + i,
+        kind,
+        exercise_id: exerciseId,
+        per_side: perSide,
+        prescription_id: null,
+        group_id: groupId,
+        emom_minutes: kind === "emom" ? (minutes as number) : null,
+      };
+      await add(db.workoutBlocks, [block], now);
+      const count = kind === "emom" ? emomSetCount(minutes as number, k, i) : rounds;
+      const rows: WorkoutSet[] = [];
+      for (let position = 0; position < count; position++) rows.push(...newSets(block, position, now, {}));
+      await add(db.workoutSets, rows, now);
+    }
+  });
+  return groupId;
+}
+
+const validMinutes = (m: number | undefined): m is number => m !== undefined && Number.isInteger(m) && m >= 1 && m <= MAX_EMOM_MINUTES;
+
+/** How many minutes of an EMOM of `minutes` fall on Exercise `index` of `k`. */
+export function emomSetCount(minutes: number, k: number, index: number): number {
+  return Math.floor(minutes / k) + (index < minutes % k ? 1 : 0);
+}
+
+async function nextBlockPosition(db: LocalDb, workoutId: string): Promise<number> {
+  const existing = (await db.workoutBlocks.where("workout_id").equals(workoutId).toArray()).filter(live);
+  return Math.max(-1, ...existing.map((b) => b.position)) + 1;
+}
+
+/** A group's live blocks, in order. */
+export async function groupBlocks(db: LocalDb, groupId: string): Promise<WorkoutBlock[]> {
+  return (await db.workoutBlocks.where("group_id").equals(groupId).toArray())
+    .filter(live)
+    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
+}
+
+/** One more Superset round: a set on every Exercise of the group, copied from its last. */
+export async function addRound(db: LocalDb, groupId: string, now: Date): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    for (const block of await groupBlocks(db, groupId)) await addSet(db, block.id, now);
+  });
+}
+
+export async function deleteGroup(db: LocalDb, groupId: string, now: Date): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    for (const block of await groupBlocks(db, groupId)) await deleteBlock(db, block.id, now);
+  });
+}
+
+/**
+ * Set an EMOM minute's rows (one set or a pair) done, missed or blank. Done stamps the ✓ time
+ * (kept if already done) and the Weigh-in snapshot; missed and blank clear both. The clock
+ * never calls this: a minute is only ever marked by the Athlete.
+ */
+export async function setMinuteState(
+  db: LocalDb,
+  setIds: readonly string[],
+  state: MinuteState,
+  loadKind: LoadKind,
+  now: Date,
+): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    const at = now.toISOString();
+    const bodyweight = needsBodyweight(loadKind) ? ((await latestWeighIn(db))?.bodyweight_kg ?? null) : null;
+    for (const id of setIds) {
+      const set = await mustGet(db.workoutSets, id);
+      if (state === "done") {
+        if (set.done_at !== null) continue;
+        await patch(db.workoutSets, id, { done_at: at, bodyweight_kg: bodyweight, missed: false }, at);
+      } else {
+        await patch(db.workoutSets, id, { done_at: null, bodyweight_kg: null, missed: state === "missed" }, at);
+      }
+    }
+  });
+}
+
+/** A Drop Set's rows on the same side: the set itself is step 0. */
+async function dropRows(db: LocalDb, set: WorkoutSet): Promise<WorkoutSet[]> {
+  return (await liveSets(db, set.block_id)).filter((s) => s.position === set.position && s.side === set.side);
+}
+
+/**
+ * Change a set's type (both sides of a pair). Turning it into a Drop Set adds a second load
+ * step at the same load; turning a Drop Set into another type drops its later steps.
+ */
+export async function setSetType(db: LocalDb, setId: string, type: WorkoutSetType, now: Date): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    const set = await mustGet(db.workoutSets, setId);
+    const at = now.toISOString();
+    const position = (await liveSets(db, set.block_id)).filter((s) => s.position === set.position);
+    for (const row of position) {
+      if (row.drop_step > 0) {
+        if (type !== "drop") await tombstone(db.workoutSets, [row], now);
+        continue;
+      }
+      await patch(db.workoutSets, row.id, { set_type: type }, at);
+      if (type === "drop" && !position.some((s) => s.side === row.side && s.drop_step > 0)) {
+        await add(db.workoutSets, [{ ...row, ...stamp(now), set_type: "drop", drop_step: 1, reps: null, rpe: null }], now);
+      }
+    }
+  });
+}
+
+/** Add a load step to a Drop Set, on each side, at the last step's load; done if the set is. */
+export async function addDropStep(db: LocalDb, setId: string, now: Date): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    const set = await mustGet(db.workoutSets, setId);
+    const sides = [...new Set((await liveSets(db, set.block_id)).filter((s) => s.position === set.position).map((s) => s.side))];
+    for (const side of sides) {
+      const steps = await dropRows(db, { ...set, side });
+      const last = steps.at(-1) as WorkoutSet;
+      const row: WorkoutSet = { ...last, ...stamp(now), drop_step: last.drop_step + 1, reps: null, rpe: null, uncounted: false };
+      await add(db.workoutSets, [row], now);
+    }
+  });
+}
+
 /** One bilateral set, or a left/right pair for a per-side block. */
 export function newSets(block: WorkoutBlock, position: number, now: Date, copy: Partial<WorkoutSet>): WorkoutSet[] {
   const sides: (Side | null)[] = block.per_side ? ["left", "right"] : [null];
@@ -117,13 +264,24 @@ export function newSets(block: WorkoutBlock, position: number, now: Date, copy: 
   }));
 }
 
+/** A new set copying `last`'s position rows: type and load, and every Drop Set step's load. */
+function copySets(block: WorkoutBlock, position: number, previous: WorkoutSet[], now: Date): WorkoutSet[] {
+  const last = previous.at(-1);
+  if (!last) return newSets(block, position, now, {});
+  const steps = previous.filter((s) => s.position === last.position && s.side === last.side);
+  if (last.set_type !== "drop") return newSets(block, position, now, last);
+  return steps.flatMap((step) =>
+    newSets(block, position, now, step).map((row) => ({ ...row, drop_step: step.drop_step })),
+  );
+}
+
 /** Add a set (or pair) after the block's last one, carrying over its type and load. */
 export async function addSet(db: LocalDb, blockId: string, now: Date): Promise<WorkoutSet[]> {
   return db.transaction("rw", logTables(db), async () => {
     const block = await mustGet(db.workoutBlocks, blockId);
     const sets = await liveSets(db, blockId);
     const last = sets.at(-1);
-    const rows = newSets(block, last ? last.position + 1 : 0, now, last ?? {});
+    const rows = copySets(block, last ? last.position + 1 : 0, sets.filter((s) => s.side !== "right"), now);
     await add(db.workoutSets, rows, now);
     return rows;
   });
@@ -132,6 +290,8 @@ export async function addSet(db: LocalDb, blockId: string, now: Date): Promise<W
 export type SetPatch = Partial<
   Pick<WorkoutSet, "set_type" | "load_kg" | "reps" | "duration_s" | "rpe" | "uncounted">
 >;
+
+type SetPatchAll = Partial<Pick<WorkoutSet, "done_at" | "bodyweight_kg" | "missed">>;
 
 export async function updateSet(db: LocalDb, setId: string, changes: SetPatch, now: Date): Promise<WorkoutSet> {
   // A transaction per write: an edit and a ✓ on the same row queue instead of racing.
@@ -146,18 +306,36 @@ export async function tickSet(db: LocalDb, setId: string, loadKind: LoadKind, no
   return db.transaction("rw", logTables(db), async () => {
     const set = await mustGet(db.workoutSets, setId);
     const at = now.toISOString();
-    if (set.done_at !== null) return patch(db.workoutSets, setId, { done_at: null, bodyweight_kg: null }, at);
-    const bodyweight = needsBodyweight(loadKind) ? ((await latestWeighIn(db))?.bodyweight_kg ?? null) : null;
-    return patch(db.workoutSets, setId, { done_at: at, bodyweight_kg: bodyweight }, at);
+    // A Drop Set's steps tick together (#30); the row asked for is returned.
+    const rows = set.set_type === "drop" ? await dropRows(db, set) : [set];
+    const changes: SetPatchAll =
+      set.done_at !== null
+        ? { done_at: null, bodyweight_kg: null }
+        : {
+            done_at: at,
+            bodyweight_kg: needsBodyweight(loadKind) ? ((await latestWeighIn(db))?.bodyweight_kg ?? null) : null,
+            missed: false,
+          };
+    let out = set;
+    for (const row of rows) {
+      const patched = await patch(db.workoutSets, row.id, changes, at);
+      if (row.id === setId) out = patched;
+    }
+    return out;
   });
 }
 
-/** Delete a set; a unilateral set goes with its other side. */
+/**
+ * Delete a set; a unilateral set goes with its other side, a Drop Set with its steps. Deleting
+ * a later Drop Set step removes only that step (on both sides).
+ */
 export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<void> {
   await db.transaction("rw", logTables(db), async () => {
     const set = await db.workoutSets.get(setId);
     if (!live(set)) return;
-    const rows = (await liveSets(db, set.block_id)).filter((s) => s.position === set.position);
+    const rows = (await liveSets(db, set.block_id)).filter(
+      (s) => s.position === set.position && (set.drop_step === 0 || s.drop_step === set.drop_step),
+    );
     await tombstone(db.workoutSets, rows, now);
   });
 }
@@ -193,7 +371,8 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
     const byPosition = new Map<number, WorkoutSet[]>();
     for (const s of await liveSets(db, blockId)) byPosition.set(s.position, [...(byPosition.get(s.position) ?? []), s]);
     for (const rows of byPosition.values()) {
-      if (rows.some((s) => s.done_at !== null)) continue;
+      // Ticked sets and Drop Sets are left as logged.
+      if (rows.some((s) => s.done_at !== null || s.set_type === "drop")) continue;
       const [first, second] = rows;
       if (!first) continue;
       if (perSide && first.side === null) {
@@ -237,7 +416,10 @@ export async function historyExerciseIds(db: LocalDb, exerciseId: string): Promi
 export async function lastTimeSets(db: LocalDb, exerciseId: string, beforeWorkoutId: string): Promise<WorkoutSet[]> {
   const current = await db.workouts.get(beforeWorkoutId);
   const before = current?.started_at ?? "￿";
-  const sets = (await db.workoutSets.where("exercise_id").anyOf(await historyExerciseIds(db, exerciseId)).toArray()).filter(live);
+  // A Drop Set shows as its first step; EMOM minutes are sets like any other.
+  const sets = (await db.workoutSets.where("exercise_id").anyOf(await historyExerciseIds(db, exerciseId)).toArray())
+    .filter(live)
+    .filter((s) => s.drop_step === 0);
   const blocks = new Map(
     (await db.workoutBlocks.bulkGet([...new Set(sets.map((s) => s.block_id))])).filter(live).map((b) => [b.id, b]),
   );

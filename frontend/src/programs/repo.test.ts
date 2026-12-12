@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { LocalDb } from "../db/local";
 import { addWeighIn, finishWorkout, liveSets, loadWorkout, startWorkout } from "../workouts/repo";
+import { emomMinutes, timelineItems } from "../workouts/groups";
 import * as repo from "./repo";
 
 // Every value below is invented.
@@ -224,6 +225,52 @@ describe("running a Session", () => {
     ]);
     // An unknown Exercise falls back to a barbell; the explicit load is used as written.
     expect(lu!.sets.map((s) => s.load_kg)).toEqual([20, 20]);
+  });
+
+  it("runs a Superset group as one Superset and an EMOM as its minutes (#30)", async () => {
+    const { session } = await built();
+    const squat = await repo.addPrescription(db, session.id, SQUAT, now());
+    const a = await repo.addPrescription(db, session.id, { id: "wp", unilateral: false }, now());
+    const b = await repo.addPrescription(db, session.id, { id: "dip", unilateral: false }, now());
+    const e = await repo.addPrescription(db, session.id, { id: "mu", unilateral: false }, now());
+    const f = await repo.addPrescription(db, session.id, { id: "pu", unilateral: false }, now());
+    const lone = await repo.addPrescription(db, session.id, { id: "row", unilateral: false }, now());
+    await repo.updatePrescription(db, a.id, { sets: 2, superset_group: "A", load_kg: 10 }, now());
+    await repo.updatePrescription(db, b.id, { sets: 2, superset_group: "A" }, now());
+    await repo.updatePrescription(db, e.id, { emom_minutes: 5, superset_group: "B", reps_min: 2 }, now());
+    await repo.updatePrescription(db, f.id, { emom_minutes: 5, superset_group: "B", reps_min: 4 }, now());
+    await repo.updatePrescription(db, lone.id, { emom_minutes: 3, reps_min: 6 }, now());
+
+    const workout = await repo.startSession(db, session.id, KINDS, now());
+    const items = timelineItems((await loadWorkout(db, workout.id))!.blocks);
+    expect(items.map((i) => [i.kind, i.minutes, i.blocks.map((x) => x.block.prescription_id)])).toEqual([
+      ["exercise", null, [squat.id]],
+      ["superset", null, [a.id, b.id]],
+      ["emom", 5, [e.id, f.id]],
+      ["emom", 3, [lone.id]],
+    ]);
+    const [, superset, emom, single] = items;
+    expect(superset!.blocks[0]!.sets.map((s) => [s.load_kg, s.position])).toEqual([
+      [10, 0],
+      [10, 1],
+    ]);
+    expect(emomMinutes(emom!).map((m) => [m.minute, m.block.exercise_id, m.sets[0]!.reps, m.state])).toEqual([
+      [1, "mu", 2, "blank"],
+      [2, "pu", 4, "blank"],
+      [3, "mu", 2, "blank"],
+      [4, "pu", 4, "blank"],
+      [5, "mu", 2, "blank"],
+    ]);
+    expect(emomMinutes(single!)).toHaveLength(3);
+  });
+
+  it("a lone Superset label is just an Exercise block", async () => {
+    const { session } = await built();
+    const rx = await repo.addPrescription(db, session.id, SQUAT, now());
+    await repo.updatePrescription(db, rx.id, { superset_group: "C" }, now());
+    const workout = await repo.startSession(db, session.id, KINDS, now());
+    const [blk] = (await loadWorkout(db, workout.id))!.blocks;
+    expect(blk!.block).toMatchObject({ kind: "exercise", group_id: null });
   });
 
   it("leaves the load empty when the target cannot be worked out", async () => {

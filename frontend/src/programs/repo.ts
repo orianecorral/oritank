@@ -13,7 +13,7 @@ import type { CatalogExercise } from "../catalog/types";
 import type { LocalDb } from "../db/local";
 import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
-import { latestWeighIn, loadWorkout, logTables, newSets } from "../workouts/repo";
+import { emomSetCount, latestWeighIn, loadWorkout, logTables, newSets } from "../workouts/repo";
 import type { SyncRow, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 import type { ImportDraft } from "./importDraft";
 import { type SessionLog, prefillReps, targetLoad, validRanges } from "./logic";
@@ -512,28 +512,31 @@ export async function startSession(
         session_id: sessionId,
       };
       await add(db.workouts, [workout], now);
+      const groups = sessionGroups(rxs);
       for (const [position, rx] of rxs.entries()) {
         const exercise = exercises.get(rx.exercise_id);
         const kind = exercise?.load_kind ?? "external";
         const target = targetLoad(rx, kind, maxes.get(rx.exercise_id)?.max_kg ?? null, bodyweight, exercise?.load_step ?? 2.5);
+        const group = groups.get(rx.id);
         const block: WorkoutBlock = {
           ...stamp(now),
           workout_id: workout.id,
           position,
-          kind: "exercise",
+          kind: group?.kind ?? "exercise",
           exercise_id: rx.exercise_id,
           per_side: rx.per_side,
           prescription_id: rx.id,
-          group_id: null,
-          emom_minutes: null,
+          group_id: group?.id ?? null,
+          emom_minutes: group?.minutes ?? null,
         };
         await add(db.workoutBlocks, [block], now);
+        const count = group?.kind === "emom" ? emomSetCount(group.minutes ?? 0, group.size, group.index) : rx.sets;
         const rows: WorkoutSet[] = [];
-        for (let i = 0; i < rx.sets; i++) {
+        for (let i = 0; i < count; i++) {
           rows.push(
             ...newSets(block, i, now, {}).map((s) => ({
               ...s,
-              set_type: rx.amrap && i === rx.sets - 1 ? ("amrap" as const) : s.set_type,
+              set_type: rx.amrap && group?.kind !== "emom" && i === count - 1 ? ("amrap" as const) : s.set_type,
               load_kg: target?.min ?? null,
               reps: prefillReps(rx),
             })),
@@ -547,6 +550,32 @@ export async function startSession(
 }
 
 // --- helpers -----------------------------------------------------------------------------------
+
+type SessionGroup = { id: string; kind: "superset" | "emom"; minutes: number | null; size: number; index: number };
+
+/**
+ * How a Session's Prescriptions run in the Workout (#30). Prescriptions sharing a Superset
+ * label form one group: an EMOM (alternating Exercises) when any of them has EMOM minutes,
+ * the longest length winning, else a Superset. A lone Prescription with EMOM minutes is a
+ * one-Exercise EMOM; a lone Superset label is an ordinary block. Keyed by Prescription id.
+ */
+function sessionGroups(rxs: readonly Prescription[]): Map<string, SessionGroup> {
+  const byLabel = new Map<string, Prescription[]>();
+  const out = new Map<string, SessionGroup>();
+  for (const rx of rxs) {
+    const label = rx.superset_group?.trim();
+    if (label) byLabel.set(label, [...(byLabel.get(label) ?? []), rx]);
+    else if (rx.emom_minutes !== null) out.set(rx.id, { id: crypto.randomUUID(), kind: "emom", minutes: rx.emom_minutes, size: 1, index: 0 });
+  }
+  for (const members of byLabel.values()) {
+    const minutes = Math.max(0, ...members.map((m) => m.emom_minutes ?? 0));
+    if (members.length < 2 && minutes === 0) continue;
+    const id = crypto.randomUUID();
+    const kind = minutes > 0 ? "emom" : "superset";
+    members.forEach((rx, index) => out.set(rx.id, { id, kind, minutes: minutes || null, size: members.length, index }));
+  }
+  return out;
+}
 
 type SyncTable<T extends SyncRow> = Table<T, string>;
 
