@@ -75,6 +75,17 @@ def _dev_db(args) -> int:  # pragma: no cover - starts a long-lived local server
     return 0
 
 
+def _purge_videos(session: Session, storage) -> int:
+    from oritank.videos.cascade import purge_objects
+
+    failures = purge_objects(session, storage)
+    if failures:
+        print(f"{failures} video objects could not be deleted; run again later.", file=sys.stderr)
+        return 1
+    print("Deleted Lift Videos are gone from storage.")
+    return 0
+
+
 def main(
     argv: list[str] | None = None,
     *,
@@ -86,6 +97,7 @@ def main(
     create = sub.add_parser("create-account", help="create an Account and its Athlete")
     create.add_argument("--email", required=True)
     sub.add_parser("seed-catalog", help="load or refresh the shared Exercise Catalog")
+    sub.add_parser("purge-videos", help="delete the stored objects of deleted Lift Videos")
     dev = sub.add_parser("dev-db", help="start an embedded Postgres for local development")
     dev.add_argument("--data-dir", default=".devdb")
     args = parser.parse_args(argv)
@@ -96,6 +108,10 @@ def main(
     def run(session: Session) -> int:
         if args.command == "seed-catalog":
             return _seed_catalog(session)
+        if args.command == "purge-videos":
+            from oritank.api.deps import get_storage
+
+            return _purge_videos(session, get_storage())
         return _create_account(args, read_password, session)
 
     if session_factory is not None:

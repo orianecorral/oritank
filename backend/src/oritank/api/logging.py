@@ -15,13 +15,15 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
-from oritank.api.deps import CurrentAthlete, Db
+from oritank.api.deps import CurrentAthlete, Db, VideoStore
 from oritank.catalog import personal
 from oritank.catalog.models import Exercise
 from oritank.catalog.queries import visible_exercises
 from oritank.models import Athlete
 from oritank.ownership import NotFound, get_owned, scoped
 from oritank.programs.models import Prescription, ProgramSession
+from oritank.videos.cascade import purge_objects, tombstone_clips
+from oritank.videos.models import LiftVideo
 from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
 from oritank.workouts.sync import tombstone, tombstone_where, upsert
 
@@ -244,11 +246,17 @@ def put_workout(
 
 
 @router.delete("/workouts/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+def delete_workout(
+    row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore
+) -> Response:
     def cascade(now: datetime) -> None:
         block_ids = select(WorkoutBlock.id).where(
             WorkoutBlock.workout_id == row_id, WorkoutBlock.athlete_id == athlete.id
         )
+        set_ids = select(WorkoutSet.id).where(
+            WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id.in_(block_ids)
+        )
+        tombstone_clips(db, athlete, now, LiftVideo.set_id.in_(set_ids))
         tombstone_where(
             db,
             WorkoutSet,
@@ -265,6 +273,7 @@ def delete_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Respon
         )
 
     tombstone(db, Workout, row_id, athlete, cascade)
+    purge_objects(db, store, athlete)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -279,13 +288,18 @@ def put_block(row_id: uuid.UUID, body: BlockBody, athlete: CurrentAthlete, db: D
 
 
 @router.delete("/workout-blocks/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_block(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+def delete_block(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore) -> Response:
     def cascade(now: datetime) -> None:
+        set_ids = select(WorkoutSet.id).where(
+            WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id == row_id
+        )
+        tombstone_clips(db, athlete, now, LiftVideo.set_id.in_(set_ids))
         tombstone_where(
             db, WorkoutSet, now, WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id == row_id
         )
 
     tombstone(db, WorkoutBlock, row_id, athlete, cascade)
+    purge_objects(db, store, athlete)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -305,8 +319,12 @@ def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -
 
 
 @router.delete("/workout-sets/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
-    tombstone(db, WorkoutSet, row_id, athlete)
+def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore) -> Response:
+    def cascade(now: datetime) -> None:  # deleting a set deletes its Lift Videos (#40)
+        tombstone_clips(db, athlete, now, LiftVideo.set_id == row_id)
+
+    tombstone(db, WorkoutSet, row_id, athlete, cascade)
+    purge_objects(db, store, athlete)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

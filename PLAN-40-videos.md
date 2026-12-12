@@ -69,12 +69,12 @@ ownership check.
 
 ## Steps (each: failing test first, then code, commit when green)
 
-1. [ ] Settings + storage protocol, `LocalStorage` (sign/verify, key shape) — `test_video_storage.py`.
-2. [ ] `S3Storage` presign + head/delete via botocore Stubber — `test_video_storage.py`.
-3. [ ] Models + migration `0008_lift_videos` + sync registry — `test_videos_db.py`, sync pull test.
-4. [ ] PUT/DELETE routes, validation, 2-per-set cap, cross-athlete 404 — `test_videos_api.py`.
-5. [ ] upload-url / complete / view, local blob route — `test_videos_api.py`.
-6. [ ] Cascades from set/block/Workout delete, object deletion, `purge-videos` — `test_videos_api.py`.
+1. [x] Settings + storage protocol, `LocalStorage` (sign/verify, key shape) — `test_video_storage.py`.
+2. [x] `S3Storage` presign + head/delete via botocore Stubber — `test_video_storage.py`.
+3. [x] Models + migration `0008_lift_videos` + sync registry — `test_videos_db.py`, sync pull test.
+4. [x] PUT/DELETE routes, validation, 2-per-set cap, cross-athlete 404 — `test_videos_api.py`.
+5. [x] upload-url / complete / view, local blob route — `test_videos_api.py`.
+6. [x] Cascades from set/block/Workout delete, object deletion, `purge-videos` — `test_videos_api.py`.
 7. [ ] Dexie v6, types, registry entries — `db/local.test.ts`, `sync.test.ts`.
 8. [ ] `videos/logic.ts` — `logic.test.ts`.
 9. [ ] `videos/repo.ts` + set/Workout delete cascade on the phone — `repo.test.ts`.

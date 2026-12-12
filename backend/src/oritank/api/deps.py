@@ -1,4 +1,5 @@
 from datetime import timedelta
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
@@ -9,6 +10,7 @@ from oritank import security
 from oritank.config import get_settings
 from oritank.db import get_db, utcnow
 from oritank.models import Athlete, AuthSession
+from oritank.videos.storage import VideoStorage, make_storage
 
 Db = Annotated[Session, Depends(get_db)]
 
@@ -41,3 +43,12 @@ def current_athlete(session: CurrentSession, db: Db) -> Athlete:
 
 
 CurrentAthlete = Annotated[Athlete, Depends(current_athlete)]
+
+
+@lru_cache
+def get_storage() -> VideoStorage:
+    """The Lift Video store chosen by the settings (local folder, or S3/R2)."""
+    return make_storage(get_settings())
+
+
+VideoStore = Annotated[VideoStorage, Depends(get_storage)]
