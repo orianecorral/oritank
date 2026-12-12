@@ -76,7 +76,15 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   first after the last logged one). `startSession` creates the Workout linked to the Session,
   its sets pre-filled with the targets; nothing ever adjusts a load or a Reference Max on its
   own. The Program tab warms the image cache with the Program's Exercise Schemas while online.
-  Running Supersets, EMOMs and Drop Sets in the Workout screen is #30's.
+  A Session's Prescriptions sharing a Superset label start as one Superset (or an EMOM when
+  any has EMOM minutes).
+- **Supersets, EMOMs and Drop Sets (#30).** `workouts/groups.ts` turns blocks into timeline
+  items (a lone Exercise, a Superset or an EMOM, by `group_id`), their rounds and minutes, and
+  `toLoggedSets` for PRs (ticked only; a Drop Set's first step only). `emom.ts` is the clock as
+  pure state (`now − startedAt − pausedMs`, so Pause/Resume is exact); `useEmomClock` renders
+  it, beeps at each minute through `device.ts` (Web Audio) and holds the Screen Wake Lock while
+  running. Both degrade to nothing where unsupported. The clock state lives in Dexie `meta`
+  per device and is never synced, and the clock never marks a minute: only the Athlete does.
 - **Program Import** (`/program/import`, #34): `importDraft.ts` uploads the .xlsx and holds the
   draft types; the server reads it and stores nothing. `ProgramImportPage` shows every issue
   by kind with its sheet and row, then `MatchReview` for the names. "Create" first adds the
