@@ -61,9 +61,9 @@ Migration `0008_blocks_drops` revises `0007_programs` (additive columns, server 
 10. [ ] Playwright spec: a Superset and an EMOM on a Pixel 7, offline.
 11. [ ] Security pass, coverage pass, READMEs/GLOSSARY, PR.
 
-## Decisions (to ask)
+## Decisions (accepted by the user, 2026-12-12)
 
-- **D1 Superset/EMOM storage:** groups of one-Exercise blocks sharing `group_id` (above), or one parent block holding an Exercise list.
-- **D2 Drop Set storage:** one row per step (`drop_step`), or one row with a JSON list of steps.
-- **D3 EMOM minutes:** a row per minute created up front with a `missed` flag, or rows only for done/missed minutes.
-- **D4 PRs:** Superset sets and done EMOM minutes count as working sets of their Exercise; a Drop Set counts only its first step.
+- **D1 Superset/EMOM storage: grouped one-Exercise blocks** sharing `group_id`, with `kind` superset/emom.
+- **D2 Drop Set storage: one row per step** (`drop_step`, `set_type` drop), ticked together.
+- **D3 EMOM minutes: a row per minute, created blank up front**; done = `done_at`, missed = `missed`, blank = neither. Missed and blank never feed PRs.
+- **D4 PRs: count as working.** Superset sets and done EMOM minutes count as working sets of their Exercise; a Drop Set counts only its first step.
