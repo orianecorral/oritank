@@ -134,4 +134,53 @@ describe("useEmomClock", () => {
     await vi.waitFor(() => expect(again.result.current.view).toMatchObject({ started: true, minute: 2, secondsLeft: 30 }));
     expect(beeps).toBe(2); // start + minute 2; reloading adds none
   });
+  it("still runs when this device's storage fails", async () => {
+    vi.spyOn(localDb.meta, "get").mockRejectedValueOnce(new Error("quota"));
+    vi.spyOn(localDb.meta, "put").mockRejectedValue(new Error("quota"));
+    const { result } = renderHook(() => useEmomClock("g6", 3));
+    await act(async () => undefined);
+    act(() => result.current.start());
+    await act(async () => undefined);
+    advance(60_000);
+    expect(result.current.view).toMatchObject({ running: true, minute: 2 });
+    vi.restoreAllMocks();
+  });
+
+  it("does not take the lock while hidden, and gives back one granted after it stopped", async () => {
+    type Lock = { released: boolean; release: () => Promise<void> };
+    const late: Lock = { released: false, release: () => ((late.released = true), Promise.reject(new Error("gone"))) };
+    let grant: (lock: Lock) => void = () => undefined;
+    const request = vi.fn(() => new Promise<Lock>((resolve) => (grant = resolve)));
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
+    const { result, unmount } = renderHook(() => useEmomClock("g7", 5));
+    act(() => result.current.start());
+    expect(request).toHaveBeenCalledOnce();
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(request).toHaveBeenCalledOnce();
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    unmount();
+    // Granted only after the clock went away: released at once (a failing release is ignored).
+    await act(async () => grant(late));
+    expect(late.released).toBe(true);
+  });
+
+  it("swaps a re-taken lock for the old one, ignoring a release that fails", async () => {
+    const held: { released: boolean }[] = [];
+    const request = () => {
+      const lock = { released: false, release: () => ((lock.released = true), Promise.reject(new Error("gone"))) };
+      held.push(lock);
+      return Promise.resolve(lock);
+    };
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: { request } });
+    const { result, unmount } = renderHook(() => useEmomClock("g8", 5));
+    act(() => result.current.start());
+    await act(async () => undefined);
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(held).toHaveLength(2);
+    expect(held[0]!.released).toBe(true);
+    unmount();
+    await act(async () => undefined);
+    expect(held[1]!.released).toBe(true);
+  });
 });

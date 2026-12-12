@@ -41,6 +41,15 @@ describe("the beeper", () => {
     expect(audio.resume).toHaveBeenCalled();
   });
 
+  it("stays quiet when a suspended context will not resume", async () => {
+    const audio = fakeAudio("suspended");
+    audio.resume.mockImplementation(() => Promise.reject(new Error("no gesture")));
+    const beeper = createBeeper({ AudioContext: audio.Ctor });
+    expect(() => beeper.unlock()).not.toThrow();
+    await Promise.resolve(); // the refusal is swallowed, not left unhandled
+    expect(audio.resume).toHaveBeenCalled();
+  });
+
   it("is silent without Web Audio, or when it throws", () => {
     expect(() => createBeeper({}).beep()).not.toThrow();
     const Broken = class {

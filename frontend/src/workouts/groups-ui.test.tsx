@@ -79,7 +79,7 @@ describe("Supersets", () => {
     await user.click(screen.getByRole("button", { name: "Confirmer" }));
     await waitFor(() => expect(screen.queryByTestId("superset-rail")).not.toBeInTheDocument());
     expect(await setsOf(workout.id)).toHaveLength(0);
-  });
+  }, 20_000); // eight ticks through the UI: slow under coverage
 
   it("cancels the builder without adding anything", async () => {
     const user = userEvent.setup();
@@ -125,6 +125,11 @@ describe("Drop Sets", () => {
       expect(drop.map((s) => s.drop_step)).toEqual([0, 1]);
       expect(drop.every((s) => s.done_at !== null)).toBe(true);
     });
+
+    // Uncounted is set on the set, not on each step.
+    expect(screen.queryByLabelText("Série 1 palier 2 non comptée")).not.toBeInTheDocument();
+    await user.click(screen.getByLabelText("Série 1 non comptée"));
+    await waitFor(async () => expect((await setsOf(workout.id))[0]!.sets[0]!.uncounted).toBe(true));
 
     // Back to working: the later step goes.
     await user.click(screen.getByRole("button", { name: /Série 1, dégressive/ }));
