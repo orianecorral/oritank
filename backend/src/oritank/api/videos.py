@@ -204,6 +204,10 @@ class ViewOut(SignedOut):
 
 @router.put("/lift-videos/{row_id}")
 def put_clip(row_id: uuid.UUID, body: ClipBody, athlete: CurrentAthlete, db: Db) -> ClipOut:
+    stored = db.get(LiftVideo, row_id)
+    if stored is not None and stored.athlete_id == athlete.id and stored.file_id != body.file_id:
+        # Moving a clip to another set is fine; to another file would orphan the first one.
+        raise HTTPException(status.HTTP_409_CONFLICT, "a clip keeps its file")
     file = get_owned(db, VideoFile, body.file_id, athlete)
     get_owned(db, WorkoutSet, body.set_id, athlete)
     if file.duration_s is not None and body.trim_end_s > file.duration_s + 0.5:

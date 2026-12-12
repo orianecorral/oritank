@@ -222,6 +222,16 @@ def test_a_clip_needs_an_own_live_file_and_set(me, other, logged):
     assert me.put(f"/api/lift-videos/{new_id()}", json=body).status_code == 404
 
 
+def test_a_clip_keeps_its_file_but_may_move_to_another_set(me, logged):
+    # Security pass: re-pointing a clip would orphan its file and leave the object stored.
+    fid, other_fid = put_file(me), put_file(me)
+    cid = put_clip(me, fid, logged["sets"][0])
+    moved = clip_body(fid, logged["sets"][1], updated_at=at(5))
+    assert me.put(f"/api/lift-videos/{cid}", json=moved).json()["set_id"] == logged["sets"][1]
+    swapped = clip_body(other_fid, logged["sets"][1], updated_at=at(6))
+    assert me.put(f"/api/lift-videos/{cid}", json=swapped).status_code == 409
+
+
 def test_another_athletes_rows_are_404(me, other, logged):
     fid = put_file(me)
     cid = put_clip(me, fid, logged["sets"][0])
