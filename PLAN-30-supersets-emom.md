@@ -58,7 +58,7 @@ Migration `0008_blocks_drops` revises `0007_programs` (additive columns, server 
 7. [x] Superset block UI + add mid-Workout.
 8. [x] Drop Set UI.
 9. [x] EMOM block UI: clock, beep (fake AudioContext), Wake Lock (fake), Pause/Resume exact, minute cycling, never auto-logs.
-10. [ ] Playwright spec: a Superset and an EMOM on a Pixel 7, offline.
+10. [x] Playwright spec: a Superset and an EMOM on a Pixel 7, offline.
 11. [ ] Security pass, coverage pass, READMEs/GLOSSARY, PR.
 
 ## Decisions (accepted by the user, 2026-12-12)
