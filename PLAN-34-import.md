@@ -102,9 +102,12 @@ bytes live only in memory for the request. A bad file is a 422 with a code, neve
 7. [ ] Playwright spec for the import against a real backend.
 8. [ ] Security pass, coverage pass, READMEs, PR.
 
-## Decisions (to confirm with the user)
+## Decisions (accepted by the user, 2026-12-12)
 
-- **I1** where parsing runs.
-- **I2** what an unparseable cell becomes.
-- **I3** the state of the created Program.
-- **I4** formula cells.
+- **I1 Parsing runs on the server**, in memory, with openpyxl and defusedxml. The route returns a
+  draft and the matcher results. It writes nothing and stores nothing; the phone creates the rows.
+- **I2 An unreadable cell is kept as a note.** The review screen flags it with its sheet and row.
+  The Prescription is still created, with sets = 1 when the sets cannot be read, and the raw
+  text goes in its note.
+- **I3 The created Program is new and inactive**, and it opens in the editor.
+- **I4 Formula cells are flagged, not read.** They are never evaluated, and no cached value is used.
