@@ -136,6 +136,16 @@ describe("EMOMs", () => {
     expect((await minute(1)).state).toBe("blank");
   });
 
+  it("a done minute with no Weigh-in yet snapshots no bodyweight", async () => {
+    const w = await startWorkout(db, now());
+    await addGroup(db, w.id, "emom", ["wp"], now(), { minutes: 2 });
+    const [first] = emomMinutes((await items(w.id))[0]!);
+    await setMinuteState(db, first!.sets.map((s) => s.id), "done", "weighted_bodyweight", now());
+    const [done] = emomMinutes((await items(w.id))[0]!);
+    expect(done!.state).toBe("done");
+    expect(done!.sets[0]!.bodyweight_kg).toBeNull();
+  });
+
   it("re-marking a done minute done keeps its ✓ time", async () => {
     const w = await startWorkout(db, now());
     await addGroup(db, w.id, "emom", ["sq"], now(), { minutes: 1 });
@@ -226,6 +236,18 @@ describe("Drop Sets", () => {
     expect((await liveSets(db, block.id)).map((s) => [s.drop_step, s.set_type])).toEqual([[0, "working"]]);
     await setSetType(db, set.id, "warmup", now());
     expect((await liveSets(db, block.id)).map((s) => s.set_type)).toEqual(["warmup"]);
+  });
+
+  it("choosing Drop again on a Drop Set keeps its steps", async () => {
+    const { block, set } = await oneSet();
+    await setSetType(db, set.id, "drop", now());
+    await addDropStep(db, set.id, now());
+    await setSetType(db, set.id, "drop", now());
+    expect((await liveSets(db, block.id)).map((s) => [s.drop_step, s.set_type])).toEqual([
+      [0, "drop"],
+      [1, "drop"],
+      [2, "drop"],
+    ]);
   });
 
   it("deleting a later step removes only it; deleting step 0 removes the whole set", async () => {
