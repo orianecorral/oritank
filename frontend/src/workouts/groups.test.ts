@@ -27,7 +27,7 @@ function set(extra: Partial<WorkoutSet> = {}): WorkoutSet {
     position: 0,
     side: null,
     set_type: "working",
-    load_kg: 100,
+    load_kg: 105,
     reps: 5,
     duration_s: null,
     rpe: null,
@@ -63,7 +63,7 @@ const loaded = (b: WorkoutBlock, sets: WorkoutSet[] = []): LoadedBlock => ({ blo
 describe("toLoggedSets", () => {
   it("keeps ticked sets only, with their drop step, and folds pairs per step", () => {
     const rows = [
-      set({ id: "a", load_kg: 100, reps: 5 }),
+      set({ id: "a", load_kg: 105, reps: 5 }),
       set({ id: "u", done_at: null }),
       set({ id: "m", done_at: null, missed: true }),
       set({ id: "d0l", position: 1, side: "left", set_type: "drop", reps: 6, load_kg: 80 }),
@@ -77,7 +77,7 @@ describe("toLoggedSets", () => {
       ["d0r", 0],
       ["d1l", 1],
     ]);
-    expect(logged[0]).toMatchObject({ exercise_id: "sq", load_kg: 100, set_type: "working" });
+    expect(logged[0]).toMatchObject({ exercise_id: "sq", load_kg: 105, set_type: "working" });
   });
 
   it("counts a merged-away id for the kept Exercise when asked", () => {
@@ -86,8 +86,8 @@ describe("toLoggedSets", () => {
 
   it("feeds PRs per the engine: a Drop Set's later steps never count", () => {
     const rows = [
-      set({ id: "d0", set_type: "drop", load_kg: 100, reps: 3 }),
-      set({ id: "d1", set_type: "drop", drop_step: 1, load_kg: 90, reps: 8 }),
+      set({ id: "d0", set_type: "drop", load_kg: 105, reps: 3 }),
+      set({ id: "d1", set_type: "drop", drop_step: 1, load_kg: 95, reps: 8 }), // the higher e1RM,
     ];
     const prs = personalRecords("sq", "external", toLoggedSets(rows));
     expect(prs.rep_maxes.map((r) => r.set_id)).toEqual(["d0"]);

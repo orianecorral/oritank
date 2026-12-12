@@ -113,7 +113,7 @@ describe("Drop Sets", () => {
     await user.click(screen.getByLabelText("Supprimer la série 1 palier 3"));
     await waitFor(() => expect(screen.queryByLabelText("Charge série 1 palier 3")).not.toBeInTheDocument());
 
-    await user.type(screen.getByLabelText("Charge série 1"), "100");
+    await user.type(screen.getByLabelText("Charge série 1"), "105");
     await user.type(screen.getByLabelText("Reps série 1"), "5");
     await user.clear(screen.getByLabelText("Charge série 1 palier 2"));
     await user.type(screen.getByLabelText("Charge série 1 palier 2"), "80");

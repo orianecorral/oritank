@@ -69,12 +69,12 @@ def bid(me, wid):
 
 
 def test_a_drop_set_is_one_row_per_step(me, wid, bid):
-    steps = [(0, 100, 5), (1, 80, 6), (2, 60, 8)]
+    steps = [(0, 105, 5), (1, 80, 6), (2, 60, 8)]
     for step, load, reps in steps:
         body = a_set(bid, set_type="drop", drop_step=step, load_kg=load, reps=reps, done_at=at(4))
         assert me.put(f"/api/workout-sets/{new_id()}", json=body).status_code == 200
     sets = me.get(f"/api/workouts/{wid}").json()["blocks"][0]["sets"]
-    assert [(s["drop_step"], s["load_kg"]) for s in sets] == [(0, 100), (1, 80), (2, 60)]
+    assert [(s["drop_step"], s["load_kg"]) for s in sets] == [(0, 105), (1, 80), (2, 60)]
     assert {s["set_type"] for s in sets} == {"drop"}
 
 

@@ -170,7 +170,7 @@ describe("Drop Sets", () => {
     const { addBlock } = await import("./repo");
     const b = await addBlock(db, w.id, "sq", now(), { sets: 1 });
     const [s] = await liveSets(db, b.id);
-    await updateSet(db, s!.id, { load_kg: 100, reps: 5 }, now());
+    await updateSet(db, s!.id, { load_kg: 105, reps: 5 }, now());
     return { block: b, set: s! };
   }
 
@@ -179,14 +179,14 @@ describe("Drop Sets", () => {
     await setSetType(db, set.id, "drop", now());
     let sets = await liveSets(db, block.id);
     expect(sets.map((s) => [s.drop_step, s.set_type, s.load_kg, s.reps])).toEqual([
-      [0, "drop", 100, 5],
-      [1, "drop", 100, null],
+      [0, "drop", 105, 5],
+      [1, "drop", 105, null],
     ]);
     await updateSet(db, sets[1]!.id, { load_kg: 80 }, now());
     await addDropStep(db, set.id, now());
     sets = await liveSets(db, block.id);
     expect(sets.map((s) => [s.drop_step, s.load_kg])).toEqual([
-      [0, 100],
+      [0, 105],
       [1, 80],
       [2, 80],
     ]);
@@ -247,7 +247,7 @@ describe("Drop Sets", () => {
     await addSet(db, block.id, now());
     const rows = (await liveSets(db, block.id)).filter((s) => s.position === 1);
     expect(rows.map((s) => [s.drop_step, s.set_type, s.load_kg, s.done_at])).toEqual([
-      [0, "drop", 100, null],
+      [0, "drop", 105, null],
       [1, "drop", 70, null],
     ]);
   });

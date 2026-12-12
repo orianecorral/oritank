@@ -106,7 +106,7 @@ describe("SupersetNode", () => {
     lastTime: new Map<string, WorkoutSet[]>(),
     bodyweightKg: null,
     actionsFor: actions,
-    targetFor: (b: WorkoutBlock) => (b.id === "a" ? { line: "3 × 5 @ 100 kg", load: "100", reps: "5" } : null),
+    targetFor: (b: WorkoutBlock) => (b.id === "a" ? { line: "3 × 5 @ 105 kg", load: "105", reps: "5" } : null),
     toggleOpen: vi.fn(),
     addRound: vi.fn(),
     deleteGroup: vi.fn(),
@@ -115,7 +115,7 @@ describe("SupersetNode", () => {
   it("names an Exercise missing from the catalog, and shows each Exercise's target", () => {
     render(<SupersetNode {...props(superset(false), true)} />);
     expect(screen.getByRole("heading", { name: "B · Exercice inconnu" })).toBeInTheDocument();
-    expect(screen.getByText("Cible : 3 × 5 @ 100 kg")).toBeInTheDocument();
+    expect(screen.getByText("Cible : 3 × 5 @ 105 kg")).toBeInTheDocument();
     expect(screen.getAllByText(/^Cible/)).toHaveLength(1);
   });
 
