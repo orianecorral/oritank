@@ -205,6 +205,20 @@ describe("runQueue", () => {
     expect(await db.videoBlobs.count()).toBe(0);
   });
 
+  it("records an unknown failure, and forgets a file deleted while it failed", async () => {
+    const a = await attached();
+    const b = await attached();
+    const e = env();
+    e.upload = async (signed) => {
+      if (signed.url.endsWith(a.file.id)) throw "boom"; // not an Error
+      await deleteSet(db, b.set.id, now());
+      throw new UploadError(500);
+    };
+    expect(await runQueue(db, e)).toBe("failed");
+    expect(await db.videoBlobs.get(a.file.id)).toMatchObject({ attempts: 1, last_error: "unknown" });
+    expect(await db.videoBlobs.get(b.file.id)).toBeUndefined();
+  });
+
   it("stops when signed out", async () => {
     await attached();
     await push(db);

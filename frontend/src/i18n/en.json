@@ -474,7 +474,8 @@
         "noParts": "Add at least one part.",
         "badTrim": "Check how the parts are trimmed.",
         "full": "A set has at most two videos.",
-        "noSet": "This set no longer exists."
+        "noSet": "This set no longer exists.",
+        "failed": "The video could not be saved on the phone (out of space?)."
       }
     },
     "part": {

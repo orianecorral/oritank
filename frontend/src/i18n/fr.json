@@ -474,7 +474,8 @@
         "noParts": "Ajoute au moins une partie.",
         "badTrim": "Vérifie le découpage des parties.",
         "full": "Une série a au plus deux vidéos.",
-        "noSet": "Cette série n'existe plus."
+        "noSet": "Cette série n'existe plus.",
+        "failed": "La vidéo n'a pas pu être enregistrée sur le téléphone (espace plein ?)."
       }
     },
     "part": {

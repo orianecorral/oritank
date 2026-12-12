@@ -22,7 +22,7 @@ export function videoType(file: { type: string; name: string }): VideoType | nul
   const declared = file.type.split(";")[0]!.trim().toLowerCase();
   if ((VIDEO_TYPES as readonly string[]).includes(declared)) return declared as VideoType;
   if (declared !== "" && declared !== "application/octet-stream") return null;
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const extension = file.name.includes(".") ? file.name.split(".").pop()!.toLowerCase() : "";
   return BY_EXTENSION[extension] ?? null;
 }
 

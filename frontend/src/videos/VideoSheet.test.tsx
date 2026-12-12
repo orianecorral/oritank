@@ -203,6 +203,72 @@ describe("attaching a Lift Video", () => {
     expect(option).toBeDisabled();
   });
 
+  it("edits rep calls, waits for a stream's late length, and survives a re-pick of nothing", async () => {
+    const user = userEvent.setup();
+    await openWorkout();
+    await user.click(screen.getByRole("button", { name: "Ajouter une vidéo à la série 1" }));
+    await pick(user, video("live.webm", "video/webm", 12, 0), Number.POSITIVE_INFINITY);
+    const part = screen.getByRole("listitem", { name: "Partie 1" });
+    expect(within(part).getByLabelText("Fin (s)")).toHaveValue("60");
+    for (let i = 0; i < 3; i++) await user.click(within(part).getByRole("button", { name: "Ajouter un appel de rep" }));
+    await user.type(within(part).getByLabelText("Règle de la rep 3"), "x");
+    await user.clear(within(part).getByLabelText("Règle de la rep 3"));
+    await user.click(within(part).getByRole("button", { name: "Rep 2 : changer l'appel" }));
+    await user.click(within(part).getByRole("button", { name: "Rep 2 : changer l'appel" }));
+    await user.click(within(part).getByRole("button", { name: "Retirer la rep 1" }));
+    expect(within(part).queryByText("Rep 3")).not.toBeInTheDocument();
+    expect(within(part).getByText("Rep 2")).toBeInTheDocument();
+    const start = within(part).getByLabelText("Début (s)");
+    await user.clear(start);
+    await user.type(start, "5,");
+    await user.tab();
+    expect(start).toHaveValue("5");
+    // A trimmed first part keeps its trim when the length arrives late.
+    const preview = screen.getByLabelText("Aperçu de la vidéo choisie");
+    Object.defineProperty(preview, "duration", { value: 80, configurable: true });
+    fireEvent.loadedMetadata(preview);
+    expect(within(part).getByLabelText("Fin (s)")).toHaveValue("60");
+    fireEvent.change(screen.getByLabelText("Choisir une vidéo (galerie ou fichier)"), { target: { files: [] } });
+    await user.click(screen.getByRole("button", { name: "Joindre" }));
+    await screen.findByRole("button", { name: "Série 1 : 1 vidéo, la lire" });
+    expect((await localDb.liftVideos.toArray())[0]).toMatchObject({
+      trim_start_s: 5,
+      trim_end_s: 60,
+      rep_calls: [
+        { rep: 1, call: "rep", rule: null },
+        { rep: 2, call: "rep", rule: null },
+      ],
+    });
+    expect((await localDb.videoFiles.toArray())[0]).toMatchObject({ content_type: "video/webm", duration_s: 80 });
+  });
+
+  it("works without a preview when the browser cannot make one", async () => {
+    const user = userEvent.setup();
+    const { sets } = await openWorkout();
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: undefined }));
+    await user.click(screen.getByRole("button", { name: "Ajouter une vidéo à la série 2" }));
+    await user.upload(screen.getByLabelText("Choisir une vidéo (galerie ou fichier)"), video());
+    expect(screen.queryByLabelText("Aperçu de la vidéo choisie")).not.toBeInTheDocument();
+    const part = screen.getByRole("listitem", { name: "Partie 1" });
+    await user.click(within(part).getByRole("button", { name: "Début ici" }));
+    expect(within(part).getByLabelText("Début (s)")).toHaveValue("0");
+    await user.click(screen.getByRole("button", { name: "Joindre" }));
+    await screen.findByRole("button", { name: "Série 2 : 1 vidéo, la lire" });
+    expect((await localDb.liftVideos.toArray())[0]).toMatchObject({ set_id: sets[1]!.id, trim_end_s: 60 });
+    expect(await screen.findByText("Cette vidéo n'est pas encore envoyée.")).toBeInTheDocument();
+  });
+
+  it("says so when the phone cannot store the video", async () => {
+    const user = userEvent.setup();
+    await openWorkout();
+    await user.click(screen.getByRole("button", { name: "Ajouter une vidéo à la série 1" }));
+    await pick(user, video(), 20);
+    vi.spyOn(localDb.videoFiles, "add").mockRejectedValue(new Error("QuotaExceededError"));
+    await user.click(screen.getByRole("button", { name: "Joindre" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("espace plein");
+    expect(await localDb.liftVideos.count()).toBe(0);
+  });
+
   it("says so when the set filled up meanwhile", async () => {
     const user = userEvent.setup();
     const { sets } = await openWorkout();
@@ -245,6 +311,11 @@ describe("playing and deleting", () => {
 
     fireEvent.loadedMetadata(player);
     expect(player.currentTime).toBe(3);
+    player.currentTime = 5;
+    fireEvent.play(player); // inside the clip: plays on from there
+    expect(player.currentTime).toBe(5);
+    fireEvent.timeUpdate(player); // paused, before the end: nothing to stop
+    expect(HTMLMediaElement.prototype.pause).not.toHaveBeenCalled();
     player.currentTime = 0;
     fireEvent.play(player);
     expect(player.currentTime).toBe(3);

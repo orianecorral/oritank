@@ -26,6 +26,8 @@ import { ANGLES, type Angle, type LiftVideo, type RepCall, type VideoType } from
 /** A set the sheet can attach to, with its label ("Squat · set 2 L"). */
 export type SetOption = { set: WorkoutSet; label: string };
 
+const labelOf = (options: SetOption[], id: string) => options.find((o) => o.set.id === id)?.label ?? "";
+
 type Props = {
   /** The set whose 🎥 was tapped. */
   setId: string;
@@ -46,7 +48,7 @@ export function VideoSheet({ setId, options, clips, onClose }: Props) {
   const mine = clips.get(setId) ?? [];
   const [playing, setPlaying] = useState<string | null>(mine[0]?.id ?? null);
   const [attaching, setAttaching] = useState(mine.length === 0);
-  const label = options.find((o) => o.set.id === setId)?.label ?? "";
+  const label = labelOf(options, setId);
   const write = useLogWrite();
   const shown = mine.find((c) => c.id === playing) ?? mine[0];
 
@@ -194,11 +196,10 @@ function AttachForm({
   const [picked, setPicked] = useState<Picked | null>(null);
   const [pickError, setPickError] = useState<"type" | "size" | null>(null);
   const [parts, setParts] = useState<DraftPart[]>([]);
-  const [saveError, setSaveError] = useState<VideoError["code"] | null>(null);
+  const [saveError, setSaveError] = useState<VideoError["code"] | "failed" | null>(null);
   const preview = useRef<HTMLVideoElement>(null);
   const sets = useMemo(() => options.map((o) => o.set), [options]);
   const suggestion = picked ? suggestSet(sets, picked.recordedAt) : null;
-  const labelOf = (id: string) => options.find((o) => o.set.id === id)?.label ?? "";
 
   useEffect(() => () => void (picked?.url && URL.revokeObjectURL(picked.url)), [picked]);
 
@@ -225,21 +226,20 @@ function AttachForm({
   const last = parts.at(-1);
   const more = last ? nextPart(last, picked?.duration ?? null) : null;
 
-  async function save() {
-    if (!picked || errors.some((e) => e !== null)) return;
+  async function save(chosen: Picked) {
     const drafts: ClipDraft[] = parts.map((p) => ({ ...p }));
     try {
       await write(() =>
         attachVideo(
           localDb,
-          { blob: picked.file, contentType: picked.type, durationS: picked.duration, recordedAt: picked.recordedAt },
+          { blob: chosen.file, contentType: chosen.type, durationS: chosen.duration, recordedAt: chosen.recordedAt },
           drafts,
           new Date(),
         ),
       );
     } catch (error) {
-      if (error instanceof VideoError) return setSaveError(error.code);
-      throw error;
+      // A VideoError, or the phone refusing to store it (a full disk is the likely one).
+      return setSaveError(error instanceof VideoError ? error.code : "failed");
     }
     requestUpload();
     onDone();
@@ -282,7 +282,7 @@ function AttachForm({
           )}
           {suggestion && suggestion.id !== parts[0]?.setId && (
             <p className="flex flex-wrap items-center gap-2 text-sm">
-              {t("videos.attach.suggested", { label: labelOf(suggestion.id) })}
+              {t("videos.attach.suggested", { label: labelOf(options, suggestion.id) })}
               <button type="button" className="font-semibold text-accent" onClick={() => change(0, { setId: suggestion.id })}>
                 {t("videos.attach.useSuggestion")}
               </button>
@@ -323,7 +323,7 @@ function AttachForm({
         </p>
       )}
       <div className="flex gap-2">
-        <button type="button" className="btn-primary flex-1" disabled={!picked || errors.some((e) => e !== null)} onClick={() => void save()}>
+        <button type="button" className="btn-primary flex-1" disabled={!picked || errors.some((e) => e !== null)} onClick={() => void save(picked!)}>
           {t("videos.attach.save")}
         </button>
         <button type="button" className="btn-secondary" onClick={onCancel}>

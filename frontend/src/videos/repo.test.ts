@@ -109,6 +109,15 @@ describe("editing and deleting", () => {
     expect((await outbox()).sort()).toEqual([`videoFiles/${file.id}`, ...clips.map((c) => `liftVideos/${c.id}`)].sort());
   });
 
+  it("deleting the last clip of a file already gone touches nothing else", async () => {
+    const { sets } = await logged(1);
+    const { file, clips } = await attachVideo(db, picked(), [part(sets[0]!.id)], now());
+    await db.videoFiles.delete(file.id); // e.g. never pulled on this phone
+    await deleteClip(db, clips[0]!.id, now());
+    expect(await db.videoFiles.get(file.id)).toBeUndefined();
+    expect(await db.videoBlobs.get(file.id)).toBeUndefined();
+  });
+
   it("reads a clip with its file and the original waiting on the phone", async () => {
     const { sets } = await logged(1);
     const { file, clips } = await attachVideo(db, picked(8), [part(sets[0]!.id)], now());
