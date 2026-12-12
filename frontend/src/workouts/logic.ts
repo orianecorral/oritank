@@ -69,9 +69,12 @@ export function nextOpenBlock(
 
 export type SetRow = { set: WorkoutSet; number: number };
 
-/** A block's sets in logbook order, numbered 1, 2, … by position; a pair shares a number. */
+/**
+ * A block's sets in logbook order, numbered 1, 2, … by position; a pair and a Drop Set's steps
+ * share a number.
+ */
 export function setRows(sets: readonly WorkoutSet[]): SetRow[] {
-  const sorted = [...sets].sort((a, b) => a.position - b.position || sideOrder(a) - sideOrder(b));
+  const sorted = [...sets].sort((a, b) => a.position - b.position || sideOrder(a) - sideOrder(b) || a.drop_step - b.drop_step);
   const numbers = new Map<number, number>();
   for (const s of sorted) if (!numbers.has(s.position)) numbers.set(s.position, numbers.size + 1);
   return sorted.map((set) => ({ set, number: numbers.get(set.position) ?? 0 }));

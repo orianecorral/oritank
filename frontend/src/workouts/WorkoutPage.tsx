@@ -6,18 +6,22 @@ import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
 import { useTargets } from "../programs/hooks";
 import { repsText } from "../programs/logic";
-import { type BlockTarget, BlockNode } from "./BlockNode";
+import { type BlockActions, type BlockTarget, BlockNode } from "./BlockNode";
 import { ConfirmButton } from "./ConfirmButton";
+import { EmomNode } from "./EmomNode";
 import { ExercisePicker } from "./ExercisePicker";
 import { formatNumber } from "./format";
+import { GroupBuilder } from "./GroupBuilder";
+import { type EmomMinute, type MinuteState, type TimelineItem, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
-import { nextOpenBlock } from "./logic";
 import * as repo from "./repo";
-import type { WorkoutSet } from "./types";
+import { SupersetNode } from "./SupersetNode";
+import type { WorkoutBlock, WorkoutSet } from "./types";
 
 /**
- * One Workout as a vertical timeline of Exercise blocks (layout D). The open block is a
- * logbook table; the others are chips. Ticking the last set of a block opens the next one.
+ * One Workout as a vertical timeline of blocks (layout D): Exercises, Supersets and EMOMs. The
+ * open block is a logbook table (or the EMOM clock); the others are chips. Finishing a block
+ * opens the next one.
  */
 export function WorkoutPage() {
   const { workoutId = "" } = useParams();
@@ -45,10 +49,19 @@ export function WorkoutPage() {
   }
 
   const { workout, blocks, lastTime } = view.data;
-  const order = blocks.map((b) => b.block.id);
-  const setsByBlock = new Map(blocks.map((b) => [b.block.id, b.sets]));
-  const openId = chosenOpen === undefined ? nextOpenBlock(order, setsByBlock) : chosenOpen;
+  const items = timelineItems(blocks);
+  const openId = chosenOpen === undefined ? nextOpenItem(items) : chosenOpen;
   const now = () => new Date();
+  const loadKind = (exerciseId: string) => exercises.get(exerciseId)?.load_kind ?? "external";
+
+  /** After a write that marks sets done: when it finishes the item, open the next one. */
+  function advance(itemId: string, changed: (s: WorkoutSet) => WorkoutSet) {
+    const after: TimelineItem[] = items.map((i) =>
+      i.id !== itemId ? i : { ...i, blocks: i.blocks.map((b) => ({ ...b, sets: b.sets.map(changed) })) },
+    );
+    const item = after.find((i) => i.id === itemId);
+    if (item && isItemDone(item)) setChosenOpen(nextOpenItem(after));
+  }
 
   /** Target vs actual: what the block's Prescription asks for, in the block's load semantics. */
   function blockTarget(prescriptionId: string | null, exercise: CatalogExercise | undefined): BlockTarget | null {
@@ -63,13 +76,38 @@ export function WorkoutPage() {
     };
   }
 
-  async function tick(blockId: string, set: WorkoutSet, exercise: CatalogExercise | undefined) {
-    await write(() => repo.tickSet(localDb, set.id, exercise?.load_kind ?? "external", now()));
+  async function tick(itemId: string, set: WorkoutSet) {
+    await write(() => repo.tickSet(localDb, set.id, loadKind(set.exercise_id), now()));
     if (set.done_at !== null) return; // unticking never moves the open block
-    const after = (setsByBlock.get(blockId) ?? []).map((s) => (s.id === set.id ? { ...s, done_at: "now" } : s));
-    if (after.every((s) => s.done_at !== null)) {
-      setChosenOpen(nextOpenBlock(order, new Map(setsByBlock).set(blockId, after)));
-    }
+    // A Drop Set's steps tick together.
+    const ticked = (s: WorkoutSet) =>
+      s.id === set.id || (set.set_type === "drop" && s.block_id === set.block_id && s.position === set.position && s.side === set.side);
+    advance(itemId, (s) => (ticked(s) ? { ...s, done_at: "now" } : s));
+  }
+
+  async function setMinute(itemId: string, minute: EmomMinute, state: MinuteState) {
+    const ids = minute.sets.map((s) => s.id);
+    await write(() => repo.setMinuteState(localDb, ids, state, loadKind(minute.block.exercise_id), now()));
+    advance(itemId, (s) => (ids.includes(s.id) ? { ...s, done_at: state === "done" ? "now" : null, missed: state === "missed" } : s));
+  }
+
+  async function addGroup(kind: "superset" | "emom", exerciseIds: string[], minutes: number | undefined) {
+    const group = await write(() => repo.addGroup(localDb, workout.id, kind, exerciseIds, now(), { minutes }));
+    setChosenOpen(group);
+  }
+
+  function actionsFor(itemId: string, block: WorkoutBlock, open: boolean): BlockActions {
+    return {
+      toggleOpen: () => setChosenOpen(open ? null : itemId),
+      update: (set, changes) => void write(() => repo.updateSet(localDb, set.id, changes, now())),
+      setType: (set, type) => void write(() => repo.setSetType(localDb, set.id, type, now())),
+      addDropStep: (set) => void write(() => repo.addDropStep(localDb, set.id, now())),
+      tick: (set) => void tick(itemId, set),
+      addSet: () => void write(() => repo.addSet(localDb, block.id, now())),
+      deleteSet: (set) => void write(() => repo.deleteSet(localDb, set.id, now())),
+      setPerSide: (perSide) => void write(() => repo.setPerSide(localDb, block.id, perSide, now())),
+      deleteBlock: () => void write(() => repo.deleteBlock(localDb, block.id, now())),
+    };
   }
 
   async function add(exercise: CatalogExercise) {
@@ -108,28 +146,58 @@ export function WorkoutPage() {
         <p className="text-muted">{t("workout.noExercises")}</p>
       ) : (
         <ol aria-label={t("workout.timeline")} className="relative before:absolute before:top-2 before:bottom-2 before:left-[6px] before:w-0.5 before:bg-border">
-          {blocks.map((loaded) => {
+          {items.map((item) => {
+            const open = openId === item.id;
+            const toggleOpen = () => setChosenOpen(open ? null : item.id);
+            const deleteGroup = () => void write(() => repo.deleteGroup(localDb, item.id, now()));
+            if (item.kind === "superset") {
+              return (
+                <SupersetNode
+                  key={item.id}
+                  item={item}
+                  open={open}
+                  exercises={exercises}
+                  lastTime={lastTime}
+                  bodyweightKg={bodyweight}
+                  actionsFor={(block) => actionsFor(item.id, block, open)}
+                  targetFor={(block) => blockTarget(block.prescription_id, exercises.get(block.exercise_id))}
+                  toggleOpen={toggleOpen}
+                  addRound={() => void write(() => repo.addRound(localDb, item.id, now()))}
+                  deleteGroup={deleteGroup}
+                />
+              );
+            }
+            if (item.kind === "emom") {
+              return (
+                <EmomNode
+                  key={item.id}
+                  item={item}
+                  open={open}
+                  exercises={exercises}
+                  toggleOpen={toggleOpen}
+                  setMinute={(minute, state) => void setMinute(item.id, minute, state)}
+                  updateMinute={(minute, changes) =>
+                    void write(async () => {
+                      for (const s of minute.sets) await repo.updateSet(localDb, s.id, changes, now());
+                    })
+                  }
+                  deleteGroup={deleteGroup}
+                />
+              );
+            }
+            const loaded = item.blocks[0]!;
             const { block } = loaded;
             const exercise = exercises.get(block.exercise_id);
-            const open = openId === block.id;
             return (
               <BlockNode
-                key={block.id}
+                key={item.id}
                 loaded={loaded}
                 exercise={exercise}
                 open={open}
                 lastTime={lastTime.get(block.exercise_id) ?? []}
                 bodyweightKg={bodyweight}
                 target={blockTarget(block.prescription_id, exercise)}
-                actions={{
-                  toggleOpen: () => setChosenOpen(open ? null : block.id),
-                  update: (set, changes) => void write(() => repo.updateSet(localDb, set.id, changes, now())),
-                  tick: (set) => void tick(block.id, set, exercise),
-                  addSet: () => void write(() => repo.addSet(localDb, block.id, now())),
-                  deleteSet: (set) => void write(() => repo.deleteSet(localDb, set.id, now())),
-                  setPerSide: (perSide) => void write(() => repo.setPerSide(localDb, block.id, perSide, now())),
-                  deleteBlock: () => void write(() => repo.deleteBlock(localDb, block.id, now())),
-                }}
+                actions={actionsFor(item.id, block, open)}
               />
             );
           })}
@@ -137,6 +205,7 @@ export function WorkoutPage() {
       )}
 
       <ExercisePicker onPick={(exercise) => void add(exercise)} />
+      <GroupBuilder onCreate={(kind, ids, minutes) => void addGroup(kind, ids, minutes)} />
 
       <div className="flex flex-col gap-2 pt-2">
         <button type="button" className="btn-primary" onClick={() => void finish()}>

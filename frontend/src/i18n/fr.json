@@ -129,12 +129,14 @@
     "setType": {
       "working": "travail",
       "warmup": "échauffement",
-      "amrap": "AMRAP"
+      "amrap": "AMRAP",
+      "drop": "dégressive"
     },
     "setTypeShort": {
       "working": "T",
       "warmup": "É",
-      "amrap": "AMRAP"
+      "amrap": "AMRAP",
+      "drop": "Dég"
     },
     "table": {
       "set": "Série",
@@ -161,6 +163,58 @@
     "target": {
       "line": "Cible : {{target}}",
       "cell": "cible {{value}}"
+    },
+    "drop": {
+      "stepOf": "{{label}} palier {{step}}",
+      "addStep": "+ Palier",
+      "addStepOf": "Ajouter un palier à la série {{label}}",
+      "steps": "{{count}} paliers"
+    },
+    "group": {
+      "superset": "Superset",
+      "emom": "EMOM · {{minutes}} min",
+      "member": "{{letter}} · {{name}}",
+      "addRound": "+ Tour",
+      "delete": "Retirer",
+      "confirmDelete": "Confirmer",
+      "chips": "Tours du superset"
+    },
+    "emom": {
+      "minute": "Minute {{minute}} / {{minutes}}",
+      "clock": "Temps restant dans la minute",
+      "start": "Démarrer",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "markDone": "Minute {{minute}} faite ✓",
+      "alreadyDone": "Minute {{minute}} ✓",
+      "finished": "EMOM terminé",
+      "never": "Le chrono ne note jamais rien tout seul : touche une minute quand elle est faite.",
+      "minutes": "Minutes",
+      "state": {
+        "done": "faite",
+        "missed": "manquée",
+        "blank": "vide"
+      },
+      "minuteOf": "Minute {{minute}}, {{name}} : {{state}}. Toucher pour changer.",
+      "loadOf": "Charge minute {{minute}}",
+      "repsOf": "Reps minute {{minute}}",
+      "chips": "Minutes de l'EMOM"
+    },
+    "builder": {
+      "open": "+ Superset ou EMOM",
+      "title": "Nouveau superset ou EMOM",
+      "kind": "Type",
+      "superset": "Superset",
+      "emom": "EMOM",
+      "picked": "Exercices",
+      "none": "Choisis des exercices ci-dessous.",
+      "remove": "Retirer {{name}}",
+      "minutes": "Durée (minutes)",
+      "create": "Ajouter",
+      "cancel": "Annuler",
+      "needTwo": "Un superset demande au moins deux exercices.",
+      "needMinutes": "Un EMOM demande un exercice et de 1 à 120 minutes.",
+      "pick": "Y ajouter un exercice"
     }
   },
   "sheet": {

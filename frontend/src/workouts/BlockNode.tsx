@@ -8,12 +8,15 @@ import type { LoadedBlock, SetPatch } from "./repo";
 import { SchemaSlot } from "./SchemaSlot";
 import type { WorkoutSet, WorkoutSetType } from "./types";
 
-const NEXT_TYPE: Record<WorkoutSetType, WorkoutSetType> = { working: "warmup", warmup: "amrap", amrap: "working" };
+const NEXT_TYPE: Record<WorkoutSetType, WorkoutSetType> = { working: "warmup", warmup: "amrap", amrap: "drop", drop: "working" };
 const MAX_DURATION_S = 86_400;
 
 export type BlockActions = {
   toggleOpen: () => void;
   update: (set: WorkoutSet, changes: SetPatch) => void;
+  /** Change a set's type; a Drop Set gains or loses its load steps. */
+  setType: (set: WorkoutSet, type: WorkoutSetType) => void;
+  addDropStep: (set: WorkoutSet) => void;
   tick: (set: WorkoutSet) => void;
   addSet: () => void;
   deleteSet: (set: WorkoutSet) => void;
@@ -38,12 +41,11 @@ type Props = {
 
 /** One Exercise of the timeline: a logbook table while open, chips once closed. */
 export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null }: Props) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { sets } = loaded;
   const done = isBlockDone(sets);
   const name = exercise?.name ?? t("workout.unknownExercise");
   const kind: LoadKind = exercise?.load_kind ?? "external";
-  const rows = setRows(sets);
 
   return (
     <li className="relative pb-6 pl-6">
@@ -68,34 +70,52 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
         </p>
       )}
       {open ? (
-        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, rows, target }} />
+        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, target }} />
       ) : (
-        <ul aria-label={t("workout.block.chips", { name })} className="mt-2 flex flex-wrap gap-1.5">
-          {rows.map(({ set, number }) => (
+        <BlockChips sets={sets} kind={kind} label={t("workout.block.chips", { name })} />
+      )}
+    </li>
+  );
+}
+
+/** A closed block's sets as chips: done ones filled, Uncounted ones struck through. */
+export function BlockChips({ sets, kind, label, prefix = "" }: { sets: WorkoutSet[]; kind: LoadKind; label: string; prefix?: string }) {
+  const { t, i18n } = useTranslation();
+  const rows = setRows(sets);
+  return (
+    <ul aria-label={label} className="mt-2 flex flex-wrap gap-1.5">
+      {rows
+        .filter(({ set }) => set.drop_step === 0)
+        .map(({ set, number }) => {
+          const steps = rows.filter((r) => r.set.position === set.position && r.set.side === set.side).length;
+          return (
             <li
               key={set.id}
               className={`min-h-9 rounded-lg border px-2 py-1 text-sm font-bold whitespace-nowrap ${
                 set.done_at ? "border-ok bg-ok text-accent-text" : "border-dashed border-muted text-muted"
               } ${set.uncounted ? "line-through decoration-2" : ""}`}
             >
-              {`${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
+              {`${prefix}${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
+              {set.set_type === "drop" && ` · ${t("workout.drop.steps", { count: steps })}`}
             </li>
-          ))}
-        </ul>
-      )}
-    </li>
+          );
+        })}
+    </ul>
   );
 }
 
 type OpenProps = Omit<Props, "exercise" | "open" | "target"> & {
   kind: LoadKind;
   name: string;
-  rows: ReturnType<typeof setRows>;
   target: BlockTarget | null;
+  /** Inside a Superset: rounds are added for the whole group, and the group is removed whole. */
+  inGroup?: boolean;
 };
 
-function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, target }: OpenProps) {
+/** An open block's logbook table, with its Drop Set steps as sub-rows. */
+export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, target, inGroup = false }: OpenProps) {
   const { t, i18n } = useTranslation();
+  const rows = setRows(loaded.sets);
   const lang = i18n.language;
   const timed = kind === "timed";
   const loadHeader =
@@ -125,24 +145,32 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, 
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ set, number }) => {
-              const label = `${number}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`;
-              const hint = lastTime[number - 1];
+            {rows.flatMap(({ set, number }, index) => {
+              const setLabel = `${number}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`;
+              const step = set.drop_step > 0;
+              const label = step ? t("workout.drop.stepOf", { label: setLabel, step: set.drop_step + 1 }) : setLabel;
+              const hint = step ? undefined : lastTime[number - 1];
+              // After a Drop Set's last row (both sides), a row to add a load step.
+              const lastOfDrop = set.set_type === "drop" && rows[index + 1]?.set.position !== set.position;
               const total = needsBodyweight(kind) ? totalMass(kind, set.load_kg, set.bodyweight_kg ?? bodyweightKg) : null;
-              return (
+              const row = (
                 <tr
                   key={set.id}
-                  className={`border-t border-border ${set.done_at ? "bg-ok/10" : ""} ${set.uncounted ? "opacity-60" : ""}`}
+                  className={`${step ? "" : "border-t"} border-border ${set.done_at ? "bg-ok/10" : ""} ${set.uncounted ? "opacity-60" : ""}`}
                 >
                   <td className="px-0.5 py-1">
-                    <button
-                      type="button"
-                      className="min-h-9 min-w-9 rounded-md border border-border bg-bg px-1 text-xs font-extrabold"
-                      onClick={() => actions.update(set, { set_type: NEXT_TYPE[set.set_type] })}
-                      aria-label={t("workout.table.setLabel", { label, type: t(`workout.setType.${set.set_type}`) })}
-                    >
-                      {set.set_type === "working" ? label : `${t(`workout.setTypeShort.${set.set_type}`)}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`}
-                    </button>
+                    {step ? (
+                      <span className="block pl-2 text-xs font-bold text-muted">{`↳ ${set.drop_step + 1}`}</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="min-h-9 min-w-9 rounded-md border border-border bg-bg px-1 text-xs font-extrabold"
+                        onClick={() => actions.setType(set, NEXT_TYPE[set.set_type])}
+                        aria-label={t("workout.table.setLabel", { label, type: t(`workout.setType.${set.set_type}`) })}
+                      >
+                        {set.set_type === "working" ? label : `${t(`workout.setTypeShort.${set.set_type}`)}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`}
+                      </button>
+                    )}
                   </td>
                   <td className="px-0.5 py-1 text-xs whitespace-nowrap text-muted">
                     {hint ? describeSet(kind, hint, t, lang) : "—"}
@@ -225,6 +253,7 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, 
                     </button>
                   </td>
                   <td className="px-0.5 py-1">
+                    {!step && (
                     <button
                       type="button"
                       className={`rounded-md border px-1 py-1 text-[11px] font-bold ${
@@ -236,13 +265,14 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, 
                     >
                       {t("workout.table.uncountedShort")}
                     </button>
+                    )}
                   </td>
                   <td className="px-0.5 py-1">
                     {set.side !== "right" && (
                       <button
                         type="button"
                         className="h-9 w-7 text-lg text-muted"
-                        aria-label={t("workout.table.deleteOf", { label: String(number) })}
+                        aria-label={t("workout.table.deleteOf", { label: step ? label : String(number) })}
                         onClick={() => actions.deleteSet(set)}
                       >
                         {"×"}
@@ -251,14 +281,32 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, 
                   </td>
                 </tr>
               );
+              if (!lastOfDrop) return [row];
+              return [
+                row,
+                <tr key={`${set.id}-step`}>
+                  <td colSpan={8} className="px-0.5 pb-1">
+                    <button
+                      type="button"
+                      className="min-h-9 rounded-md border border-dashed border-border px-2 text-xs font-semibold"
+                      aria-label={t("workout.drop.addStepOf", { label: String(number) })}
+                      onClick={() => actions.addDropStep(set)}
+                    >
+                      {t("workout.drop.addStep")}
+                    </button>
+                  </td>
+                </tr>,
+              ];
             })}
           </tbody>
         </table>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn-secondary min-h-10 text-sm" onClick={actions.addSet}>
-          {t("workout.block.addSet")}
-        </button>
+        {!inGroup && (
+          <button type="button" className="btn-secondary min-h-10 text-sm" onClick={actions.addSet}>
+            {t("workout.block.addSet")}
+          </button>
+        )}
         <label className="flex min-h-10 items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -267,12 +315,14 @@ function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, rows, 
           />
           {t("workout.block.perSide")}
         </label>
-        <ConfirmButton
-          className="ml-auto min-h-10 rounded-lg border border-border px-3 text-sm"
-          label={t("workout.block.delete")}
-          confirmLabel={t("workout.block.confirmDelete")}
-          onConfirm={actions.deleteBlock}
-        />
+        {!inGroup && (
+          <ConfirmButton
+            className="ml-auto min-h-10 rounded-lg border border-border px-3 text-sm"
+            label={t("workout.block.delete")}
+            confirmLabel={t("workout.block.confirmDelete")}
+            onConfirm={actions.deleteBlock}
+          />
+        )}
       </div>
     </div>
   );
