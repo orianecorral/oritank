@@ -25,7 +25,7 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout and sync tests also
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import and sync tests also
 run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
@@ -77,6 +77,13 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   its sets pre-filled with the targets; nothing ever adjusts a load or a Reference Max on its
   own. The Program tab warms the image cache with the Program's Exercise Schemas while online.
   Running Supersets, EMOMs and Drop Sets in the Workout screen is #30's.
+- **Program Import** (`/program/import`, #34): `importDraft.ts` uploads the .xlsx and holds the
+  draft types; the server reads it and stores nothing. `ProgramImportPage` shows every issue
+  by kind with its sheet and row, then `MatchReview` for the names. "Create" first adds the
+  file's missing Exercise Tags (`tagsToAdd`, never removing one), then `repo.importProgram`
+  writes a new, inactive Program in one transaction, queued for sync like any edit. A failed
+  tag write creates nothing, so a retry never duplicates the Program. The e2e spec builds its
+  workbook with `e2e/xlsx.ts`: never commit a real spreadsheet.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

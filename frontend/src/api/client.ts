@@ -14,13 +14,19 @@ export class ApiError extends Error {
 /** The session is missing or expired. */
 export class Unauthenticated extends ApiError {}
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** A raw body (a file) sent as it is, with its own content type. */
+type RawBody = { raw: Blob; contentType: string };
+
+async function request<T>(method: string, path: string, body?: unknown, raw?: RawBody): Promise<T> {
   const init: RequestInit & { headers: Record<string, string> } = {
     method,
     credentials: "same-origin",
     headers: { accept: "application/json" },
   };
-  if (body !== undefined) {
+  if (raw !== undefined) {
+    init.headers["content-type"] = raw.contentType;
+    init.body = raw.raw;
+  } else if (body !== undefined) {
     init.headers["content-type"] = "application/json";
     init.body = JSON.stringify(body);
   }
@@ -43,4 +49,7 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>("PATCH", path, body),
   put: <T>(path: string, body: unknown) => request<T>("PUT", path, body),
   delete: (path: string) => request<void>("DELETE", path),
+  /** POST a file as the raw request body. */
+  upload: <T>(path: string, file: Blob, contentType: string) =>
+    request<T>("POST", path, undefined, { raw: file, contentType }),
 };

@@ -6,6 +6,7 @@ import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
 import { ProgramEditor } from "./programs/ProgramEditor";
 import { ProgramListPage } from "./programs/ProgramListPage";
+import { ProgramImportPage } from "./programs/ProgramImportPage";
 import { ProgramTab } from "./programs/ProgramTab";
 import { SessionPage } from "./programs/SessionPage";
 import { Placeholder } from "./shell/Placeholder";
@@ -25,6 +26,7 @@ export function AppRoutes() {
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/program" element={<ProgramTab />} />
           <Route path="/program/list" element={<ProgramListPage />} />
+          <Route path="/program/import" element={<ProgramImportPage />} />
           <Route path="/program/:programId/edit" element={<ProgramEditor />} />
           <Route path="/program/:programId/sessions/:sessionId" element={<SessionPage />} />
           <Route path="/progress" element={<Placeholder titleKey="nav.progress" />} />

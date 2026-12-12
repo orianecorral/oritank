@@ -144,6 +144,23 @@ per-row idempotent PUT by client UUID where the latest edit wins, tombstoning DE
   appended to `SYNCED` after the logging tables, so a page cursor taken before this migration
   still names the same table.
 
+## Program Import (#34)
+
+`POST /api/programs/import?filename=…` takes the raw .xlsx as the body (no multipart) and
+returns a draft (`program`, `weeks`, `attempts`), every unreadable cell as an `issue` with its
+sheet, row and column, and the Alias matcher's result for each distinct Exercise name. It
+**writes and stores nothing**; the phone creates the rows. The reader (`oritank.programs.importer`)
+classifies sheets by their header row, never by position; the cell grammar is
+`oritank.programs.grammar`. Formula cells are flagged, never evaluated (decision I4).
+
+Safety, before openpyxl reads anything: the body is capped at 2 MiB while streaming (413);
+the zip is checked for member count, total and per-member uncompressed size and ratio,
+encrypted members, and any XML part holding a `DOCTYPE`/`ENTITY` declaration or a NUL byte
+(a UTF-16/32 part would hide one); `defusedxml` is installed so openpyxl parses with it;
+sheets, rows and columns are bounded. A refused file is a 422 with a `code`
+(`not_xlsx`, `too_large`, `xml_entities`), never a 500. Tests build their workbooks with
+openpyxl (`tests/import_fixtures.py`) from invented values.
+
 ## Exercise Catalog seed
 
 `src/oritank/catalog/seed/catalog.json` is generated and committed. It combines the text of

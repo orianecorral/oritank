@@ -55,6 +55,9 @@ export function ProgramListPage() {
           ))}
         </ul>
       )}
+      <Link to="/program/import" className="btn-secondary text-center">
+        {t("program.list.import")}
+      </Link>
       <form onSubmit={(e) => void create(e)} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
         <label className="flex flex-col gap-1">
           <span className="font-semibold">{t("program.list.newName")}</span>
