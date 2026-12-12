@@ -6,7 +6,7 @@ import { localDb } from "../db/local";
 import i18n from "../i18n";
 import { renderApp } from "../test/render";
 import { backend } from "../test/server";
-import { addBlock, addGroup, addWeighIn, liveSets, startWorkout } from "./repo";
+import { MAX_DROP_STEP, addBlock, addDropStep, addGroup, addWeighIn, liveSets, setSetType, startWorkout } from "./repo";
 
 beforeEach(async () => {
   backend.signedIn = true;
@@ -130,6 +130,17 @@ describe("Drop Sets", () => {
     await user.click(screen.getByRole("button", { name: /Série 1, dégressive/ }));
     await waitFor(() => expect(screen.queryByLabelText("Charge série 1 palier 2")).not.toBeInTheDocument());
     expect(rows(logbook)).toHaveLength(3);
+  });
+
+  it("offers no step past the last one the server keeps", async () => {
+    const workout = await startWorkout(localDb, new Date());
+    const block = await addBlock(localDb, workout.id, SQUAT.id, new Date());
+    const [first] = await liveSets(localDb, block.id);
+    await setSetType(localDb, first!.id, "drop", new Date());
+    for (let i = 1; i < MAX_DROP_STEP; i++) await addDropStep(localDb, first!.id, new Date());
+    renderApp(`/workout/${workout.id}`);
+    expect(await screen.findByLabelText(`Charge série 1 palier ${MAX_DROP_STEP + 1}`)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ajouter un palier à la série 1" })).not.toBeInTheDocument();
   });
 
   it("shows a closed Drop Set's step count on its chip", async () => {

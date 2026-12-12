@@ -19,6 +19,8 @@ import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet, WorkoutSetTyp
 /** Sets a new block (and rounds a new Superset) starts with. */
 export const DEFAULT_SET_COUNT = 3;
 export const MAX_EMOM_MINUTES = 120;
+/** The server's last Drop Set step (0-based): a row past it would be refused and never sync. */
+export const MAX_DROP_STEP = 19;
 
 const live = <T extends SyncRow>(row: T | undefined): row is T => row !== undefined && row.deleted_at === null;
 
@@ -228,7 +230,10 @@ export async function setSetType(db: LocalDb, setId: string, type: WorkoutSetTyp
   });
 }
 
-/** Add a load step to a Drop Set, on each side, at the last step's load; done if the set is. */
+/**
+ * Add a load step to a Drop Set, on each side, at the last step's load; done if the set is.
+ * Nothing past `MAX_DROP_STEP`.
+ */
 export async function addDropStep(db: LocalDb, setId: string, now: Date): Promise<void> {
   await db.transaction("rw", logTables(db), async () => {
     const set = await mustGet(db.workoutSets, setId);
@@ -236,6 +241,7 @@ export async function addDropStep(db: LocalDb, setId: string, now: Date): Promis
     for (const side of sides) {
       const steps = await dropRows(db, { ...set, side });
       const last = steps.at(-1) as WorkoutSet;
+      if (last.drop_step >= MAX_DROP_STEP) continue;
       const row: WorkoutSet = { ...last, ...stamp(now), drop_step: last.drop_step + 1, reps: null, rpe: null, uncounted: false };
       await add(db.workoutSets, [row], now);
     }

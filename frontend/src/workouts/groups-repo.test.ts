@@ -8,6 +8,7 @@ import {
   addSet,
   addWeighIn,
   deleteGroup,
+  MAX_DROP_STEP,
   deleteSet,
   liveSets,
   loadWorkout,
@@ -189,6 +190,15 @@ describe("Drop Sets", () => {
       [1, 80],
       [2, 80],
     ]);
+  });
+
+  it("stops at the server's last step, so every step can sync", async () => {
+    const { block, set } = await oneSet();
+    await setSetType(db, set.id, "drop", now());
+    for (let i = 0; i < MAX_DROP_STEP + 3; i++) await addDropStep(db, set.id, now());
+    const steps = (await liveSets(db, block.id)).map((s) => s.drop_step);
+    expect(Math.max(...steps)).toBe(MAX_DROP_STEP);
+    expect(steps).toHaveLength(MAX_DROP_STEP + 1);
   });
 
   it("ticks and unticks every step together", async () => {

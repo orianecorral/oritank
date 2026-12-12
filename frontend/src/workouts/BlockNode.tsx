@@ -4,7 +4,7 @@ import { ConfirmButton } from "./ConfirmButton";
 import { describeSet, formatNumber } from "./format";
 import { MAX_LOAD_KG, RPE_OPTIONS, isBlockDone, needsBodyweight, parseDecimal, parseReps, setRows, totalMass } from "./logic";
 import { NumberField } from "./NumberField";
-import type { LoadedBlock, SetPatch } from "./repo";
+import { type LoadedBlock, MAX_DROP_STEP, type SetPatch } from "./repo";
 import { SchemaSlot } from "./SchemaSlot";
 import type { WorkoutSet, WorkoutSetType } from "./types";
 
@@ -151,7 +151,8 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
               const label = step ? t("workout.drop.stepOf", { label: setLabel, step: set.drop_step + 1 }) : setLabel;
               const hint = step ? undefined : lastTime[number - 1];
               // After a Drop Set's last row (both sides), a row to add a load step.
-              const lastOfDrop = set.set_type === "drop" && rows[index + 1]?.set.position !== set.position;
+              const lastOfDrop =
+                set.set_type === "drop" && rows[index + 1]?.set.position !== set.position && set.drop_step < MAX_DROP_STEP;
               const total = needsBodyweight(kind) ? totalMass(kind, set.load_kg, set.bodyweight_kg ?? bodyweightKg) : null;
               const row = (
                 <tr
