@@ -272,7 +272,8 @@
       "activate": "Activate",
       "activateOf": "Activate {{name}}",
       "newName": "New Program",
-      "create": "Create the Program"
+      "create": "Create the Program",
+      "import": "Import an .xlsx file"
     },
     "editor": {
       "title": "Edit the Program",
@@ -335,6 +336,43 @@
       "extra": "Extra: {{names}}",
       "openWorkout": "Open the logged Workout",
       "log": "Log this Session"
+    },
+    "import": {
+      "title": "Import a Program",
+      "intro": "Pick an .xlsx file. It is read as written, with no AI, and nothing is created before you confirm.",
+      "file": ".xlsx file",
+      "reading": "Reading the file…",
+      "another": "Pick another file",
+      "summary": "{{name}}: {{weeks}} week(s), {{sessions}} session(s), {{exercises}} prescribed exercise(s), {{attempts}} attempt plan(s)",
+      "issues": "To check in the file",
+      "noIssues": "Everything was read.",
+      "at": "{{sheet}}, row {{row}}",
+      "noWeeks": "This file holds no Week to import.",
+      "resolved": "Every Exercise is recognised.",
+      "create": "Create the Program",
+      "creating": "Creating…",
+      "createFailed": "The Program could not be created. Try again.",
+      "inactive": "The Program is created inactive; it opens in the editor.",
+      "issue": {
+        "unparsed_prescription": "Prescriptions not read (kept as a note)",
+        "missing_prescription": "Missing prescriptions",
+        "unparsed_load": "Loads not read (kept as a note)",
+        "unparsed_rpe": "RPEs not read (kept as a note)",
+        "rpe_conflict": "RPE differs between the cell and the column (the column is kept)",
+        "orphan_superset": "Lone Superset (imported without a group)",
+        "missing_exercise": "Rows without an Exercise (skipped)",
+        "missing_week": "Rows without a Week (skipped)",
+        "formula": "Formulas (never calculated, skipped)",
+        "ignored_cell": "Ignored cells",
+        "ignored_sheet": "Ignored sheets",
+        "no_weeks": "No Week found"
+      },
+      "refused": {
+        "not_xlsx": "This file is not a readable .xlsx workbook.",
+        "too_large": "This file is too large (2 MB at most).",
+        "xml_entities": "This file holds XML declarations that are refused.",
+        "other": "The file could not be read. Check your connection and try again."
+      }
     }
   }
 }
