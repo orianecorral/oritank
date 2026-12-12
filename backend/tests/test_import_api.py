@@ -100,3 +100,16 @@ def test_the_file_name_is_optional_and_bounded(me):
     response = me.post("/api/programs/import", content=data, headers={"content-type": XLSX})
     assert response.json()["program"]["name"] == "Programme"
     assert post(me, data, filename="x" * 300).status_code == 422
+
+
+def test_another_athletes_alias_never_matches(me, other):
+    """The matcher only sees the signed-in Athlete's own Aliases and Exercises."""
+    confirmed = other.post(
+        "/api/exercises/aliases", json={"exercise_id": SQUAT["id"], "alias": "flexion test"}
+    )
+    assert confirmed.status_code == 201
+    data = workbook(("Semaine 1", [WEEK_HEADER, [1, "Jour 1", None, "flexion test", "3 x 5"]]))
+    [mine] = post(me, data).json()["matches"]
+    assert mine["exact"] is None
+    [theirs] = post(other, data).json()["matches"]
+    assert theirs["exact"]["exercise_id"] == SQUAT["id"]

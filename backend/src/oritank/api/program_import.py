@@ -38,7 +38,7 @@ async def _read_capped(request: Request) -> bytes:
     async for chunk in request.stream():
         size += len(chunk)
         if size > importer.MAX_UPLOAD_BYTES:
-            raise _refused(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "too_large")
+            raise _refused(status.HTTP_413_CONTENT_TOO_LARGE, "too_large")
         chunks.append(chunk)
     return b"".join(chunks)
 
@@ -62,7 +62,7 @@ def _draft(data: bytes, filename: str, athlete, db) -> dict[str, Any]:
     try:
         draft = importer.read_workbook(data, filename)
     except importer.ImportRefused as exc:
-        raise _refused(status.HTTP_422_UNPROCESSABLE_ENTITY, exc.code) from None
+        raise _refused(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from None
     index = MatchIndex(personal.match_entries(db, athlete))
     return {
         "program": {

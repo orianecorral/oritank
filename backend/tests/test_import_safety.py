@@ -131,3 +131,12 @@ def test_columns_past_the_cap_are_not_read(monkeypatch):
     row = [1, "Jour 1", None, "Squat", "3 x 5", None, None, "far away"]
     draft = read_workbook(workbook(("Semaine 1", [WEEK_HEADER, row])), "x.xlsx")
     assert draft.issues == []
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-le", "utf-16-be", "utf-32"])
+def test_a_declaration_hidden_in_a_wide_encoding_is_refused(encoding):
+    """The byte search for declarations only reads UTF-8, so a wide part is refused outright
+    (Excel never writes one)."""
+    part = f'<?xml version="1.0" encoding="{encoding}"?><!DOCTYPE x [<!ENTITY a "b">]><sst/>'
+    data = rezip(small(), add=[("xl/sharedStrings.xml", part.encode(encoding))])
+    assert refused(data) == "not_xlsx"

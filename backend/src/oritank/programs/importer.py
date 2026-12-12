@@ -174,6 +174,10 @@ def check_archive(data: bytes) -> None:
                     part = archive.read(info)
                 except (zipfile.BadZipFile, NotImplementedError, ValueError, OSError):
                     raise ImportRefused("not_xlsx") from None
+                # A NUL byte means a UTF-16 or UTF-32 part, where the search below would not
+                # see a declaration. Excel only writes UTF-8.
+                if b"\x00" in part:
+                    raise ImportRefused("not_xlsx")
                 if _DECLARATIONS.search(part):
                     raise ImportRefused("xml_entities")
 
