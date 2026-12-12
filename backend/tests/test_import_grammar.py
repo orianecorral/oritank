@@ -275,3 +275,24 @@ def test_day_label(value, expected):
 )
 def test_attempt(value, expected):
     assert parse_attempt(value) == expected
+
+
+# --- odd cells (coverage pass) -----------------------------------------------------------------
+
+
+def test_a_true_false_cell_is_never_a_value():
+    with pytest.raises(Unreadable):
+        parse_load(True)
+    assert split_name(True).name == ""
+    assert day_label(False) == (None, None)
+
+
+def test_a_number_too_long_to_be_finite_is_unreadable():
+    with pytest.raises(Unreadable):
+        parse_load("9" * 400)
+
+
+def test_a_whole_float_cell_reads_as_its_integer():
+    assert parse_load(80.0) == Load("kg", 80.0)
+    assert week_number(3.0) == 3
+    assert split_name(12.0).name == "12"

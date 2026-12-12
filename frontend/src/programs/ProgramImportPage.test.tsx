@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 import { CATALOG, exercise } from "../catalog/fixtures";
 import { localDb } from "../db/local";
 import { renderApp } from "../test/render";
-import { backend } from "../test/server";
+import { backend, server } from "../test/server";
 import { XLSX_TYPE } from "./importDraft";
 import { importDraft } from "./importFixtures";
 import * as repo from "./repo";
@@ -98,6 +99,39 @@ describe("Program Import", () => {
     await user.click(screen.getByRole("button", { name: "Créer le programme" }));
     await screen.findByRole("heading", { name: "Modifier le programme" });
     expect(await localDb.programs.count()).toBe(1);
+  });
+
+  it("creates the Program without a catalog write when no tag is missing", async () => {
+    backend.importDraft = importDraft({
+      weeks: importDraft().weeks.map((w) => ({ ...w, sessions: w.sessions.map((s) => ({ ...s, rows: s.rows.map((r) => ({ ...r, tag: null })) })) })),
+      matches: importDraft().matches.map((m) => (m.exact ? m : { ...m, exact: { exercise_id: "wp", name: "Weighted pull-up", score: 1 } })),
+    });
+    const user = await upload();
+    await user.click(await screen.findByRole("button", { name: "Continuer" }));
+    await user.click(await screen.findByRole("button", { name: "Créer le programme" }));
+    await screen.findByRole("heading", { name: "Modifier le programme" });
+    expect(backend.exerciseRequests).toEqual([]);
+    expect(backend.catalogRequests).toEqual([]);
+  });
+
+  it("says the file is being read, and ignores a pick that holds no file", async () => {
+    let answer!: () => void;
+    server.use(
+      http.post("*/api/programs/import", async () => {
+        await new Promise<void>((resolve) => (answer = resolve));
+        return HttpResponse.json(importDraft());
+      }),
+    );
+    const user = userEvent.setup();
+    renderApp("/program/import");
+    const input = await screen.findByLabelText("Fichier .xlsx");
+    fireEvent.change(input, { target: { files: [] } });
+    expect(screen.queryByText("Lecture du fichier…")).not.toBeInTheDocument();
+    await user.upload(input, workbook());
+    expect(await screen.findByText("Lecture du fichier…")).toBeInTheDocument();
+    expect(input).toBeDisabled();
+    answer();
+    expect(await screen.findByText(/Bloc test : 2 semaine/)).toBeInTheDocument();
   });
 
   it("says when everything was read", async () => {

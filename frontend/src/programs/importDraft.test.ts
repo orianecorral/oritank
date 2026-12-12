@@ -53,7 +53,7 @@ describe("tagsToAdd", () => {
     const out = tagsToAdd(
       draft(draftRow("Squats", { tag: "lower" }), draftRow("Squats", { tag: "Legs" }), draftRow("Squats", { tag: "LEGS" })),
       { Squats: "sq" },
-      new Map([["sq", { tags: ["Lower", "Barbell"] }]]),
+      new Map([["sq", { id: "sq", tags: ["Lower", "Barbell"] }]]),
     );
     expect(out).toEqual(new Map([["sq", ["Lower", "Barbell", "Legs"]]]));
   });
@@ -68,10 +68,15 @@ describe("tagsToAdd", () => {
       ),
       { Squats: "sq", Absent: "gone", Dips: "dip" },
       new Map([
-        ["sq", { tags: [] }],
-        ["dip", { tags: ["Upper"] }],
+        ["sq", { id: "sq", tags: [] }],
+        ["dip", { id: "dip", tags: ["Upper"] }],
       ]),
     );
     expect(out.size).toBe(0);
+  });
+
+  it("tags the Exercise a merged-away id now names", () => {
+    const out = tagsToAdd(draft(draftRow("Squats", { tag: "Legs" })), { Squats: "old" }, new Map([["old", { id: "sq", tags: [] }]]));
+    expect(out).toEqual(new Map([["sq", ["Legs"]]]));
   });
 });

@@ -6,8 +6,8 @@ import { ApiError } from "../api/client";
 import { MatchReview, type Resolutions } from "../catalog/MatchReview";
 import { updateExercise } from "../catalog/personal";
 import { syncCatalog } from "../catalog/sync";
-import { useCatalog } from "../catalog/useCatalog";
 import { localDb } from "../db/local";
+import { useExerciseLookup } from "../workouts/hooks";
 import { useProgramWrite } from "./hooks";
 import { type ImportDraft, type ImportIssue, type IssueCode, type RefusalCode, XLSX_TYPE, tagsToAdd, uploadWorkbook } from "./importDraft";
 import { importProgram } from "./repo";
@@ -66,7 +66,7 @@ export function ProgramImportPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const write = useProgramWrite();
-  const catalog = useCatalog();
+  const exercises = useExerciseLookup();
   const [draft, setDraft] = useState<ImportDraft | null>(null);
   const [resolutions, setResolutions] = useState<Resolutions | null>(null);
 
@@ -82,7 +82,6 @@ export function ProgramImportPage() {
   const create = useMutation({
     networkMode: "always",
     mutationFn: async ({ draft, resolutions }: { draft: ImportDraft; resolutions: Resolutions }) => {
-      const exercises = new Map((catalog.data?.exercises ?? []).map((e) => [e.id, e]));
       const tags = tagsToAdd(draft, resolutions, exercises);
       for (const [id, list] of tags) await updateExercise(id, { tags: list });
       if (tags.size > 0) {

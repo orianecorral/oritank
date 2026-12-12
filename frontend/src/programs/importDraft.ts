@@ -92,12 +92,12 @@ export function uploadWorkbook(file: File): Promise<ImportDraft> {
  * The Exercise Tags the `Upper/Lower/Pullups` column adds: for each resolved Exercise, the
  * written tags it does not carry yet (compared without case). It only ever adds; an Exercise
  * missing from the cached catalog is skipped, so its tags are never overwritten blindly.
- * Returns the full new tag list per Exercise id.
+ * Returns the full new tag list per Exercise id (the current id, after a merge).
  */
 export function tagsToAdd(
   draft: Pick<ImportDraft, "weeks">,
   resolutions: Readonly<Record<string, string>>,
-  catalog: ReadonlyMap<string, Pick<CatalogExercise, "tags">>,
+  catalog: ReadonlyMap<string, Pick<CatalogExercise, "id" | "tags">>,
 ): Map<string, string[]> {
   const wanted = new Map<string, string[]>();
   for (const row of draft.weeks.flatMap((w) => w.sessions.flatMap((s) => s.rows))) {
@@ -118,7 +118,7 @@ export function tagsToAdd(
       seen.add(tag.toLowerCase());
       next.push(tag);
     }
-    if (next.length > exercise.tags.length) out.set(id, next);
+    if (next.length > exercise.tags.length) out.set(exercise.id, next);
   }
   return out;
 }

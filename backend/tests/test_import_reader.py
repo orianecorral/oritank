@@ -1,7 +1,7 @@
 """Reading whole workbooks into a Program draft (#34): the three layouts, the side sheets, and
 every flag the review screen shows. The fixtures are generated (tests/import_fixtures.py)."""
 
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 
@@ -311,4 +311,76 @@ def test_attempt_rows_without_a_lift_are_flagged_and_text_attempts_kept():
 def test_not_an_xlsx_is_refused(data):
     with pytest.raises(ImportRefused) as exc:
         read_workbook(data, "x.xlsx")
+    assert exc.value.code == "not_xlsx"
+
+
+# --- odd cells (coverage pass) -----------------------------------------------------------------
+
+
+def test_programme_dates_as_datetimes_or_day_month_year_text():
+    draft = read_workbook(
+        workbook(
+            (
+                "Programme",
+                [
+                    ["Date de compétition", datetime(2027, 6, 5, 9, 30)],
+                    ["Date de début", "04/01/2027"],
+                    ["Notes", "  Bloc inventé  "],
+                ],
+            ),
+            ("Semaine 1", [WEEK_HEADER, [1, "Jour 1", None, "Squat", "3 x 5"]]),
+        ),
+        "x.xlsx",
+    )
+    assert draft.competition_date == date(2027, 6, 5)
+    assert draft.note == "Date de début: 2027-01-04\nBloc inventé"
+    assert draft.issues == []
+
+
+def test_an_impossible_programme_date_is_flagged_and_kept_out():
+    draft = read_workbook(
+        workbook(
+            ("Programme", [["Date de compétition", "31/02/2027"], ["Date de début", "2027-13-01"]]),
+            ("Semaine 1", [WEEK_HEADER, [1, "Jour 1", None, "Squat", "3 x 5"]]),
+        ),
+        "x.xlsx",
+    )
+    assert draft.competition_date is None
+    assert codes(draft) == [("ignored_cell", "Programme", 1)]
+    assert draft.note == "Date de début: 2027-13-01"
+
+
+def test_programme_formulas_and_stray_phase_rows_are_flagged():
+    draft = read_workbook(
+        workbook(
+            (
+                "Programme",
+                [["Nom", "=A1"], ["Semaine", "Phase"], [1, "build"], ["Note libre", None]],
+            ),
+            ("Semaine 1", [WEEK_HEADER, [1, "Jour 1", None, "Squat", "3 x 5"]]),
+        ),
+        "x.xlsx",
+    )
+    assert codes(draft) == [("formula", "Programme", 1), ("ignored_cell", "Programme", 4)]
+    assert draft.weeks[0].phase == "build"
+
+
+def test_a_week_table_without_any_week_number_flags_its_rows():
+    header = [h for h in WEEK_HEADER if h != "Semaine"]
+    draft = read_workbook(
+        workbook(("Plan", [header, ["Jour 1", None, "Squat", "3 x 5"]])), "x.xlsx"
+    )
+    assert ("missing_week", "Plan", 2) in codes(draft)
+    assert draft.weeks == []
+
+
+def test_a_sheet_that_fails_while_read_is_refused(monkeypatch):
+    from oritank.programs import importer
+
+    def broken(ws):
+        raise ValueError("bad cell")
+
+    monkeypatch.setattr(importer, "_cells", broken)
+    with pytest.raises(ImportRefused) as exc:
+        read_workbook(template_workbook(), "x.xlsx")
     assert exc.value.code == "not_xlsx"

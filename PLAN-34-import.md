@@ -92,13 +92,13 @@ bytes live only in memory for the request. A bad file is a 422 with a code, neve
 
 ## Steps (failing test first, then code; commit when green)
 
-1. [ ] Grammar module: every form, every tolerance, every bound (pytest).
-2. [ ] Workbook reader: fixtures for the three layouts generated with openpyxl in the tests
+1. [x] Grammar module: every form, every tolerance, every bound (pytest).
+2. [x] Workbook reader: fixtures for the three layouts generated with openpyxl in the tests
    (invented Exercises and values), the draft, the issues, Programme and Compète sheets.
-3. [ ] Safety: size cap, zip bomb, entity declarations, formulas, bounds (pytest).
-4. [ ] API route: auth, 422s, matches included, nothing written.
-5. [ ] Phone: `importProgram` (fake-indexeddb), tag merge.
-6. [ ] Phone: `ProgramImportPage` (component tests with MSW).
+3. [x] Safety: size cap, zip bomb, entity declarations, formulas, bounds (pytest).
+4. [x] API route: auth, 422s, matches included, nothing written.
+5. [x] Phone: `importProgram` (fake-indexeddb), tag merge.
+6. [x] Phone: `ProgramImportPage` (component tests with MSW).
 7. [ ] Playwright spec for the import against a real backend.
 8. [ ] Security pass, coverage pass, READMEs, PR.
 
