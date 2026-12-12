@@ -77,6 +77,7 @@ const actions = (): BlockActions => ({
   update: vi.fn(),
   setType: vi.fn(),
   addDropStep: vi.fn(),
+  openVideos: vi.fn(),
   tick: vi.fn(),
   addSet: vi.fn(),
   deleteSet: vi.fn(),

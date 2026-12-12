@@ -6,6 +6,8 @@ import { localDb } from "../db/local";
 import { requestSync } from "../sync/sync";
 import { referenceMaxes } from "../programs/repo";
 import type { Prescription, ReferenceMax } from "../programs/types";
+import { clipsBySet } from "../videos/repo";
+import type { LiftVideo } from "../videos/types";
 import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
@@ -42,6 +44,8 @@ export type WorkoutView = LoadedWorkout & {
   /** The Prescriptions the blocks were started from (#33), by id, for target vs actual. */
   prescriptions: Map<string, Prescription>;
   maxes: Map<string, ReferenceMax>;
+  /** Live Lift Videos (#40) by set id. */
+  clips: Map<string, LiftVideo[]>;
 };
 
 /** One Workout with its blocks, sets and "last time" hints; null once it is deleted. */
@@ -60,6 +64,7 @@ export function useWorkout(workoutId: string) {
         lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])),
         prescriptions: new Map(rxs.map((p) => [p.id, p])),
         maxes: rxIds.length > 0 ? await referenceMaxes(localDb) : new Map(),
+        clips: await clipsBySet(localDb, loaded.blocks.flatMap((b) => b.sets.map((s) => s.id))),
       };
     },
     networkMode: "always",
