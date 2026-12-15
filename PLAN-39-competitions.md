@@ -79,7 +79,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 5. [x] Dexie v8, `competitions/rulesets.ts`, `competitions/logic.ts` (unit tests).
 6. [x] Competition writes in `workouts/repo.ts`: start, judge, switch the pull Exercise, earlier Competition bests (fake-indexeddb tests in `competitions/repo.test.ts`, outbox entries).
 7. [ ] New Competition form, Competition view in the Workout screen, Workout list label (component tests).
-8. [ ] Exercise Sheet criteria sections (component tests).
+8. [x] Exercise Sheet criteria sections (component tests).
 9. [ ] Playwright `e2e/competition.spec.ts` (offline): log a Competition, see the Total and PRs.
 10. [ ] Security pass (cross-athlete 404s, validation), coverage pass, READMEs, PR.
 

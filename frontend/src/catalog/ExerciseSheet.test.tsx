@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderApp } from "../test/render";
 import { backend } from "../test/server";
 import { exercise } from "./fixtures";
+import { CHIN_UP, COMPETITION_LIFTS } from "../competitions/fixtures";
 import type { SchemaMedia } from "./types";
 
 const VIDEO: SchemaMedia = {
@@ -144,6 +145,16 @@ describe("Exercise Sheet", () => {
     renderApp("/exercises/sq");
     const slot = await screen.findByRole("region", { name: "Critères du règlement" });
     expect(slot).toHaveTextContent("Les critères d'arbitrage apparaîtront ici.");
+  });
+
+  it("shows both federations' criteria on a seeded Competition Lift", async () => {
+    backend.catalog = { version: "v1", attribution: null, exercises: COMPETITION_LIFTS };
+    renderApp(`/exercises/${CHIN_UP.id}`);
+    const slot = await screen.findByRole("region", { name: "Critères du règlement" });
+    expect(within(slot).getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Final Rep", "FNSL"]);
+    // The criteria text comes with #38; until then each federation has a placeholder.
+    expect(slot).toHaveTextContent("Les critères Final Rep seront ajoutés ici.");
+    expect(slot).toHaveTextContent("Les critères FNSL seront ajoutés ici.");
   });
 
   it("falls back to the other language's text", async () => {

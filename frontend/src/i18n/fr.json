@@ -239,7 +239,8 @@
       "ccBySa4": "CC BY-SA 4.0",
       "cc0": "CC0 1.0",
       "pd": "Domaine public"
-    }
+    },
+    "rulesetFederationPending": "Les critères {{federation}} seront ajoutés ici."
   },
   "exerciseEdit": {
     "newTitle": "Nouvel exercice",
@@ -650,6 +651,47 @@
       "too_many_exercises": "Ce fichier contient plus de 500 exercices différents.",
       "busy": "Cet import est déjà en cours. Réessaie dans un instant.",
       "other": "L'import n'a pas abouti. Vérifie ta connexion et réessaie."
+    }
+  },
+  "competition": {
+    "new": "Nouvelle compétition",
+    "title": "Nouvelle compétition",
+    "name": "Nom de la compétition",
+    "date": "Date de la compétition",
+    "federation": "Fédération",
+    "weighIn": "Pesée (kg)",
+    "program": "Plan de tentatives",
+    "noProgram": "Aucun programme",
+    "programOption": "{{name}} ({{competition}})",
+    "start": "Commencer la compétition",
+    "nameRequired": "Donne un nom à la compétition.",
+    "weighInInvalid": "Entre la pesée en kg, par exemple 72,5.",
+    "summary": "{{federation}} · {{date}} · pesée {{kg}} kg",
+    "lifts": "Mouvements de la compétition",
+    "exercise": "Mouvement pour {{lift}}",
+    "attempt_0": "1re",
+    "attempt_1": "2e",
+    "attempt_2": "3e",
+    "attemptLoad": "Charge de la {{n}} tentative en {{name}}",
+    "good": "Valide",
+    "no": "Non valide",
+    "goodOf": "Valide : {{n}} tentative en {{name}}",
+    "noOf": "Non valide : {{n}} tentative en {{name}}",
+    "videosOf": "Vidéos de la {{n}} tentative en {{name}}",
+    "plan": "Plan : {{loads}}",
+    "rules": "Règles du plan",
+    "best": "Meilleure tentative valide : {{kg}} kg",
+    "noBest": "Aucune tentative valide",
+    "total": "Total : {{kg}} kg",
+    "noTotal": "Pas de Total tant qu'un mouvement n'a aucune tentative valide.",
+    "newPr": "Record de compétition",
+    "listed": "{{name}} · {{federation}}",
+    "attemptOption": "{{n}} tentative en {{name}}",
+    "lift": {
+      "muscle_up": "Muscle-up",
+      "pull": "Traction",
+      "dip": "Dips",
+      "squat": "Squat"
     }
   }
 }

@@ -2,6 +2,8 @@ import { type ReactNode, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ExerciseProgress } from "../progress/ExerciseProgress";
+import { RulesetCriteria } from "../competitions/RulesetCriteria";
+import { rulesetsJudging } from "../competitions/rulesets";
 import { schemaFor } from "./media";
 import { SchemaMediaItem } from "./SchemaMediaItem";
 import type { CatalogExercise } from "./types";
@@ -129,12 +131,9 @@ function SheetBody({
       <Section title={t("progress.sheet.title")}>
         <ExerciseProgress exercise={exercise} />
       </Section>
-      {exercise.is_competition_lift && (
-        // Issue #38 fills this with the Ruleset's judging criteria.
+      {(exercise.is_competition_lift || rulesetsJudging(exercise.id).length > 0) && (
         <Section title={t("sheet.ruleset")}>
-          <p data-slot="ruleset-criteria" className="text-sm text-muted">
-            {t("sheet.rulesetPending")}
-          </p>
+          <RulesetCriteria exerciseId={exercise.id} />
         </Section>
       )}
     </>
