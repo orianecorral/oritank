@@ -17,6 +17,11 @@ Rows are written on the phone first; the server receives the same rows through p
   side for PRs and e1RM.
 * `bodyweight_kg` on a set is a snapshot of the latest Weigh-in, taken when the set is ticked
   done (weighted bodyweight and assisted Exercises only). Later Weigh-ins never change it.
+* A **Competition** (#39, decision C1) is a Workout with a `ruleset` (a federation from
+  `oritank.rulesets`), a name, a date and the meet's weigh-in bodyweight, and optionally the
+  Program whose Attempt Plan it follows. Its lifts are **Attempts**: sets with `set_type`
+  "attempt", `position` 0-2 (1st-3rd), judged by `attempt_result` "good" or "no" (null while
+  not yet judged). Good Lifts feed Competition PRs and e1RM, never Training PRs (C2).
 """
 
 import uuid
@@ -29,7 +34,8 @@ from oritank.changes import PulledMixin
 from oritank.db import Base, SyncMixin
 from oritank.ownership import OwnedMixin
 
-SET_TYPES = ("warmup", "working", "amrap", "drop")
+SET_TYPES = ("warmup", "working", "amrap", "drop", "attempt")
+ATTEMPT_RESULTS = ("good", "no")
 SIDES = ("left", "right")
 BLOCK_KINDS = ("exercise", "superset", "emom")
 
@@ -44,6 +50,13 @@ class Workout(SyncMixin, PulledMixin, OwnedMixin, Base):
     session_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("program_sessions.id"), index=True
     )
+    # A Competition (#39): all four set together, or none for a training Workout.
+    ruleset: Mapped[str | None] = mapped_column(String(16))
+    competition_name: Mapped[str | None] = mapped_column(String(120))
+    competition_date: Mapped[date | None] = mapped_column(Date)
+    weigh_in_kg: Mapped[float | None] = mapped_column(Float)
+    # The Program whose Attempt Plan this Competition shows (C4).
+    program_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("programs.id"), index=True)
 
 
 class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -85,6 +98,8 @@ class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
     bodyweight_kg: Mapped[float | None] = mapped_column(Float)
     drop_step: Mapped[int] = mapped_column(Integer, default=0)
     missed: Mapped[bool] = mapped_column(Boolean, default=False)
+    # An Attempt's judgement: "good" (Good Lift), "no" (No Lift) or null while not judged.
+    attempt_result: Mapped[str | None] = mapped_column(String(8))
 
 
 class WeighIn(SyncMixin, PulledMixin, OwnedMixin, Base):

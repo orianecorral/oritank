@@ -73,7 +73,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 ## Steps (failing test first, then code; commit when green)
 
 1. [x] Rulesets file + `oritank.rulesets.RULESETS` (the federation allow-list); a test keeps it in step with the file and checks every key is a seeded Competition Lift. No `GET /api/rulesets`: the desktop runs the same PWA with the bundled file.
-2. [ ] Model columns + migration `0010_competitions`; drift check and round trip.
+2. [x] Model columns + migration `0010_competitions`; drift check and round trip.
 3. [ ] Workout and set API: Competition fields, attempts, validation, cross-athlete `program_id` 404.
 4. [ ] `competition_total` in both training-math twins + shared vectors.
 5. [ ] Dexie v8, `competitions/rulesets.ts`, `competitions/logic.ts` (unit tests).
