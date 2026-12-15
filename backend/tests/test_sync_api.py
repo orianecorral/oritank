@@ -127,7 +127,14 @@ def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str
     assert put(f"/api/workout-sets/{sid}", json=a_set).is_success
     weigh_in = {"measured_on": "2026-03-02", "bodyweight_kg": 80, "updated_at": at(0)}
     assert put(f"/api/weigh-ins/{weigh}", json=weigh_in).is_success
+    fid, cid = new_id(), new_id()
+    file = {"content_type": "video/mp4", "size_bytes": 32, "updated_at": at(0)}
+    assert put(f"/api/video-files/{fid}", json=file).is_success
+    clip = {"file_id": fid, "set_id": sid, "trim_start_s": 0, "trim_end_s": 5, "updated_at": at(0)}
+    assert put(f"/api/lift-videos/{cid}", json=clip).is_success
     return {
+        "video_files": fid,
+        "lift_videos": cid,
         "workouts": wid,
         "workout_blocks": bid,
         "workout_sets": sid,
@@ -137,7 +144,7 @@ def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str
 
 
 def test_the_registry_is_parent_first():
-    # Programs were appended (#33): a page cursor names its table by index.
+    # Programs (#33) and Lift Videos (#40) were appended: a cursor names its table by index.
     assert TABLES == [
         "workouts",
         "workout_blocks",
@@ -149,6 +156,8 @@ def test_the_registry_is_parent_first():
         "prescriptions",
         "reference_maxes",
         "attempt_plans",
+        "video_files",
+        "lift_videos",
     ]
 
 

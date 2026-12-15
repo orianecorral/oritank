@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
 import oritank.programs.models  # noqa: F401
+import oritank.videos.models  # noqa: F401
 import oritank.workouts.models  # noqa: F401
 from oritank.api import (
     athlete,
@@ -15,6 +16,7 @@ from oritank.api import (
     program_import,
     programs,
     sync,
+    videos,
 )
 from oritank.ownership import NotFound
 
@@ -39,6 +41,7 @@ def create_app() -> FastAPI:
     api.include_router(sync.router)
     api.include_router(program_import.router)
     api.include_router(programs.router)
+    api.include_router(videos.router)
 
     @api.get("/health")
     def health() -> dict[str, str]:

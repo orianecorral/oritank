@@ -149,6 +149,7 @@
       "rpe": "RPE",
       "done": "Done",
       "uncounted": "Uncounted",
+      "videos": "Videos",
       "delete": "Delete",
       "setLabel": "Set {{label}}, {{type}}: change the type",
       "loadOf": "Load set {{label}}",
@@ -427,6 +428,98 @@
         "xml_entities": "This file holds XML declarations that are refused.",
         "other": "The file could not be read. Check your connection and try again."
       }
+    }
+  },
+  "videos": {
+    "setOption": "{{name}} · set {{n}}{{side}}",
+    "button": {
+      "empty": "Add a video to set {{label}}",
+      "filled_one": "Set {{label}}: {{count}} video, play it",
+      "filled_other": "Set {{label}}: {{count}} videos, play them"
+    },
+    "sheet": {
+      "title": "Videos · {{label}}",
+      "close": "Close",
+      "list": "Videos of the set",
+      "clip": "Video {{n}} · {{start}} → {{end}}",
+      "delete": "Delete",
+      "confirmDelete": "Confirm delete",
+      "attach": "Add a video"
+    },
+    "angle": {
+      "label": "Camera angle",
+      "of": "Angle of video {{n}}",
+      "side": "Side",
+      "front": "Front",
+      "back": "Back",
+      "other": "Other"
+    },
+    "tip": {
+      "label": "Filming tip",
+      "text": "Side view, Osmo at bar/hip height, whole body in frame.",
+      "ok": "Got it"
+    },
+    "attach": {
+      "pick": "Pick a video (gallery or file)",
+      "preview": "Preview of the picked video",
+      "suggested": "Suggested: {{label}}, the set ticked closest to the filming time.",
+      "useSuggestion": "Use it",
+      "addPart": "Add a part (the next minute)",
+      "save": "Attach",
+      "cancel": "Cancel",
+      "error": {
+        "type": "This format is not accepted: MP4, MOV or WebM.",
+        "size": "The video must be between 1 byte and 500 MB.",
+        "tooBig": "The video must be between 1 byte and 500 MB.",
+        "noParts": "Add at least one part.",
+        "badTrim": "Check how the parts are trimmed.",
+        "full": "A set has at most two videos.",
+        "noSet": "This set no longer exists.",
+        "failed": "The video could not be saved on the phone (out of space?)."
+      }
+    },
+    "part": {
+      "label": "Part {{n}}",
+      "set": "Set",
+      "start": "Start (s)",
+      "end": "End (s)",
+      "startHere": "Start here",
+      "endHere": "End here",
+      "remove": "Remove part {{n}}",
+      "error": {
+        "order": "The end must come after the start.",
+        "tooLong": "A part is at most 60 s.",
+        "afterEnd": "The end is past the end of the video."
+      }
+    },
+    "calls": {
+      "add": "Add a rep call",
+      "rep": "Rep",
+      "repN": "Rep {{rep}}",
+      "toggle": "Rep {{rep}}: change the call",
+      "no_rep": "No rep",
+      "rule": "Rule for rep {{rep}}",
+      "rulePlaceholder": "Rule (optional)",
+      "remove": "Remove rep {{rep}}",
+      "summary": {
+        "rep": "Rep {{rep}} ✓",
+        "no_rep": "Rep {{rep}} ✗ {{rule}}"
+      }
+    },
+    "player": {
+      "label": "Video playback",
+      "offline": "The video plays once online.",
+      "notUploaded": "This video is not uploaded yet.",
+      "failed": "The video could not be loaded."
+    },
+    "queue": {
+      "label": "Video uploads",
+      "uploading": "Uploading videos {{index}}/{{total}} · {{percent}}%",
+      "waiting_one": "{{count}} video waiting for Wi-Fi",
+      "waiting_other": "{{count}} videos waiting for Wi-Fi",
+      "retrying_one": "{{count}} video waiting, retrying soon",
+      "retrying_other": "{{count}} videos waiting, retrying soon",
+      "uploadNow": "Upload now"
     }
   }
 }

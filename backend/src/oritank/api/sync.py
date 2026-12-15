@@ -25,6 +25,7 @@ from oritank.api.programs import (
     SessionOut,
     WeekOut,
 )
+from oritank.api.videos import ClipOut, FileOut
 from oritank.changes import BadCursor, changes_page, parse_cursor
 from oritank.programs.models import (
     AttemptPlan,
@@ -34,6 +35,7 @@ from oritank.programs.models import (
     ProgramWeek,
     ReferenceMax,
 )
+from oritank.videos.models import LiftVideo, VideoFile
 from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
 
 router = APIRouter(prefix="/sync", tags=["sync"])
@@ -64,6 +66,10 @@ SYNCED: list[SyncedTable] = [
     SyncedTable("prescriptions", Prescription, PrescriptionOut),
     SyncedTable("reference_maxes", ReferenceMax, ReferenceMaxOut),
     SyncedTable("attempt_plans", AttemptPlan, AttemptOut),
+    # Lift Videos (#40), appended for the same reason. The bytes are not synced: the phone's
+    # upload queue sends them straight to the store.
+    SyncedTable("video_files", VideoFile, FileOut),
+    SyncedTable("lift_videos", LiftVideo, ClipOut),
 ]
 
 

@@ -2,6 +2,7 @@ import Dexie, { type Table } from "dexie";
 import type { CatalogExercise } from "../catalog/types";
 import type { SyncedStore } from "../sync/registry";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "../programs/types";
+import type { LiftVideo, VideoBlob, VideoFile } from "../videos/types";
 import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
@@ -11,7 +12,7 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -36,6 +37,10 @@ export class LocalDb extends Dexie {
   prescriptions!: Table<Prescription, string>;
   referenceMaxes!: Table<ReferenceMax, string>;
   attemptPlans!: Table<AttemptPlan, string>;
+  /** Lift Videos (#40): synced metadata, and the originals waiting for their upload. */
+  videoFiles!: Table<VideoFile, string>;
+  liftVideos!: Table<LiftVideo, string>;
+  videoBlobs!: Table<VideoBlob, string>;
 
   constructor(name = "oritank") {
     super(name);
@@ -102,6 +107,12 @@ export class LocalDb extends Dexie {
             s.missed ??= false;
           });
       });
+    // Lift Videos (#40): clip rows, their files and the bytes waiting to upload.
+    this.version(7).stores({
+      videoFiles: "id",
+      liftVideos: "id, set_id, file_id",
+      videoBlobs: "id, queued_at",
+    });
   }
 }
 

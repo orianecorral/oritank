@@ -12,17 +12,23 @@ import { SYNCED } from "../sync/registry";
 type Row = Record<string, unknown> & { id: string; updated_at: string; deleted_at: string | null };
 type Stored = { row: Row; seq: number };
 
-const PARENT: Record<string, [field: string, table: string] | undefined> = {
-  workout_blocks: ["workout_id", "workouts"],
-  workout_sets: ["block_id", "workout_blocks"],
-  program_weeks: ["program_id", "programs"],
-  program_sessions: ["week_id", "program_weeks"],
-  prescriptions: ["session_id", "program_sessions"],
-  attempt_plans: ["program_id", "programs"],
+const PARENTS: Record<string, [field: string, table: string][] | undefined> = {
+  workout_blocks: [["workout_id", "workouts"]],
+  workout_sets: [["block_id", "workout_blocks"]],
+  program_weeks: [["program_id", "programs"]],
+  program_sessions: [["week_id", "program_weeks"]],
+  prescriptions: [["session_id", "program_sessions"]],
+  attempt_plans: [["program_id", "programs"]],
+  lift_videos: [
+    ["file_id", "video_files"],
+    ["set_id", "workout_sets"],
+  ],
 };
 const CHILDREN: Record<string, [table: string, field: string][]> = {
   workouts: [["workout_blocks", "workout_id"]],
   workout_blocks: [["workout_sets", "block_id"]],
+  workout_sets: [["lift_videos", "set_id"]],
+  video_files: [["lift_videos", "file_id"]],
   programs: [
     ["program_weeks", "program_id"],
     ["attempt_plans", "program_id"],
@@ -123,8 +129,7 @@ export const syncHandlers = [
       guarded("PUT", async ({ request, params }) => {
         const id = String(params.id);
         const body = (await request.json()) as Record<string, unknown>;
-        const parent = PARENT[t.server];
-        if (parent && !live(parent[1], body[parent[0]])) return notFound();
+        if ((PARENTS[t.server] ?? []).some(([field, table]) => !live(table, body[field]))) return notFound();
         if (typeof body.exercise_id === "string")
           body.exercise_id = fakeSync.merges[body.exercise_id] ?? body.exercise_id;
         const updatedAt = String(body.updated_at);

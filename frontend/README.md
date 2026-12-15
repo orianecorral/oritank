@@ -55,6 +55,12 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   `historyExerciseIds`, the one place to resolve merged Exercises (#27). The open block
   renders `SchemaSlot` for the Exercise Schema thumbnail (#32). Signing out clears these
   tables with the rest of the Athlete's data.
+- **Lift Videos live in `src/videos/` (#40).** `repo.ts` is the only writer of `videoFiles`
+  and `liftVideos` (outbox in the same transaction; deleting a set or Workout tombstones its
+  clips). The original waits in `videoBlobs` until `queue.ts` uploads it: one file at a time,
+  on Wi-Fi or ethernet only unless the Athlete taps **Upload now**, with retries that survive a
+  restart. Videos play only through a short-lived link from the server, never from a cache.
+  Tests that store Blobs in Dexie import `src/test/nodeBlobs.ts` first.
 - **Sync lives in `src/sync/` (#31).** Every logging write queues its rows in the Dexie
   `outbox` (one entry per row, so edits coalesce) in the same transaction. `syncNow()` pushes
   the outbox parents first (PUT the row as it is now, DELETE a tombstone), then pulls

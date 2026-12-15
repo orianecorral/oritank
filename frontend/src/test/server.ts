@@ -4,6 +4,7 @@ import { exercise } from "../catalog/fixtures";
 import type { CatalogExercise } from "../catalog/types";
 import type { ImportDraft } from "../programs/importDraft";
 import { fakeSync, syncHandlers } from "./fakeSync";
+import { fakeVideos, videoHandlers } from "./fakeVideos";
 
 export type Settings = { language: string; units: string; timezone: string };
 
@@ -35,6 +36,7 @@ export const backend = {
     this.importRefusal = null;
     this.importRequests = [];
     fakeSync.reset();
+    fakeVideos.reset();
     this.exerciseRequests = [];
     this.failExercisesWith = null;
     this.signedIn = false;
@@ -68,6 +70,7 @@ const unauthorized = () => HttpResponse.json({ detail: "Not signed in" }, { stat
 
 export const server = setupServer(
   ...syncHandlers,
+  ...videoHandlers,
   http.post("*/api/auth/login", async ({ request }) => {
     if (backend.failLoginWith) {
       return HttpResponse.json({ detail: "x" }, { status: backend.failLoginWith });

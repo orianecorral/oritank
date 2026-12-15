@@ -7,9 +7,11 @@ import { NumberField } from "./NumberField";
 import { type LoadedBlock, MAX_DROP_STEP, type SetPatch } from "./repo";
 import { SchemaSlot } from "./SchemaSlot";
 import type { WorkoutSet, WorkoutSetType } from "./types";
+import type { LiftVideo } from "../videos/types";
 
 const NEXT_TYPE: Record<WorkoutSetType, WorkoutSetType> = { working: "warmup", warmup: "amrap", amrap: "drop", drop: "working" };
 const MAX_DURATION_S = 86_400;
+const NO_CLIPS = new Map<string, LiftVideo[]>();
 
 export type BlockActions = {
   toggleOpen: () => void;
@@ -22,6 +24,8 @@ export type BlockActions = {
   deleteSet: (set: WorkoutSet) => void;
   setPerSide: (perSide: boolean) => void;
   deleteBlock: () => void;
+  /** Open the set's Lift Videos (#40): play them, or attach one. */
+  openVideos: (set: WorkoutSet) => void;
 };
 
 /** What the block's Prescription asks for (#33): the whole line and each set's load and reps. */
@@ -37,10 +41,12 @@ type Props = {
   /** The latest Weigh-in, for the total of sets not yet ticked. */
   bodyweightKg: number | null;
   actions: BlockActions;
+  /** Live Lift Videos by set id. */
+  clips?: Map<string, LiftVideo[]>;
 };
 
 /** One Exercise of the timeline: a logbook table while open, chips once closed. */
-export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null }: Props) {
+export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null, clips = NO_CLIPS }: Props) {
   const { t } = useTranslation();
   const { sets } = loaded;
   const done = isBlockDone(sets);
@@ -70,16 +76,28 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
         </p>
       )}
       {open ? (
-        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, target }} />
+        <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, target, clips }} />
       ) : (
-        <BlockChips sets={sets} kind={kind} label={t("workout.block.chips", { name })} />
+        <BlockChips sets={sets} kind={kind} label={t("workout.block.chips", { name })} clips={clips} />
       )}
     </li>
   );
 }
 
 /** A closed block's sets as chips: done ones filled, Uncounted ones struck through. */
-export function BlockChips({ sets, kind, label, prefix = "" }: { sets: WorkoutSet[]; kind: LoadKind; label: string; prefix?: string }) {
+export function BlockChips({
+  sets,
+  kind,
+  label,
+  prefix = "",
+  clips = NO_CLIPS,
+}: {
+  sets: WorkoutSet[];
+  kind: LoadKind;
+  label: string;
+  prefix?: string;
+  clips?: Map<string, LiftVideo[]>;
+}) {
   const { t, i18n } = useTranslation();
   const rows = setRows(sets);
   return (
@@ -97,6 +115,7 @@ export function BlockChips({ sets, kind, label, prefix = "" }: { sets: WorkoutSe
             >
               {`${prefix}${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
               {set.set_type === "drop" && ` · ${t("workout.drop.steps", { count: steps })}`}
+              {clips.has(set.id) && <span aria-hidden="true">{" 🎥"}</span>}
             </li>
           );
         })}
@@ -113,7 +132,7 @@ type OpenProps = Omit<Props, "exercise" | "open" | "target"> & {
 };
 
 /** An open block's logbook table, with its Drop Set steps as sub-rows. */
-export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, target, inGroup = false }: OpenProps) {
+export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions, target, inGroup = false, clips = NO_CLIPS }: OpenProps) {
   const { t, i18n } = useTranslation();
   const rows = setRows(loaded.sets);
   const lang = i18n.language;
@@ -138,6 +157,9 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
               </th>
               <th className="px-0.5 py-1">
                 <span className="sr-only">{t("workout.table.uncounted")}</span>
+              </th>
+              <th className="px-0.5 py-1">
+                <span className="sr-only">{t("workout.table.videos")}</span>
               </th>
               <th className="px-0.5 py-1">
                 <span className="sr-only">{t("workout.table.delete")}</span>
@@ -269,6 +291,9 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                     )}
                   </td>
                   <td className="px-0.5 py-1">
+                    <VideoButton label={label} count={clips.get(set.id)?.length ?? 0} onClick={() => actions.openVideos(set)} />
+                  </td>
+                  <td className="px-0.5 py-1">
                     {set.side !== "right" && (
                       <button
                         type="button"
@@ -326,5 +351,20 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
         )}
       </div>
     </div>
+  );
+}
+
+/** The 🎥 of a set row: empty until a video is attached, filled after; tapping plays or attaches. */
+function VideoButton({ label, count, onClick }: { label: string; count: number; onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className={`h-9 w-9 rounded-lg border text-base ${count > 0 ? "border-accent bg-accent/15" : "border-border opacity-50"}`}
+      aria-label={count > 0 ? t("videos.button.filled", { label, count }) : t("videos.button.empty", { label })}
+      onClick={onClick}
+    >
+      {"🎥"}
+    </button>
   );
 }

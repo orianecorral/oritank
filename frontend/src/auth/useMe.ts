@@ -4,6 +4,7 @@ import { CATALOG_META_KEY } from "../catalog/sync";
 import { type LocalDb, localDb } from "../db/local";
 import { CURSOR_META_KEY } from "../sync/pull";
 import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
+import { queueIdle } from "../videos/queue";
 
 export type Me = { account_id: string; email: string; athlete_id: string };
 
@@ -85,9 +86,13 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.prescriptions,
     db.referenceMaxes,
     db.attemptPlans,
+    db.videoFiles,
+    db.liftVideos,
+    db.videoBlobs,
     db.outbox,
   ];
   await syncIdle(db);
+  await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {
     await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY]);
     await Promise.all(owned.map((table) => table.clear()));

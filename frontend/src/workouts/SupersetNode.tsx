@@ -4,6 +4,7 @@ import { type BlockActions, type BlockTarget, BlockChips, OpenBlock } from "./Bl
 import { ConfirmButton } from "./ConfirmButton";
 import { type TimelineItem, isItemDone, supersetLetter } from "./groups";
 import type { WorkoutBlock, WorkoutSet } from "./types";
+import type { LiftVideo } from "../videos/types";
 
 type Props = {
   item: TimelineItem;
@@ -16,13 +17,15 @@ type Props = {
   toggleOpen: () => void;
   addRound: () => void;
   deleteGroup: () => void;
+  /** Live Lift Videos by set id (#40). */
+  clips?: Map<string, LiftVideo[]>;
 };
 
 /**
  * A Superset (#30): one timeline block with a coloured rail and a logbook table per Exercise,
  * lettered A, B, C… Round r is set r of every table; "+ Round" adds one to each.
  */
-export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, actionsFor, targetFor, toggleOpen, addRound, deleteGroup }: Props) {
+export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, actionsFor, targetFor, toggleOpen, addRound, deleteGroup, clips }: Props) {
   const { t } = useTranslation();
   const done = isItemDone(item);
   const members = item.blocks.map(({ block }, i) => ({
@@ -67,10 +70,11 @@ export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, ac
                   bodyweightKg={bodyweightKg}
                   actions={actionsFor(m.block)}
                   target={target}
+                  clips={clips}
                   inGroup
                 />
               ) : (
-                <BlockChips sets={loaded.sets} kind={m.exercise?.load_kind ?? "external"} label={t("workout.block.chips", { name: label })} prefix={m.letter} />
+                <BlockChips sets={loaded.sets} kind={m.exercise?.load_kind ?? "external"} label={t("workout.block.chips", { name: label })} prefix={m.letter} clips={clips} />
               )}
             </div>
           );

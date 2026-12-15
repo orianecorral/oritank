@@ -15,8 +15,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
+from oritank.api.videos import get_storage
 from oritank.db import get_db
 from oritank.main import create_app
+from oritank.videos.storage import LocalStorage
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -77,9 +79,16 @@ def db(engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def app(db):
+def video_store(tmp_path) -> LocalStorage:
+    """Lift Video storage on a temporary folder (the local signed-URL store)."""
+    return LocalStorage(tmp_path / "videos", b"test-signing-key", 3600, 600)
+
+
+@pytest.fixture
+def app(db, video_store):
     application = create_app()
     application.dependency_overrides[get_db] = lambda: db
+    application.dependency_overrides[get_storage] = lambda: video_store
     return application
 
 

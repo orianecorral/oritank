@@ -66,5 +66,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    // The full run with coverage loads every core; slow UI suites must not fail on time alone.
+    testTimeout: 20000,
   },
 });

@@ -149,6 +149,7 @@
       "rpe": "RPE",
       "done": "Faite",
       "uncounted": "Non comptée",
+      "videos": "Vidéos",
       "delete": "Supprimer",
       "setLabel": "Série {{label}}, {{type}} : changer le type",
       "loadOf": "Charge série {{label}}",
@@ -427,6 +428,98 @@
         "xml_entities": "Ce fichier contient des déclarations XML refusées.",
         "other": "Le fichier n'a pas pu être lu. Vérifie ta connexion et réessaie."
       }
+    }
+  },
+  "videos": {
+    "setOption": "{{name}} · série {{n}}{{side}}",
+    "button": {
+      "empty": "Ajouter une vidéo à la série {{label}}",
+      "filled_one": "Série {{label}} : {{count}} vidéo, la lire",
+      "filled_other": "Série {{label}} : {{count}} vidéos, les lire"
+    },
+    "sheet": {
+      "title": "Vidéos · {{label}}",
+      "close": "Fermer",
+      "list": "Vidéos de la série",
+      "clip": "Vidéo {{n}} · {{start}} → {{end}}",
+      "delete": "Supprimer",
+      "confirmDelete": "Confirmer la suppression",
+      "attach": "Ajouter une vidéo"
+    },
+    "angle": {
+      "label": "Angle de vue",
+      "of": "Angle de la vidéo {{n}}",
+      "side": "Côté",
+      "front": "Face",
+      "back": "Dos",
+      "other": "Autre"
+    },
+    "tip": {
+      "label": "Conseil de tournage",
+      "text": "Filme de côté, l'Osmo à hauteur de barre ou de hanche, tout le corps dans le cadre.",
+      "ok": "Compris"
+    },
+    "attach": {
+      "pick": "Choisir une vidéo (galerie ou fichier)",
+      "preview": "Aperçu de la vidéo choisie",
+      "suggested": "Suggestion : {{label}}, la série validée au plus près de l'heure du tournage.",
+      "useSuggestion": "Utiliser",
+      "addPart": "Ajouter une partie (la minute suivante)",
+      "save": "Joindre",
+      "cancel": "Annuler",
+      "error": {
+        "type": "Ce format n'est pas accepté : MP4, MOV ou WebM.",
+        "size": "La vidéo doit faire entre 1 octet et 500 Mo.",
+        "tooBig": "La vidéo doit faire entre 1 octet et 500 Mo.",
+        "noParts": "Ajoute au moins une partie.",
+        "badTrim": "Vérifie le découpage des parties.",
+        "full": "Une série a au plus deux vidéos.",
+        "noSet": "Cette série n'existe plus.",
+        "failed": "La vidéo n'a pas pu être enregistrée sur le téléphone (espace plein ?)."
+      }
+    },
+    "part": {
+      "label": "Partie {{n}}",
+      "set": "Série",
+      "start": "Début (s)",
+      "end": "Fin (s)",
+      "startHere": "Début ici",
+      "endHere": "Fin ici",
+      "remove": "Retirer la partie {{n}}",
+      "error": {
+        "order": "La fin doit venir après le début.",
+        "tooLong": "Une partie dure au plus 60 s.",
+        "afterEnd": "La fin dépasse la durée de la vidéo."
+      }
+    },
+    "calls": {
+      "add": "Ajouter un appel de rep",
+      "rep": "Rep",
+      "toggle": "Rep {{rep}} : changer l'appel",
+      "no_rep": "No rep",
+      "rule": "Règle de la rep {{rep}}",
+      "rulePlaceholder": "Règle (facultatif)",
+      "remove": "Retirer la rep {{rep}}",
+      "summary": {
+        "rep": "Rep {{rep}} ✓",
+        "no_rep": "Rep {{rep}} ✗ {{rule}}"
+      },
+      "repN": "Rep {{rep}}"
+    },
+    "player": {
+      "label": "Lecture de la vidéo",
+      "offline": "La vidéo se lit une fois en ligne.",
+      "notUploaded": "Cette vidéo n'est pas encore envoyée.",
+      "failed": "La vidéo n'a pas pu être chargée."
+    },
+    "queue": {
+      "label": "Envoi des vidéos",
+      "uploading": "Envoi des vidéos {{index}}/{{total}} · {{percent}} %",
+      "waiting_one": "{{count}} vidéo attend le Wi-Fi",
+      "waiting_other": "{{count}} vidéos attendent le Wi-Fi",
+      "retrying_one": "{{count}} vidéo en attente, nouvel essai bientôt",
+      "retrying_other": "{{count}} vidéos en attente, nouvel essai bientôt",
+      "uploadNow": "Envoyer maintenant"
     }
   }
 }

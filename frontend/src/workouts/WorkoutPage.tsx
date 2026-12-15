@@ -14,6 +14,8 @@ import { formatNumber } from "./format";
 import { GroupBuilder } from "./GroupBuilder";
 import { type EmomMinute, type MinuteState, type TimelineItem, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
+import { setRows } from "./logic";
+import { type SetOption, VideoSheet } from "../videos/VideoSheet";
 import * as repo from "./repo";
 import { SupersetNode } from "./SupersetNode";
 import type { WorkoutBlock, WorkoutSet } from "./types";
@@ -33,6 +35,8 @@ export function WorkoutPage() {
   const write = useLogWrite();
   /** undefined: follow the first block not done; null: everything closed. */
   const [chosenOpen, setChosenOpen] = useState<string | null | undefined>(undefined);
+  /** The set whose Lift Videos are open (#40). */
+  const [videoSet, setVideoSet] = useState<string | null>(null);
   const bodyweight = weighIn.data?.bodyweight_kg ?? null;
   const targetOf = useTargets(view.data?.maxes, bodyweight);
 
@@ -48,7 +52,7 @@ export function WorkoutPage() {
     );
   }
 
-  const { workout, blocks, lastTime } = view.data;
+  const { workout, blocks, lastTime, clips } = view.data;
   const items = timelineItems(blocks);
   const openId = chosenOpen === undefined ? nextOpenItem(items) : chosenOpen;
   const now = () => new Date();
@@ -107,6 +111,7 @@ export function WorkoutPage() {
       deleteSet: (set) => void write(() => repo.deleteSet(localDb, set.id, now())),
       setPerSide: (perSide) => void write(() => repo.setPerSide(localDb, block.id, perSide, now())),
       deleteBlock: () => void write(() => repo.deleteBlock(localDb, block.id, now())),
+      openVideos: (set) => setVideoSet(set.id),
     };
   }
 
@@ -124,6 +129,17 @@ export function WorkoutPage() {
     await write(() => repo.deleteWorkout(localDb, workout.id, now()));
     navigate("/workout", { replace: true });
   }
+
+  /** Every live set of the Workout, labelled, for the video sheet's set pickers. */
+  const setOptions: SetOption[] = blocks.flatMap(({ block, sets }) => {
+    const name = exercises.get(block.exercise_id)?.name ?? t("workout.unknownExercise");
+    return setRows(sets)
+      .filter(({ set }) => set.drop_step === 0)
+      .map(({ set, number }) => ({
+      set,
+      label: t("videos.setOption", { name, n: number, side: set.side ? ` ${t(`workout.side.${set.side}`)}` : "" }),
+    }));
+  });
 
   const started = new Intl.DateTimeFormat(i18n.language, { dateStyle: "full", timeStyle: "short" }).format(
     new Date(workout.started_at),
@@ -164,6 +180,7 @@ export function WorkoutPage() {
                   toggleOpen={toggleOpen}
                   addRound={() => void write(() => repo.addRound(localDb, item.id, now()))}
                   deleteGroup={deleteGroup}
+                  clips={clips}
                 />
               );
             }
@@ -197,11 +214,16 @@ export function WorkoutPage() {
                 lastTime={lastTime.get(block.exercise_id) ?? []}
                 bodyweightKg={bodyweight}
                 target={blockTarget(block.prescription_id, exercise)}
+                clips={clips}
                 actions={actionsFor(item.id, block, open)}
               />
             );
           })}
         </ol>
+      )}
+
+      {videoSet !== null && setOptions.some((o) => o.set.id === videoSet) && (
+        <VideoSheet setId={videoSet} options={setOptions} clips={clips} onClose={() => setVideoSet(null)} />
       )}
 
       <ExercisePicker onPick={(exercise) => void add(exercise)} />

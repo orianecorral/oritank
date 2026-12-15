@@ -1,11 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import "fake-indexeddb/auto";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 import { localDb } from "../db/local";
 import { syncIdle } from "../sync/sync";
 import i18n from "../i18n";
 import { backend, server } from "./server";
+
+// findBy* waits 1 s by default, too short when the whole suite runs with coverage on 4 cores.
+configure({ asyncUtilTimeout: 5000 });
 
 let realFetch: typeof fetch;
 

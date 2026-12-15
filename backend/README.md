@@ -36,6 +36,11 @@ Environment variables, prefixed `ORITANK_` (or a `.env` file):
 | `SESSION_DAYS` | `90` | sliding expiry of a signed-in device |
 | `COOKIE_SECURE` | `true` | set `false` only for plain-HTTP local development |
 | `LOGIN_MAX_FAILURES` / `LOGIN_WINDOW_MINUTES` | `10` / `15` | per-email sign-in lockout |
+| `VIDEO_STORAGE` | `local` | `local` (disk, dev and tests) or `s3` (private S3-compatible bucket, R2 in production) |
+| `VIDEO_LOCAL_DIR` | `.videos` | where the local store keeps Lift Videos |
+| `VIDEO_SIGNING_KEY` | empty | signs the local store's links; empty means a random key per process |
+| `VIDEO_VIEW_SECONDS` / `VIDEO_UPLOAD_SECONDS` | `600` / `3600` | lifetime of a view link and an upload link |
+| `S3_ENDPOINT_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | empty, `auto` | the bucket, with `VIDEO_STORAGE=s3`; credentials only from the environment |
 
 ## Data conventions
 
@@ -167,6 +172,30 @@ encrypted members, and any XML part holding a `DOCTYPE`/`ENTITY` declaration or 
 sheets, rows and columns are bounded. A refused file is a 422 with a `code`
 (`not_xlsx`, `too_large`, `xml_entities`), never a 500. Tests build their workbooks with
 openpyxl (`tests/import_fixtures.py`) from invented values.
+
+## Lift Videos (#40)
+
+A Lift Video is a clip of an uploaded original attached to one logged set. `video_files` holds
+one original (type, size, recorded time, `uploaded_at` once checked) and `lift_videos` holds a
+clip (`file_id`, `set_id`, `trim_start_s`/`trim_end_s` at most 60 s apart, angle, optional rep
+calls). Trimming is metadata: the original is uploaded once and never re-encoded. A set holds
+at most 2 live clips. Both tables sync like the logging rows.
+
+- `POST /api/video-files/{id}/upload-url` signs a single PUT (type and length signed, at most
+  500 MiB, 1 hour). The object key is `athletes/<athlete>/videos/<file>`, built on the server.
+- `POST /api/video-files/{id}/complete` HEADs the object: size and type must match the row and
+  the first bytes must be an MP4/QuickTime `ftyp` box or a WebM EBML header. Otherwise the
+  object is deleted and the call is a 422.
+- `GET /api/lift-videos/{id}/view` signs a 10-minute GET after the ownership check (404 for
+  another Athlete's clip, 409 while the file is not uploaded).
+- Deleting a set, block or Workout tombstones its clips; a file left with no live clip is
+  tombstoned and its object deleted after commit. `oritank purge-videos` retries the objects of
+  deleted files that are still stored.
+
+With `VIDEO_STORAGE=local`, `/api/video-blobs/<key>` plays the bucket's part and checks an HMAC
+signature, expiry, operation, key shape, type and size. In production the bucket is a private
+Cloudflare R2 bucket: set the `S3_*` variables above, keep public access off, and add a CORS
+rule allowing `PUT` and `GET` (with the `Content-Type` header) from the app's origin.
 
 ## Exercise Catalog seed
 
