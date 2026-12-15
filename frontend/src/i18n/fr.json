@@ -521,5 +521,84 @@
       "retrying_other": "{{count}} vidéos en attente, nouvel essai bientôt",
       "uploadNow": "Envoyer maintenant"
     }
+  },
+  "progress": {
+    "kg": "{{value}} kg",
+    "relative": "×{{value}} PDC",
+    "repMax": "{{load}} × {{reps}}",
+    "noLifts": "Aucun mouvement de compétition dans le catalogue.",
+    "range": {
+      "label": "Période",
+      "3m": "3 mois",
+      "6m": "6 mois",
+      "1y": "1 an",
+      "all": "Tout"
+    },
+    "card": {
+      "trainingPr": "PR entraînement",
+      "competitionPr": "PR compétition",
+      "e1rm": "e1RM",
+      "referenceMax": "Max de référence",
+      "sparkline": "e1RM de {{name}} sur 6 mois",
+      "noRecent": "Pas d'e1RM ces 6 derniers mois."
+    },
+    "total": {
+      "title": "Total",
+      "real": "Meilleur total réel",
+      "estimated": "Total estimé (e1RM)",
+      "realOn": "Total réel du {{date}}.",
+      "noFederation": "Aucune fédération choisie : le total estimé additionne tous les mouvements de compétition.",
+      "missing": "Sans e1RM : {{names}}."
+    },
+    "hardSets": {
+      "title": "Séries difficiles par semaine",
+      "none": "Aucune série difficile sur cette période.",
+      "untagged": "Sans tag",
+      "rule": "Séries de travail, AMRAP et dégressives ; sans échauffements ni séries non comptées.",
+      "of_one": "{{name}} : {{count}} série sur la période",
+      "of_other": "{{name}} : {{count}} séries sur la période"
+    },
+    "bodyweight": {
+      "title": "Poids du corps",
+      "none": "Aucune pesée sur cette période.",
+      "chart_one": "Poids du corps : {{count}} pesée, dernière {{last}} kg",
+      "chart_other": "Poids du corps : {{count}} pesées, dernière {{last}} kg"
+    },
+    "sheet": {
+      "title": "Progrès",
+      "curve": "Courbe d'e1RM",
+      "scale": {
+        "label": "Échelle",
+        "load": "Charge ajoutée",
+        "total": "Masse totale"
+      },
+      "noCurve": "Pas encore d'e1RM sur cette période.",
+      "curveLabel": "Courbe d'e1RM ({{scale}}) : {{n}} séances, {{prs}} records",
+      "prMarks": "Les points pleins marquent un nouveau record d'e1RM.",
+      "repMaxes": "Records de 1 à 10 répétitions",
+      "reps": "Reps",
+      "training": "Entraînement",
+      "competition": "Compétition",
+      "pastSets": "Séries passées",
+      "noSets": "Aucune série sur cette période.",
+      "uncounted": "non comptée"
+    },
+    "summary": {
+      "title": "Bilan de la séance",
+      "prNone": "Pas de nouveau record cette fois.",
+      "prCount_one": "{{count}} nouveau record !",
+      "prCount_other": "{{count}} nouveaux records !",
+      "pr": "Record : {{set}} (avant {{before}})",
+      "prFirst": "Premier record : {{set}}",
+      "hold": "Record de maintien : {{hold}} (avant {{before}})",
+      "holdFirst": "Premier maintien : {{hold}}",
+      "e1rm": "e1RM du jour {{load}}",
+      "e1rmFirst": "premier e1RM",
+      "e1rmDelta": "{{delta}} kg sur l'e1RM",
+      "e1rmBest": "meilleur e1RM",
+      "prescribed": "Prévu et fait",
+      "setsDone": "{{name}} : {{done}} séries faites sur {{prescribed}} prévues",
+      "asWritten": "comme prévu"
+    }
   }
 }

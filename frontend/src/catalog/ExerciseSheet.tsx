@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { ExerciseProgress } from "../progress/ExerciseProgress";
 import { schemaFor } from "./media";
 import { SchemaMediaItem } from "./SchemaMediaItem";
 import type { CatalogExercise } from "./types";
@@ -125,6 +126,9 @@ function SheetBody({
           </ul>
         </Section>
       )}
+      <Section title={t("progress.sheet.title")}>
+        <ExerciseProgress exercise={exercise} />
+      </Section>
       {exercise.is_competition_lift && (
         // Issue #38 fills this with the Ruleset's judging criteria.
         <Section title={t("sheet.ruleset")}>

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
+import { WorkoutSummary } from "../progress/WorkoutSummary";
 import { useTargets } from "../programs/hooks";
 import { repsText } from "../programs/logic";
 import { type BlockActions, type BlockTarget, BlockNode } from "./BlockNode";
@@ -157,6 +158,8 @@ export function WorkoutPage() {
           {bodyweight !== null && ` · ${t("workout.bodyweightNow", { kg: formatNumber(bodyweight, i18n.language) })}`}
         </p>
       </div>
+
+      {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
 
       {blocks.length === 0 ? (
         <p className="text-muted">{t("workout.noExercises")}</p>

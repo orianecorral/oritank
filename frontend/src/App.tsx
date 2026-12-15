@@ -9,7 +9,7 @@ import { ProgramListPage } from "./programs/ProgramListPage";
 import { ProgramImportPage } from "./programs/ProgramImportPage";
 import { ProgramTab } from "./programs/ProgramTab";
 import { SessionPage } from "./programs/SessionPage";
-import { Placeholder } from "./shell/Placeholder";
+import { ProgressTab } from "./progress/ProgressTab";
 import { SettingsPage } from "./shell/SettingsPage";
 import { Shell } from "./shell/Shell";
 import { WorkoutPage } from "./workouts/WorkoutPage";
@@ -29,7 +29,7 @@ export function AppRoutes() {
           <Route path="/program/import" element={<ProgramImportPage />} />
           <Route path="/program/:programId/edit" element={<ProgramEditor />} />
           <Route path="/program/:programId/sessions/:sessionId" element={<SessionPage />} />
-          <Route path="/progress" element={<Placeholder titleKey="nav.progress" />} />
+          <Route path="/progress" element={<ProgressTab />} />
           <Route path="/exercises" element={<ExercisesPage />} />
           <Route path="/exercises/:id" element={<ExerciseSheet />} />
           <Route path="/exercises/new" element={<ExerciseEditPage />} />

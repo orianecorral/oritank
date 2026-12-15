@@ -1,0 +1,183 @@
+import { type ReactNode, useId, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { useCatalog } from "../catalog/useCatalog";
+import { formatNumber } from "../workouts/format";
+import { useExerciseLookup } from "../workouts/hooks";
+import { Bars, LineChart } from "./charts";
+import { dayOf, showDate, showLoad, showRelative } from "./format";
+import { useProgress } from "./hooks";
+import {
+  bestRealTotal,
+  bodyweightLine,
+  DEFAULT_RANGE,
+  type ExerciseCard,
+  estimatedTotal,
+  exerciseCard,
+  hardSetsByWeek,
+  type Range,
+  rangeStart,
+} from "./logic";
+import { RangePicker } from "./RangePicker";
+
+export function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+      <h2 id={id} className="font-semibold first-letter:uppercase">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-right font-medium">{children}</dd>
+    </>
+  );
+}
+
+/** The Progress tab: Competition Lift cards, the Total, weekly hard sets per Tag, bodyweight. */
+export function ProgressTab() {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const [range, setRange] = useState<Range>(DEFAULT_RANGE);
+  const progress = useProgress();
+  const catalog = useCatalog();
+  const lookup = useExerciseLookup();
+  const lifts = useMemo(() => (catalog.data?.exercises ?? []).filter((e) => e.is_competition_lift), [catalog.data]);
+
+  const snapshot = progress.data;
+  const view = useMemo(() => {
+    if (!snapshot) return null;
+    const now = new Date();
+    const start = rangeStart(range, now);
+    const cards = lifts.map((e) => exerciseCard(e, snapshot.data, now));
+    return {
+      cards,
+      estimated: estimatedTotal(cards, snapshot.liftIds),
+      real: bestRealTotal(snapshot.data.competitions, lookup, snapshot.liftIds),
+      hard: hardSetsByWeek(snapshot.data, lookup, start, now),
+      bodyweight: bodyweightLine(snapshot.data.weighIns, start),
+    };
+  }, [snapshot, lifts, lookup, range]);
+
+  if (!view || !snapshot) return <p className="pt-2 text-muted">{t("common.loading")}</p>;
+  const nameOf = (id: string) => lookup.get(id)?.name ?? t("workout.unknownExercise");
+
+  return (
+    <section className="flex flex-col gap-4 pt-2">
+      <h1 className="text-2xl font-bold">{t("nav.progress")}</h1>
+
+      {view.cards.length === 0 ? (
+        <p className="text-muted">{t("progress.noLifts")}</p>
+      ) : (
+        view.cards.map((card) => <LiftCard key={card.exercise.id} card={card} />)
+      )}
+
+      <Card title={t("progress.total.title")}>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+          <Row label={t("progress.total.real")}>
+            {view.real ? t("progress.kg", { value: formatNumber(view.real.total_kg, language) }) : "—"}
+          </Row>
+          <Row label={t("progress.total.estimated")}>
+            {view.estimated ? t("progress.kg", { value: formatNumber(Math.round(view.estimated.total_kg * 10) / 10, language) }) : "—"}
+          </Row>
+        </dl>
+        {view.real && <p className="text-xs text-muted">{t("progress.total.realOn", { date: showDate(view.real.date, language) })}</p>}
+        {snapshot.liftIds === null && <p className="text-xs text-muted">{t("progress.total.noFederation")}</p>}
+        {view.estimated && view.estimated.missing.length > 0 && (
+          <p className="text-xs text-muted">{t("progress.total.missing", { names: view.estimated.missing.map(nameOf).join(", ") })}</p>
+        )}
+      </Card>
+
+      <RangePicker value={range} onChange={setRange} />
+
+      <Card title={t("progress.hardSets.title")}>
+        {view.hard.tags.length === 0 ? (
+          <p className="text-sm text-muted">{t("progress.hardSets.none")}</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {view.hard.tags.map((tag) => {
+              const name = tag === "" ? t("progress.hardSets.untagged") : t(`tags.${tag}`, { defaultValue: tag });
+              const values = view.hard.weeks.map((w) => w.byTag[tag] ?? 0);
+              return (
+                <li key={tag} className="flex flex-col gap-0.5">
+                  <span className="text-sm">{name}</span>
+                  <Bars label={t("progress.hardSets.of", { name, count: values.reduce((a, b) => a + b, 0) })} values={values} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="text-xs text-muted">{t("progress.hardSets.rule")}</p>
+      </Card>
+
+      <Card title={t("progress.bodyweight.title")}>
+        {view.bodyweight.length === 0 ? (
+          <p className="text-sm text-muted">{t("progress.bodyweight.none")}</p>
+        ) : (
+          <LineChart
+            label={t("progress.bodyweight.chart", {
+              count: view.bodyweight.length,
+              last: formatNumber(view.bodyweight.at(-1)!.kg, language),
+            })}
+            points={view.bodyweight.map((p) => ({ x: dayOf(p.date), y: p.kg, marked: false }))}
+            format={(n) => t("progress.kg", { value: formatNumber(n, language) })}
+          />
+        )}
+      </Card>
+    </section>
+  );
+}
+
+function LiftCard({ card }: { card: ExerciseCard }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const kind = card.exercise.load_kind;
+  const { trainingPr, competitionPr, e1rm } = card;
+  return (
+    <Card
+      title={
+        <Link to={`/exercises/${encodeURIComponent(card.exercise.id)}`} className="underline-offset-2 hover:underline">
+          {card.exercise.name}
+        </Link>
+      }
+    >
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+        <Row label={t("progress.card.trainingPr")}>
+          {trainingPr ? (
+            <>
+              {t("progress.repMax", { load: showLoad(kind, trainingPr.load_kg, t, language), reps: trainingPr.reps })}
+              {card.relative !== null && <span className="ml-1 text-muted">{showRelative(card.relative, t, language)}</span>}
+            </>
+          ) : (
+            "—"
+          )}
+        </Row>
+        <Row label={t("progress.card.competitionPr")}>{competitionPr ? showLoad(kind, competitionPr.load_kg, t, language) : "—"}</Row>
+        <Row label={t("progress.card.e1rm")}>{e1rm ? showLoad(kind, e1rm.load_kg, t, language) : "—"}</Row>
+        <Row label={t("progress.card.referenceMax")}>
+          {card.referenceMaxKg !== null ? showLoad(kind, card.referenceMaxKg, t, language) : "—"}
+        </Row>
+      </dl>
+      <Sparkline card={card} />
+    </Card>
+  );
+}
+
+function Sparkline({ card }: { card: ExerciseCard }) {
+  const { t } = useTranslation();
+  if (card.sparkline.length === 0) return <p className="text-xs text-muted">{t("progress.card.noRecent")}</p>;
+  return (
+    <LineChart
+      compact
+      label={t("progress.card.sparkline", { name: card.exercise.name })}
+      points={card.sparkline.map((p) => ({ x: dayOf(p.date), y: p.total_kg, marked: p.pr }))}
+    />
+  );
+}
