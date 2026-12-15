@@ -1,7 +1,7 @@
 """lift videos: uploaded originals and the clips attached to sets
 
-Revision ID: 0008_lift_videos
-Revises: 0007_programs
+Revision ID: 0009_lift_videos
+Revises: 0008_blocks_drops
 Create Date: 2026-12-12
 """
 
@@ -13,8 +13,8 @@ from sqlalchemy.dialects import postgresql
 
 from oritank.changes import track_ddl, untrack_ddl
 
-revision: str = "0008_lift_videos"
-down_revision: str | None = "0007_programs"
+revision: str = "0009_lift_videos"
+down_revision: str | None = "0008_blocks_drops"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
