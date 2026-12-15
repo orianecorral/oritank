@@ -341,3 +341,10 @@ def test_without_templates_a_timed_only_exercise_still_suggests_timed():
 )
 def test_hevy_types_suggest_a_load_kind(hevy_type, kind):
     assert mapping.suggested_load_kind(hevy_type) == kind
+
+
+@pytest.mark.parametrize("data", [[], {"workouts": []}, {"workouts": [], "routines": [{}]}])
+def test_an_export_without_workouts_is_refused(data):
+    with pytest.raises(schema.ExportRefused) as refused:
+        schema.parse_export(data)
+    assert refused.value.code == "no_workouts"

@@ -12,6 +12,7 @@ from oritank.api import (
     auth,
     catalog,
     exercises,
+    hevy_import,
     logging,
     program_import,
     programs,
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
     api.include_router(logging.router)
     api.include_router(exercises.router)
     api.include_router(sync.router)
+    api.include_router(hevy_import.router)
     api.include_router(program_import.router)
     api.include_router(programs.router)
     api.include_router(videos.router)

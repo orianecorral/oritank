@@ -88,10 +88,6 @@ class PlannedWorkout:
     blocks: list[PlannedBlock]
     report: list[ReportItem] = field(default_factory=list)
 
-    @property
-    def set_count(self) -> int:
-        return sum(len(b.sets) for b in self.blocks)
-
 
 @dataclass
 class ExerciseInfo:

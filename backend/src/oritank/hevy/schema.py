@@ -133,6 +133,8 @@ def parse_export(data: Any) -> Export:
     workouts = [w for page in pages for w in page.workouts]
     if len(workouts) > MAX_WORKOUTS:
         raise ExportRefused("invalid_export", [{"loc": ["workouts"], "msg": "too many workouts"}])
+    if not workouts:
+        raise ExportRefused("no_workouts")
     templates: dict[str, str | None] = {}
     for page in pages:
         for t in page.exercise_templates:
