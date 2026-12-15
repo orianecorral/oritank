@@ -26,10 +26,11 @@ def test_every_lift_names_seeded_competition_lifts():
         assert len(keys) == len(set(keys)), ruleset["id"]
         for lift in ruleset["lifts"]:
             assert lift["exercises"], (ruleset["id"], lift["key"])
-            assert set(lift["exercises"]) <= competition, (ruleset["id"], lift["key"])
-            # Each seed key maps to the deterministic id the phone computes too.
-            for key in lift["exercises"]:
-                assert build.exercise_id(key)
+            keys = {e["key"] for e in lift["exercises"]}
+            assert keys <= competition, (ruleset["id"], lift["key"])
+            # The phone reads the id; it must be the seed's deterministic id for that key.
+            for exercise in lift["exercises"]:
+                assert exercise["id"] == build.exercise_id(exercise["key"])
 
 
 def test_criteria_are_fr_and_en_text_items():

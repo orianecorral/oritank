@@ -21,7 +21,8 @@ from oritank.catalog.models import Exercise
 from oritank.catalog.queries import visible_exercises
 from oritank.models import Athlete
 from oritank.ownership import NotFound, get_owned, scoped
-from oritank.programs.models import Prescription, ProgramSession
+from oritank.programs.models import Prescription, Program, ProgramSession
+from oritank.rulesets import RULESETS
 from oritank.videos.cascade import purge_objects, tombstone_clips
 from oritank.videos.models import LiftVideo
 from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
@@ -35,6 +36,7 @@ MAX_DURATION_S = 86_400.0
 MAX_POSITION = 9_999
 MAX_EMOM_MINUTES = 120
 MAX_DROP_STEP = 19
+MAX_ATTEMPT = 2  # Attempts are positions 0-2: 1st, 2nd and 3rd
 
 Bodyweight = Annotated[float, Field(gt=0, le=MAX_BODYWEIGHT_KG)]
 
@@ -97,6 +99,28 @@ class WorkoutBody(_Body):
     finished_at: AwareDatetime | None = None
     note: str | None = Field(default=None, max_length=2000)
     session_id: uuid.UUID | None = None
+    # A Competition (#39): the four below go together; a training Workout has none of them.
+    ruleset: Literal[RULESETS] | None = None  # type: ignore[valid-type]
+    competition_name: str | None = Field(default=None, max_length=120)
+    competition_date: date | None = None
+    weigh_in_kg: Bodyweight | None = None
+    program_id: uuid.UUID | None = None
+
+    @field_validator("competition_name")
+    @classmethod
+    def named(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("a Competition needs a name")
+        return value
+
+    @model_validator(mode="after")
+    def competition_fields(self) -> "WorkoutBody":
+        fields = (self.ruleset, self.competition_name, self.competition_date, self.weigh_in_kg)
+        if any(f is not None for f in fields) and any(f is None for f in fields):
+            raise ValueError("a Competition has a federation, a name, a date and a weigh-in")
+        if self.program_id is not None and self.ruleset is None:
+            raise ValueError("only a Competition follows a Program's Attempt Plan")
+        return self
 
 
 class WorkoutOut(_Out):
@@ -104,6 +128,11 @@ class WorkoutOut(_Out):
     finished_at: datetime | None
     note: str | None
     session_id: uuid.UUID | None
+    ruleset: str | None
+    competition_name: str | None
+    competition_date: date | None
+    weigh_in_kg: float | None
+    program_id: uuid.UUID | None
 
 
 class BlockBody(_Body):
@@ -131,7 +160,7 @@ class SetBody(_Body):
     exercise_id: uuid.UUID
     position: int = Field(ge=0, le=MAX_POSITION)
     side: Literal["left", "right"] | None = None
-    set_type: Literal["warmup", "working", "amrap", "drop"] = "working"
+    set_type: Literal["warmup", "working", "amrap", "drop", "attempt"] = "working"
     load_kg: float | None = Field(default=None, ge=0, le=MAX_LOAD_KG)
     reps: int | None = Field(default=None, ge=0, le=999)
     duration_s: float | None = Field(default=None, ge=0, le=MAX_DURATION_S)
@@ -141,6 +170,7 @@ class SetBody(_Body):
     bodyweight_kg: Bodyweight | None = None
     drop_step: int = Field(default=0, ge=0, le=MAX_DROP_STEP)
     missed: bool = False
+    attempt_result: Literal["good", "no"] | None = None
 
     @model_validator(mode="after")
     def steps_and_missed(self) -> "SetBody":
@@ -148,6 +178,19 @@ class SetBody(_Body):
             raise ValueError("only a Drop Set has load steps after the first")
         if self.missed and self.done_at is not None:
             raise ValueError("an EMOM minute is done or missed, not both")
+        return self
+
+    @model_validator(mode="after")
+    def attempts(self) -> "SetBody":
+        if self.set_type != "attempt":
+            if self.attempt_result is not None:
+                raise ValueError("only an Attempt is judged Good Lift or No Lift")
+            return self
+        # An Attempt (#39): the 1st, 2nd or 3rd try, one rep, never a side, step or minute.
+        if self.position > MAX_ATTEMPT:
+            raise ValueError("an Attempt is the 1st, 2nd or 3rd")
+        if self.side is not None or self.missed or (self.reps is not None and self.reps != 1):
+            raise ValueError("an Attempt is one rep, both sides, never a missed minute")
         return self
 
     @field_validator("rpe")
@@ -173,6 +216,7 @@ class SetOut(_Out):
     bodyweight_kg: float | None
     drop_step: int
     missed: bool
+    attempt_result: str | None
 
 
 class BlockOut(_Out):
@@ -242,6 +286,8 @@ def put_workout(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "finished before it started")
     if body.session_id is not None:  # a Workout may follow only the Athlete's own Session
         _own_link(db, ProgramSession, body.session_id, athlete)
+    if body.program_id is not None:  # and a Competition only the Athlete's own Program
+        _own_link(db, Program, body.program_id, athlete)
     return WorkoutOut.model_validate(_upsert(db, Workout, row_id, athlete, body))
 
 
@@ -315,6 +361,13 @@ def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "the set's Exercise is not its block's"
         )
+    if body.set_type == "attempt":  # only in a Competition's lone Exercise block (#39)
+        workout = get_owned(db, Workout, block.workout_id, athlete)
+        if workout.ruleset is None or block.kind != "exercise":
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "an Attempt belongs to a Competition's lone Exercise block",
+            )
     return SetOut.model_validate(_upsert(db, WorkoutSet, row_id, athlete, body))
 
 

@@ -148,3 +148,34 @@ describe("version 7", () => {
     db.close();
   });
 });
+
+describe("version 8", () => {
+  it("keeps logged Workouts as training Workouts and sets as non-Attempts", async () => {
+    const name = `v7-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(1).stores({ meta: "key" });
+    v3.version(2).stores({ catalogExercises: "id, name, *tags" });
+    v3.version(3).stores({
+      workouts: "id, started_at",
+      workoutBlocks: "id, workout_id",
+      workoutSets: "id, block_id, exercise_id",
+      weighIns: "id, measured_on",
+    });
+    await v3.table("workouts").put({ id: "w1", started_at: "2026-03-02T18:00:00.000Z" });
+    await v3.table("workoutSets").put({ id: "s1", block_id: "b1", exercise_id: "sq" });
+    v3.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workouts.get("w1")).toMatchObject({
+      ruleset: null,
+      competition_name: null,
+      competition_date: null,
+      weigh_in_kg: null,
+      program_id: null,
+    });
+    expect(await db.workoutSets.get("s1")).toMatchObject({ attempt_result: null });
+    expect(await db.workouts.where("program_id").equals("p1").count()).toBe(0);
+    expect(SCHEMA_VERSION).toBe(8);
+    db.close();
+  });
+});

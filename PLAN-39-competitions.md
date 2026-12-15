@@ -63,7 +63,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 ## Phone
 
 - `competitions/rulesets.ts`: loads the bundled file, resolves Exercise keys to ids.
-- `competitions/repo.ts`: `startCompetition(db, {name, date, ruleset, weighInKg, programId}, now)` creates the Workout, a Weigh-in dated the meet day, one block per lift (the first Exercise of each slot; "Pull" can be switched to chin-up while no Attempt is ticked), 3 Attempts each with the planned load pre-filled when an Attempt Plan exists (editable, like a Session's targets). `setAttemptResult(db, setId, result, now)` sets Good/No Lift and ticks it (`done_at`, bodyweight = weigh-in). Every write goes through the outbox.
+- `workouts/repo.ts` (still the only writer of Workout rows): `startCompetition(db, {name, date, ruleset, weighInKg, programId}, now)` creates the Workout, a Weigh-in dated the meet day, one block per lift (the first Exercise of each slot; "Pull" can be switched to chin-up while no Attempt is ticked), 3 Attempts each with the planned load pre-filled when an Attempt Plan exists (editable, like a Session's targets). `setAttemptResult(db, setId, result, now)` sets Good/No Lift and ticks it (`done_at`, bodyweight = weigh-in). Every write goes through the outbox.
 - `/workout/new-competition` form (name, date, federation, weigh-in, Program with a Competition target pre-selected when the active one has it), linked from the Workout tab.
 - `WorkoutPage` renders a Competition with `CompetitionNode`s instead of the set table: per lift, the Attempt Plan (opener / 2nd / 3rd and the rules text), 3 Attempt rows (kg field, Good Lift / No Lift toggles), the lift's best Good Lift, and a Total card (with "new Competition PR" marks).
 - The Workout list labels Competitions with their name and federation.
@@ -74,10 +74,10 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 
 1. [x] Rulesets file + `oritank.rulesets.RULESETS` (the federation allow-list); a test keeps it in step with the file and checks every key is a seeded Competition Lift. No `GET /api/rulesets`: the desktop runs the same PWA with the bundled file.
 2. [x] Model columns + migration `0010_competitions`; drift check and round trip.
-3. [ ] Workout and set API: Competition fields, attempts, validation, cross-athlete `program_id` 404.
-4. [ ] `competition_total` in both training-math twins + shared vectors.
-5. [ ] Dexie v8, `competitions/rulesets.ts`, `competitions/logic.ts` (unit tests).
-6. [ ] `competitions/repo.ts` (fake-indexeddb tests, outbox entries).
+3. [x] Workout and set API: Competition fields, attempts, validation, cross-athlete `program_id` 404.
+4. [x] `competition_total` in both training-math twins + shared vectors.
+5. [x] Dexie v8, `competitions/rulesets.ts`, `competitions/logic.ts` (unit tests).
+6. [x] Competition writes in `workouts/repo.ts`: start, judge, switch the pull Exercise, earlier Competition bests (fake-indexeddb tests in `competitions/repo.test.ts`, outbox entries).
 7. [ ] New Competition form, Competition view in the Workout screen, Workout list label (component tests).
 8. [ ] Exercise Sheet criteria sections (component tests).
 9. [ ] Playwright `e2e/competition.spec.ts` (offline): log a Competition, see the Total and PRs.

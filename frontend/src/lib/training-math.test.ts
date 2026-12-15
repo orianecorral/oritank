@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import vectors from "../../../shared/training-math/vectors.json";
 import {
+  competitionTotal,
   e1rm,
   type LoadKind,
   type LoggedSet,
@@ -25,6 +26,13 @@ interface PrVector {
   name: string;
   exercise_id: string;
   load_kind: string;
+  sets: LoggedSet[];
+  expected: unknown;
+}
+
+interface TotalVector {
+  name: string;
+  lifts: string[][];
   sets: LoggedSet[];
   expected: unknown;
 }
@@ -90,6 +98,14 @@ describe("personalRecords", () => {
   for (const v of vectors.personal_records as PrVector[]) {
     it(v.name, () => {
       expectClose(personalRecords(v.exercise_id, v.load_kind as LoadKind, v.sets), v.expected);
+    });
+  }
+});
+
+describe("competitionTotal", () => {
+  for (const v of vectors.competition_total as TotalVector[]) {
+    it(v.name, () => {
+      expectClose(competitionTotal(v.lifts, v.sets), v.expected);
     });
   }
 });

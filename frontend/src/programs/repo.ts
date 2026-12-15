@@ -15,6 +15,7 @@ import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { emomSetCount, latestWeighIn, loadWorkout, logTables, newSets } from "../workouts/repo";
 import type { SyncRow, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
+import { NOT_A_COMPETITION } from "../workouts/types";
 import type { ImportDraft } from "./importDraft";
 import { type SessionLog, prefillReps, targetLoad, validRanges } from "./logic";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "./types";
@@ -510,6 +511,7 @@ export async function startSession(
         finished_at: null,
         note: null,
         session_id: sessionId,
+        ...NOT_A_COMPETITION,
       };
       await add(db.workouts, [workout], now);
       const groups = sessionGroups(rxs);

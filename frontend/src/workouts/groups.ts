@@ -9,7 +9,8 @@ import type { BlockKind, WorkoutBlock, WorkoutSet } from "./types";
 
 /**
  * Logged rows as the PR engine's sets (D4): ticked rows only (blank and missed EMOM minutes are
- * not), each Drop Set step with its `drop_step` (the engine counts step 0 only), and every
+ * not), each Drop Set step with its `drop_step` (the engine counts step 0 only), each Attempt
+ * with its judgement (only a Good Lift counts, #39), and every
  * left/right pair folded into its weaker side, step by step. `asExercise` counts rows logged
  * under a merged-away id for the kept Exercise.
  */
@@ -27,6 +28,7 @@ export function toLoggedSets(sets: readonly WorkoutSet[], asExercise?: string): 
       rpe: s.rpe,
       uncounted: s.uncounted,
       drop_step: s.drop_step,
+      attempt_result: s.attempt_result,
       side: s.side,
       pair_key: `${s.block_id}:${s.position}:${s.drop_step}`,
     }));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { WorkoutBlock, WorkoutSet } from "../workouts/types";
+import { NOT_A_COMPETITION } from "../workouts/types";
 import {
   type SessionLog,
   compare,
@@ -59,6 +60,7 @@ function set(extra: Partial<WorkoutSet> = {}): WorkoutSet {
     bodyweight_kg: null,
     drop_step: 0,
     missed: false,
+    attempt_result: null,
     ...extra,
   };
 }
@@ -82,7 +84,7 @@ function block(extra: Partial<WorkoutBlock> = {}): WorkoutBlock {
 
 function log(sets: WorkoutSet[], extra: { finished?: boolean; block?: Partial<WorkoutBlock> } = {}): SessionLog {
   return {
-    workout: { ...sync("wk"), started_at: AT, finished_at: extra.finished === false ? null : AT, note: null, session_id: "s1" },
+    workout: { ...sync("wk"), started_at: AT, finished_at: extra.finished === false ? null : AT, note: null, session_id: "s1", ...NOT_A_COMPETITION },
     blocks: [{ block: block(extra.block), sets }],
   };
 }

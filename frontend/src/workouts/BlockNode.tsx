@@ -9,7 +9,8 @@ import { SchemaSlot } from "./SchemaSlot";
 import type { WorkoutSet, WorkoutSetType } from "./types";
 import type { LiftVideo } from "../videos/types";
 
-const NEXT_TYPE: Record<WorkoutSetType, WorkoutSetType> = { working: "warmup", warmup: "amrap", amrap: "drop", drop: "working" };
+// An Attempt is never cycled into or out of: only a Competition creates one (#39).
+const NEXT_TYPE: Record<WorkoutSetType, WorkoutSetType> = { working: "warmup", warmup: "amrap", amrap: "drop", drop: "working", attempt: "attempt" };
 const MAX_DURATION_S = 86_400;
 const NO_CLIPS = new Map<string, LiftVideo[]>();
 

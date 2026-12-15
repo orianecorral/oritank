@@ -12,7 +12,7 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -113,6 +113,28 @@ export class LocalDb extends Dexie {
       liftVideos: "id, set_id, file_id",
       videoBlobs: "id, queued_at",
     });
+    // Competitions (#39): Workouts gain a federation, name, date, weigh-in and Program; sets an
+    // Attempt judgement. Everything logged before is training.
+    this.version(8)
+      .stores({ workouts: "id, started_at, session_id, program_id" })
+      .upgrade(async (tx) => {
+        await tx
+          .table("workouts")
+          .toCollection()
+          .modify((w: Partial<Workout>) => {
+            w.ruleset ??= null;
+            w.competition_name ??= null;
+            w.competition_date ??= null;
+            w.weigh_in_kg ??= null;
+            w.program_id ??= null;
+          });
+        await tx
+          .table("workoutSets")
+          .toCollection()
+          .modify((s: Partial<WorkoutSet>) => {
+            s.attempt_result ??= null;
+          });
+      });
   }
 }
 

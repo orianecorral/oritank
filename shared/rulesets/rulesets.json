@@ -1,25 +1,25 @@
 {
   "version": 1,
-  "_about": "Final Rep and FNSL Rulesets: each federation's Competition Lifts, in meet order. A lift names the seeded Exercises that may fill it by seed key (oritank:<slug>), so Pull takes a pull-up or a chin-up. The criteria lists are filled by issue #38, in oritank's own words and never copied from a rulebook; each item is {\"fr\": \"...\", \"en\": \"...\"}. An empty list shows a placeholder on the Exercise Sheet.",
+  "_about": "Final Rep and FNSL Rulesets: each federation's Competition Lifts, in meet order. A lift names the seeded Exercises that may fill it by seed key (oritank:<slug>) and that key's deterministic catalog id, so Pull takes a pull-up or a chin-up. The criteria lists are filled by issue #38, in oritank's own words and never copied from a rulebook; each item is {\"fr\": \"...\", \"en\": \"...\"}. An empty list shows a placeholder on the Exercise Sheet.",
   "rulesets": [
     {
       "id": "final_rep",
       "name": "Final Rep",
       "lifts": [
-        { "key": "muscle_up", "exercises": ["oritank:muscle-up"], "criteria": [] },
-        { "key": "pull", "exercises": ["oritank:weighted-pull-up", "oritank:weighted-chin-up"], "criteria": [] },
-        { "key": "dip", "exercises": ["oritank:weighted-dip"], "criteria": [] },
-        { "key": "squat", "exercises": ["oritank:squat"], "criteria": [] }
+        { "key": "muscle_up", "exercises": [{ "key": "oritank:muscle-up", "id": "0d46227f-eff4-5abe-8b67-e5f532e50f7f" }], "criteria": [] },
+        { "key": "pull", "exercises": [{ "key": "oritank:weighted-pull-up", "id": "94b87104-6de2-50db-a7a2-e5c66e8692ef" }, { "key": "oritank:weighted-chin-up", "id": "82588ed5-3c7e-56bd-bd3c-672116ec3db0" }], "criteria": [] },
+        { "key": "dip", "exercises": [{ "key": "oritank:weighted-dip", "id": "4dd83c27-aea0-5062-acf4-c430c90c4afe" }], "criteria": [] },
+        { "key": "squat", "exercises": [{ "key": "oritank:squat", "id": "96510eda-7ec4-50ff-b9b0-7bfb81eba989" }], "criteria": [] }
       ]
     },
     {
       "id": "fnsl",
       "name": "FNSL",
       "lifts": [
-        { "key": "muscle_up", "exercises": ["oritank:muscle-up"], "criteria": [] },
-        { "key": "pull", "exercises": ["oritank:weighted-pull-up", "oritank:weighted-chin-up"], "criteria": [] },
-        { "key": "dip", "exercises": ["oritank:weighted-dip"], "criteria": [] },
-        { "key": "squat", "exercises": ["oritank:squat"], "criteria": [] }
+        { "key": "muscle_up", "exercises": [{ "key": "oritank:muscle-up", "id": "0d46227f-eff4-5abe-8b67-e5f532e50f7f" }], "criteria": [] },
+        { "key": "pull", "exercises": [{ "key": "oritank:weighted-pull-up", "id": "94b87104-6de2-50db-a7a2-e5c66e8692ef" }, { "key": "oritank:weighted-chin-up", "id": "82588ed5-3c7e-56bd-bd3c-672116ec3db0" }], "criteria": [] },
+        { "key": "dip", "exercises": [{ "key": "oritank:weighted-dip", "id": "4dd83c27-aea0-5062-acf4-c430c90c4afe" }], "criteria": [] },
+        { "key": "squat", "exercises": [{ "key": "oritank:squat", "id": "96510eda-7ec4-50ff-b9b0-7bfb81eba989" }], "criteria": [] }
       ]
     }
   ]

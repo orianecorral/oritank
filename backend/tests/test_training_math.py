@@ -12,6 +12,7 @@ import pytest
 from oritank.training_math import (
     RTS_RPE_CHART,
     LoggedSet,
+    competition_total,
     e1rm,
     personal_records,
     rts_percent,
@@ -83,6 +84,14 @@ def test_personal_records(vector):
     sets = [LoggedSet(**s) for s in vector["sets"]]
     result = personal_records(vector["exercise_id"], vector["load_kind"], sets)
     _close(asdict(result), vector["expected"])
+
+
+@pytest.mark.parametrize(
+    "vector", VECTORS["competition_total"], ids=_ids(VECTORS["competition_total"])
+)
+def test_competition_total(vector):
+    sets = [LoggedSet(**s) for s in vector["sets"]]
+    _close(asdict(competition_total(vector["lifts"], sets)), vector["expected"])
 
 
 def test_unknown_load_kind_is_rejected():
