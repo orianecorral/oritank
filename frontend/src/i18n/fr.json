@@ -19,9 +19,6 @@
     "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
     "failed": "Connexion impossible. Vérifie ta connexion internet."
   },
-  "placeholder": {
-    "comingSoon": "Bientôt disponible."
-  },
   "settings": {
     "title": "Réglages",
     "language": "Langue",

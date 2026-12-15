@@ -121,9 +121,11 @@ export function WorkoutPage() {
     setChosenOpen(block.id);
   }
 
+  /** Finishing stays here, where the summary appears (#36, D4); saving a finished one goes back. */
   async function finish() {
-    if (workout.finished_at === null) await write(() => repo.finishWorkout(localDb, workout.id, now()));
-    navigate("/workout");
+    if (workout.finished_at !== null) return navigate("/workout");
+    await write(() => repo.finishWorkout(localDb, workout.id, now()));
+    window.scrollTo?.({ top: 0 });
   }
 
   async function remove() {

@@ -19,9 +19,6 @@
     "tooMany": "Too many attempts. Try again in a few minutes.",
     "failed": "Can't sign in. Check your internet connection."
   },
-  "placeholder": {
-    "comingSoon": "Coming soon."
-  },
   "settings": {
     "title": "Settings",
     "language": "Language",

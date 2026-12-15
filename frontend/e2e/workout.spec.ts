@@ -65,6 +65,13 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   await expect(page.getByLabel("Série 1 faite")).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("button", { name: "Terminer la séance" }).click();
+  // Finishing stays on the Workout and shows its summary, computed on the phone (#36).
+  const summary = page.getByRole("region", { name: "Bilan de la séance" });
+  await expect(summary).toContainText("e1RM du jour");
+  // Still offline, the Progress tab reads the phone too.
+  await page.getByRole("link", { name: "Progrès" }).click();
+  await expect(page.getByRole("region", { name: "Séries difficiles par semaine" }).getByRole("img").first()).toBeVisible();
+  await page.getByRole("link", { name: "Séance", exact: true }).click();
   await expect(page.getByRole("button", { name: "Commencer une séance vide" })).toBeVisible();
 
   // Still offline: reload from the service worker and find it in the list.
