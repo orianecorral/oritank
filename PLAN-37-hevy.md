@@ -76,14 +76,14 @@ report line says which workout (date + title) and which exercise.
 
 ## Steps (failing test first, then code; commit when green)
 
-1. [ ] Schema: the three input shapes, unknown keys ignored, bounds and type errors (pytest).
-2. [ ] Mapping: set types, Drop Sets, Supersets, timed, cardio and routines skipped, RPE, notes,
+1. [x] Schema: the three input shapes, unknown keys ignored, bounds and type errors (pytest).
+2. [x] Mapping: set types, Drop Sets, Supersets, timed, cardio and routines skipped, RPE, notes,
    Paris dates (pytest, invented fixture `tests/fixtures/hevy_export.json`).
-3. [ ] Writer + routes: preview writes nothing, import writes rows, re-run adds nothing, a
+3. [x] Writer + routes: preview writes nothing, import writes rows, re-run adds nothing, a
    tombstoned imported Workout stays deleted, cross-athlete 404, size and type refusals.
-4. [ ] Phone: `importApi` (MSW), `HevyImportPage` (component tests), i18n.
-5. [ ] Playwright spec against a real backend.
-6. [ ] Security pass, coverage pass, READMEs, PR.
+4. [x] Phone: `importApi` (MSW), `HevyImportPage` (component tests), i18n.
+5. [x] Playwright spec against a real backend.
+6. [x] Security pass, coverage pass, READMEs, PR.
 
 ## Decisions (accepted by the user, 2026-12-15)
 
