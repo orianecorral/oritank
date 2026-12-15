@@ -213,7 +213,8 @@
       "needTwo": "A superset needs at least two exercises.",
       "needMinutes": "An EMOM needs an exercise and 1 to 120 minutes.",
       "pick": "Add an exercise to it"
-    }
+    },
+    "importHevy": "Import Hevy history"
   },
   "sheet": {
     "back": "Back to exercises",
@@ -596,6 +597,57 @@
       "prescribed": "Prescribed and done",
       "setsDone": "{{name}}: {{done}} of {{prescribed}} sets done",
       "asWritten": "as written"
+  },
+  "hevy": {
+    "title": "Import Hevy history",
+    "intro": "Pick the JSON file of your Hevy workouts, in Hevy's API format, saved with your Claude Hevy connector. Nothing is created before you confirm, and importing the same file again adds nothing.",
+    "file": ".json file",
+    "reading": "Reading the file…",
+    "another": "Pick another file",
+    "summary_one": "{{count}} new workout, from {{first}} to {{last}}",
+    "summary_other": "{{count}} new workouts, from {{first}} to {{last}}",
+    "nothingNew": "Nothing new to import.",
+    "alreadyImported_one": "{{count}} workout already imported (skipped)",
+    "alreadyImported_other": "{{count}} workouts already imported (skipped)",
+    "report": "Not imported",
+    "noReport": "Everything will be imported.",
+    "times_one": "{{count}} time",
+    "times_other": "{{count}} times",
+    "reportCode": {
+      "routines": "Routines (never imported)",
+      "duplicate_workout": "Workouts twice in the file",
+      "empty_workout": "Workouts with nothing to import",
+      "cardio_set": "Cardio or distance sets",
+      "empty_set": "Empty sets",
+      "out_of_range": "Sets out of range",
+      "rpe_dropped": "RPE outside 6–10 (set imported without RPE)",
+      "unknown_set_type": "Unknown set type (imported as a working set)",
+      "drop_too_long": "Drop Set steps past 20",
+      "note_truncated": "Notes cut at 2000 characters"
+    },
+    "loadKinds": "Load kind",
+    "loadKindsIntro": "A Hevy weight is read by its load kind: bar, added weight or assistance. A change applies to your Exercise.",
+    "hevySays": "Hevy says: {{kind}}",
+    "bodyweight": "Bodyweight",
+    "bodyweightHelp": "One bodyweight for all the imported history. It becomes a Weigh-in dated the first workout.",
+    "bodyweightLabel": "Bodyweight (kg)",
+    "bodyweightInvalid": "Enter a weight between 0 and 500 kg.",
+    "bodyweightKnown": "Import Weigh-in: {{kg}} kg ({{date}}).",
+    "import_one": "Import {{count}} workout",
+    "import_other": "Import {{count}} workouts",
+    "importing": "Importing…",
+    "done_one": "{{count}} workout imported ({{sets}} sets).",
+    "done_other": "{{count}} workouts imported ({{sets}} sets).",
+    "toWorkouts": "See the workouts",
+    "refused": {
+      "not_json": "This file is not readable JSON.",
+      "too_large": "This file is too large (9.5 MB at most).",
+      "invalid_export": "This file is not shaped like a Hevy export.",
+      "no_workouts": "This file holds no workout.",
+      "unresolved_exercise": "An Exercise was not confirmed. Start the import again.",
+      "bodyweight_required": "The bodyweight is needed.",
+      "busy": "This import is already running. Try again in a moment.",
+      "other": "The import did not finish. Check your connection and try again."
     }
   }
 }

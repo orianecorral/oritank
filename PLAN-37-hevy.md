@@ -85,7 +85,7 @@ report line says which workout (date + title) and which exercise.
 5. [ ] Playwright spec against a real backend.
 6. [ ] Security pass, coverage pass, READMEs, PR.
 
-## Decisions (to confirm with the user)
+## Decisions (accepted by the user, 2026-12-15)
 
 - **H1 Where it runs:** the server reads and validates the file; a preview stores nothing; the
   import call writes every row in one transaction and the phone pulls them through sync.

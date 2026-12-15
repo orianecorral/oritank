@@ -213,7 +213,8 @@
       "needTwo": "Un superset demande au moins deux exercices.",
       "needMinutes": "Un EMOM demande un exercice et de 1 à 120 minutes.",
       "pick": "Y ajouter un exercice"
-    }
+    },
+    "importHevy": "Importer l'historique Hevy"
   },
   "sheet": {
     "back": "Retour aux exercices",
@@ -596,6 +597,57 @@
       "prescribed": "Prévu et fait",
       "setsDone": "{{name}} : {{done}} séries faites sur {{prescribed}} prévues",
       "asWritten": "comme prévu"
+  },
+  "hevy": {
+    "title": "Importer l'historique Hevy",
+    "intro": "Choisis le fichier JSON de tes séances Hevy, au format de l'API Hevy, enregistré avec ton connecteur Claude Hevy. Rien n'est créé avant ta validation, et un deuxième import du même fichier n'ajoute rien.",
+    "file": "Fichier .json",
+    "reading": "Lecture du fichier…",
+    "another": "Choisir un autre fichier",
+    "summary_one": "{{count}} nouvelle séance, du {{first}} au {{last}}",
+    "summary_other": "{{count}} nouvelles séances, du {{first}} au {{last}}",
+    "nothingNew": "Rien de nouveau à importer.",
+    "alreadyImported_one": "{{count}} séance déjà importée (ignorée)",
+    "alreadyImported_other": "{{count}} séances déjà importées (ignorées)",
+    "report": "Non importé",
+    "noReport": "Tout sera importé.",
+    "times_one": "{{count}} fois",
+    "times_other": "{{count}} fois",
+    "reportCode": {
+      "routines": "Routines (jamais importées)",
+      "duplicate_workout": "Séances en double dans le fichier",
+      "empty_workout": "Séances sans rien à importer",
+      "cardio_set": "Séries de cardio ou de distance",
+      "empty_set": "Séries vides",
+      "out_of_range": "Séries hors limites",
+      "rpe_dropped": "RPE hors de 6–10 (série importée sans RPE)",
+      "unknown_set_type": "Type de série inconnu (importée comme série de travail)",
+      "drop_too_long": "Paliers de drop set au-delà de 20",
+      "note_truncated": "Notes coupées à 2000 caractères"
+    },
+    "loadKinds": "Type de charge",
+    "loadKindsIntro": "Le poids Hevy se lit selon le type de charge : barre, lest ajouté ou assistance. Un changement s'applique à ton exercice.",
+    "hevySays": "Hevy indique : {{kind}}",
+    "bodyweight": "Poids du corps",
+    "bodyweightHelp": "Un seul poids pour tout l'historique importé. Il devient une pesée datée de la première séance.",
+    "bodyweightLabel": "Poids du corps (kg)",
+    "bodyweightInvalid": "Entre un poids entre 0 et 500 kg.",
+    "bodyweightKnown": "Pesée de l'import : {{kg}} kg ({{date}}).",
+    "import_one": "Importer {{count}} séance",
+    "import_other": "Importer {{count}} séances",
+    "importing": "Import…",
+    "done_one": "{{count}} séance importée ({{sets}} séries).",
+    "done_other": "{{count}} séances importées ({{sets}} séries).",
+    "toWorkouts": "Voir les séances",
+    "refused": {
+      "not_json": "Ce fichier n'est pas du JSON lisible.",
+      "too_large": "Ce fichier est trop gros (9,5 Mo au plus).",
+      "invalid_export": "Ce fichier n'a pas la forme d'un export Hevy.",
+      "no_workouts": "Ce fichier ne contient aucune séance.",
+      "unresolved_exercise": "Un exercice n'a pas été validé. Recommence l'import.",
+      "bodyweight_required": "Le poids du corps est nécessaire.",
+      "busy": "Cet import est déjà en cours. Réessaie dans un instant.",
+      "other": "L'import n'a pas abouti. Vérifie ta connexion et réessaie."
     }
   }
 }
