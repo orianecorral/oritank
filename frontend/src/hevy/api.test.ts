@@ -59,6 +59,7 @@ describe("refusalOf", () => {
     expect(refusalOf(new HevyFileError("too_large"))).toBe("too_large");
     expect(refusalOf(new ApiError(422, { code: "invalid_export", errors: [] }))).toBe("invalid_export");
     expect(refusalOf(new ApiError(409, { code: "busy" }))).toBe("busy");
+    expect(refusalOf(new ApiError(422, { code: "too_many_exercises" }))).toBe("too_many_exercises");
     expect(refusalOf(new ApiError(422, { code: "something else" }))).toBe("other");
     expect(refusalOf(new ApiError(500, null))).toBe("other");
     expect(refusalOf(new Error("offline"))).toBe("other");

@@ -646,6 +646,7 @@
       "no_workouts": "Ce fichier ne contient aucune séance.",
       "unresolved_exercise": "Un exercice n'a pas été validé. Recommence l'import.",
       "bodyweight_required": "Le poids du corps est nécessaire.",
+      "too_many_exercises": "Ce fichier contient plus de 500 exercices différents.",
       "busy": "Cet import est déjà en cours. Réessaie dans un instant.",
       "other": "L'import n'a pas abouti. Vérifie ta connexion et réessaie."
     }

@@ -84,6 +84,7 @@ export type RefusalCode =
   | "no_workouts"
   | "unresolved_exercise"
   | "bodyweight_required"
+  | "too_many_exercises"
   | "busy";
 
 const REFUSALS: readonly RefusalCode[] = [
@@ -93,6 +94,7 @@ const REFUSALS: readonly RefusalCode[] = [
   "no_workouts",
   "unresolved_exercise",
   "bodyweight_required",
+  "too_many_exercises",
   "busy",
 ];
 

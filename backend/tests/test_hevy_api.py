@@ -341,3 +341,19 @@ def test_a_concurrent_import_is_a_409(me, db, resolutions, monkeypatch):
     response = run_import(me, resolutions)
     assert response.status_code == 409
     assert response.json() == {"detail": {"code": "busy"}}
+
+
+def test_too_many_distinct_exercises_are_refused(me, monkeypatch):
+    from oritank.api import hevy_import
+
+    monkeypatch.setattr(hevy_import, "MAX_TITLES", 4)
+    response = post(me, "preview", {"export": export()})
+    assert response.json() == {"detail": {"code": "too_many_exercises"}}
+
+
+@pytest.mark.parametrize("number", [b"NaN", b"Infinity", b"1e999"])
+def test_non_finite_numbers_are_refused(me, number):
+    data = json.dumps({"export": export()}).replace('"weight_kg": 40', '"weight_kg": NUMBER')
+    response = post(me, "preview", data.replace("NUMBER", number.decode()).encode())
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "invalid_export"

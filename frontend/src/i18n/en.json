@@ -646,6 +646,7 @@
       "no_workouts": "This file holds no workout.",
       "unresolved_exercise": "An Exercise was not confirmed. Start the import again.",
       "bodyweight_required": "The bodyweight is needed.",
+      "too_many_exercises": "This file holds more than 500 different Exercises.",
       "busy": "This import is already running. Try again in a moment.",
       "other": "The import did not finish. Check your connection and try again."
     }

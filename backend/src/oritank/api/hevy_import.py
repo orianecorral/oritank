@@ -14,7 +14,8 @@ request and never stored (decision H1).
 
 Refusals are a 4xx with a ``code``: 415 ``not_json``, 413 ``too_large``, 422 ``not_json``,
 ``invalid_body``, ``invalid_export`` (with where, never the input), ``unresolved_exercise``,
-``bodyweight_required``, and 409 ``busy`` when the same import is already being written.
+``bodyweight_required``, ``too_many_exercises``, and 409 ``busy`` when the same import is
+already being written.
 """
 
 import json
@@ -40,7 +41,9 @@ from oritank.workouts.models import WeighIn
 router = APIRouter(prefix="/hevy", tags=["hevy"])
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-MAX_RESOLUTIONS = 2000
+# Distinct Exercise titles one import may carry: each goes through the matcher and the review.
+MAX_TITLES = 500
+MAX_RESOLUTIONS = MAX_TITLES
 DEFAULT_TZ = "Europe/Paris"
 
 
@@ -92,7 +95,10 @@ def _plan(athlete: Athlete, raw: Any) -> mapping.Plan:
         tz = ZoneInfo(athlete.timezone)
     except (ZoneInfoNotFoundError, ValueError):
         tz = ZoneInfo(DEFAULT_TZ)
-    return mapping.plan(export, tz, athlete.language)
+    plan = mapping.plan(export, tz, athlete.language)
+    if len(plan.exercises) > MAX_TITLES:
+        raise _refused(status.HTTP_422_UNPROCESSABLE_CONTENT, "too_many_exercises")
+    return plan
 
 
 def _report(plan: mapping.Plan, new: list[mapping.PlannedWorkout]) -> list[dict[str, Any]]:
