@@ -280,6 +280,42 @@ def test_program_rows_and_session_links_come_through(me):
     assert later["reference_maxes"] == []  # not part of a Program
 
 
+def test_a_competition_and_its_attempts_come_through(me):
+    wid, bid, sid = new_id(), new_id(), new_id()
+    body = {
+        "started_at": at(0),
+        "updated_at": at(0),
+        "ruleset": "final_rep",
+        "competition_name": "Open de test",
+        "competition_date": "2026-05-09",
+        "weigh_in_kg": 70.5,
+    }
+    assert me.put(f"/api/workouts/{wid}", json=body).status_code == 200
+    blk = {"workout_id": wid, "position": 0, "exercise_id": SQUAT["id"], "updated_at": at(0)}
+    assert me.put(f"/api/workout-blocks/{bid}", json=blk).status_code == 200
+    attempt = {
+        "block_id": bid,
+        "exercise_id": SQUAT["id"],
+        "position": 0,
+        "set_type": "attempt",
+        "reps": 1,
+        "load_kg": 120,
+        "attempt_result": "good",
+        "done_at": at(1),
+        "updated_at": at(1),
+    }
+    assert me.put(f"/api/workout-sets/{sid}", json=attempt).status_code == 200
+    changes = pull(me)["changes"]
+    [workout] = changes["workouts"]
+    assert (workout["ruleset"], workout["competition_name"], workout["weigh_in_kg"]) == (
+        "final_rep",
+        "Open de test",
+        70.5,
+    )
+    [row] = changes["workout_sets"]
+    assert (row["set_type"], row["attempt_result"]) == ("attempt", "good")
+
+
 def test_cross_athlete_rows_never_come_through(me, other):
     log_one(other)
     mine = log_one(me)

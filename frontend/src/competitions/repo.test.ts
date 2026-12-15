@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { LocalDb } from "../db/local";
 import { addAttemptPlan, createProgram, updateAttemptPlan } from "../programs/repo";
 import {
+  addBlock,
   latestWeighIn,
   loadWorkout,
   previousCompetitionBests,
@@ -69,6 +70,11 @@ describe("startCompetition", () => {
     ]);
   });
 
+  it("refuses a federation it does not know", async () => {
+    await expect(startCompetition(db, { ...meet, ruleset: "ipf" as never }, now())).rejects.toThrow();
+    expect(await db.workouts.count()).toBe(0);
+  });
+
   it("queues every row for the server", async () => {
     const w = await startCompetition(db, meet, now());
     const stores = (await db.outbox.toArray()).map((e) => e.store);
@@ -94,6 +100,13 @@ describe("setAttemptResult", () => {
     expect(judged).toMatchObject({ attempt_result: "good", bodyweight_kg: 81.5, load_kg: 40 });
     expect(judged.done_at).not.toBeNull();
     expect((await db.outbox.get(`workoutSets/${attempt.id}`))).toBeDefined();
+  });
+
+  it("judges only Attempts", async () => {
+    const w = await startWorkout(db, now());
+    const blk = await addBlock(db, w.id, SQUAT, now(), { sets: 1 });
+    const [set] = (await loadWorkout(db, w.id))!.blocks.find((b) => b.block.id === blk.id)!.sets;
+    await expect(setAttemptResult(db, set!.id, "good", "external", now())).rejects.toThrow();
   });
 
   it("takes no bodyweight for a barbell lift, and can be changed or cleared", async () => {
@@ -125,13 +138,21 @@ describe("previousCompetitionBests", () => {
     await setAttemptResult(db, squat[0]!.id, "good", "external", now());
     await updateSet(db, squat[1]!.id, { load_kg: 150 }, now());
     await setAttemptResult(db, squat[1]!.id, "no", "external", now());
+    await updateSet(db, squat[2]!.id, { load_kg: 135 }, now());
+    await setAttemptResult(db, squat[2]!.id, "good", "external", now());
+    const dip = (await loadWorkout(db, first.id))!.blocks[2]!.sets;
+    await setAttemptResult(db, dip[0]!.id, "good", "weighted_bodyweight", now()); // no load typed: 0 kg
+    await updateSet(db, dip[1]!.id, { load_kg: 60, uncounted: true }, now());
+    await setAttemptResult(db, dip[1]!.id, "good", "weighted_bodyweight", now());
     await startWorkout(db, now()); // a training Workout has no Attempts
     const second = await startCompetition(db, meet, now());
     const bests = await previousCompetitionBests(db, second.id);
     expect(bests.get(SQUAT)).toBe(140);
-    expect(bests.has(DIP)).toBe(false);
+    expect(bests.get(DIP)).toBe(0); // the Uncounted 60 kg never counts
     // The Competition itself never counts against its own Attempts.
     expect((await previousCompetitionBests(db, first.id)).size).toBe(0);
+    // An unknown Workout compares with every Competition.
+    expect((await previousCompetitionBests(db, "gone")).get(SQUAT)).toBe(140);
   });
 });
 

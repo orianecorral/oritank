@@ -101,6 +101,9 @@ describe("attemptPlanFor", () => {
     expect(attemptPlanFor(plans, [PULL_UP, CHIN_UP])?.exercise_id).toBe(CHIN_UP);
     expect(attemptPlanFor(plans, [DIP])).toBeUndefined();
     expect(attemptPlanFor([plan(SQUAT, 0, [1, 2, 3], { deleted_at: AT })], [SQUAT])).toBeUndefined();
+    // Two rows for one lift: the first in the plan's order.
+    const two = [plan(CHIN_UP, 3, [1, 2, 3], { id: "late" }), plan(PULL_UP, 2, [1, 2, 3], { id: "early" })];
+    expect(attemptPlanFor(two, [PULL_UP, CHIN_UP])?.id).toBe("early");
   });
 });
 
@@ -124,5 +127,11 @@ describe("newCompetitionPrs", () => {
   it("makes a first Good Lift a Competition PR; an Uncounted one never", () => {
     const sets = [attempt(MU, 0, 5, "good"), attempt(DIP, 0, 40, "good", { uncounted: true })];
     expect([...newCompetitionPrs(sets, new Map())]).toEqual([`${MU}-0`]);
+  });
+
+  it("reads a Good Lift without a load as 0 kg", () => {
+    const sets = [attempt(MU, 0, 0, "good", { load_kg: null }), attempt(MU, 1, 2.5, "good"), attempt(MU, 2, 0, "good", { load_kg: null })];
+    expect([...newCompetitionPrs(sets, new Map([[MU, 0]]))]).toEqual([`${MU}-1`]);
+    expect([...newCompetitionPrs([sets[0]!], new Map([[MU, 0]]))]).toEqual([]);
   });
 });

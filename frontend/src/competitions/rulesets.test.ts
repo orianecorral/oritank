@@ -63,23 +63,27 @@ describe("criterionText", () => {
     expect(criterionText(criterion!, "fr")).toBe("Critère de test");
     expect(criterionText(criterion!, "de")).toBe("Critère de test");
     expect(criterionText({ fr: "Seulement en français", en: "" }, "en")).toBe("Seulement en français");
+    expect(criterionText({ fr: "", en: "English only" }, "fr")).toBe("English only");
   });
 });
 
 describe("parseRulesets", () => {
-  it("drops an unknown federation and a criterion without text", () => {
+  it("drops an unknown federation and a criterion without text, and fills a missing language", () => {
     const parsed = parseRulesets({
       rulesets: [
         { id: "ipf", name: "IPF", lifts: [] },
         {
           id: "final_rep",
           name: "Final Rep",
-          lifts: [{ key: "squat", exercises: [{ key: "k", id: SQUAT }], criteria: [{ fr: " ", en: " " }] }],
+          lifts: [{ key: "squat", exercises: [{ key: "k", id: SQUAT }], criteria: [{ fr: " ", en: " " }, { en: "Only English" }, { fr: "Seulement français" }] }],
         },
       ],
     });
     expect(parsed.map((r) => r.id)).toEqual(["final_rep"]);
-    expect(parsed[0]!.lifts[0]!.criteria).toEqual([]);
+    expect(parsed[0]!.lifts[0]!.criteria).toEqual([
+      { fr: "", en: "Only English" },
+      { fr: "Seulement français", en: "" },
+    ]);
     expect(parsed[0]!.lifts[0]!.exerciseIds).toEqual([SQUAT]);
   });
 });
