@@ -32,7 +32,7 @@ async function seedLog() {
   await localDb.workoutBlocks.bulkPut([sq1, sq2, wp, sqOld]);
   await localDb.workoutSets.bulkPut([
     set(sq1, { load_kg: 90, reps: 5 }),
-    set(sq2, { load_kg: 100, reps: 5 }),
+    set(sq2, { load_kg: 105, reps: 5 }),
     set(sq2, { set_type: "warmup", load_kg: 60, reps: 5 }),
     set(wp, { load_kg: 20, reps: 5, bodyweight_kg: 80 }),
     set(sqOld, { load_kg: 80, reps: 5 }),
@@ -56,12 +56,12 @@ describe("Progress tab", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Progrès" })).toBeInTheDocument();
 
     const squat = await screen.findByRole("region", { name: "Squat" });
-    expect(within(squat).getByText("PR entraînement").nextSibling).toHaveTextContent("100 kg × 5");
+    expect(within(squat).getByText("PR entraînement").nextSibling).toHaveTextContent("105 kg × 5");
     expect(within(squat).getByText("PR compétition").nextSibling).toHaveTextContent("—");
-    expect(within(squat).getByText("e1RM").nextSibling).toHaveTextContent("116,7 kg");
+    expect(within(squat).getByText("e1RM").nextSibling).toHaveTextContent("122,5 kg");
     expect(within(squat).getByText("Max de référence").nextSibling).toHaveTextContent("120 kg");
-    // 100 kg ÷ the 80 kg Weigh-in nearest to the PR set.
-    expect(within(squat).getByText("PR entraînement").nextSibling).toHaveTextContent("×1,25 PDC");
+    // 105 kg ÷ the 80 kg Weigh-in nearest to the PR set.
+    expect(within(squat).getByText("PR entraînement").nextSibling).toHaveTextContent("×1,31 PDC");
     expect(within(squat).getByRole("img", { name: "e1RM de Squat sur 6 mois" })).toBeInTheDocument();
     expect(within(squat).getByRole("link", { name: "Squat" })).toHaveAttribute("href", "/exercises/sq");
 
@@ -77,7 +77,7 @@ describe("Progress tab", () => {
     await seedLog();
     renderApp("/progress");
     const total = await screen.findByRole("region", { name: "Total" });
-    expect(await within(total).findByText("153,3 kg")).toBeInTheDocument();
+    expect(await within(total).findByText("159,2 kg")).toBeInTheDocument();
     expect(within(total).getByText("Meilleur total réel").nextSibling).toHaveTextContent("—");
     expect(total).toHaveTextContent("Aucune fédération choisie");
   });
@@ -115,10 +115,10 @@ describe("Progress tab", () => {
     const b = block("b", "w", SQUAT.id);
     await localDb.workouts.put(w);
     await localDb.workoutBlocks.put(b);
-    await localDb.workoutSets.put(set(b, { load_kg: 100, reps: 1 }));
+    await localDb.workoutSets.put(set(b, { load_kg: 110, reps: 1 }));
     renderApp("/progress");
     expect(await screen.findByText("Sans e1RM : Weighted pull-up.")).toBeInTheDocument();
-    expect(within(card("Total")).getByText("100 kg")).toBeInTheDocument();
+    expect(within(card("Total")).getByText("110 kg")).toBeInTheDocument();
   });
 
   it("says when the catalog has no Competition Lift", async () => {
@@ -134,7 +134,7 @@ describe("Progress tab", () => {
     server.use(http.all("*/api/*", () => HttpResponse.error()));
     renderApp("/progress");
     const squat = await screen.findByRole("region", { name: "Squat" });
-    expect(within(squat).getByText("e1RM").nextSibling).toHaveTextContent("116,7 kg");
+    expect(within(squat).getByText("e1RM").nextSibling).toHaveTextContent("122,5 kg");
   });
 
   it("speaks English too", async () => {
@@ -143,7 +143,7 @@ describe("Progress tab", () => {
     await i18n.changeLanguage("en");
     renderApp("/progress");
     const squat = await screen.findByRole("region", { name: "Squat" });
-    expect(within(squat).getByText("Training PR").nextSibling).toHaveTextContent("×1.25 BW");
+    expect(within(squat).getByText("Training PR").nextSibling).toHaveTextContent("×1.31 BW");
     expect(screen.getByRole("button", { name: "6 months" })).toBeInTheDocument();
   });
 });
