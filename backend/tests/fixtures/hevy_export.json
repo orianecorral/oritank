@@ -1,0 +1,129 @@
+{
+  "_comment": "Invented test data in the shape of Hevy's API (GET /v1/workouts). No real workout, exercise or template.",
+  "page": 1,
+  "page_count": 1,
+  "workouts": [
+    {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "title": "Lower test day",
+      "description": "Invented description",
+      "routine_id": null,
+      "start_time": "2026-01-05T17:30:00+00:00",
+      "end_time": "2026-01-05T18:45:00+00:00",
+      "created_at": "2026-01-05T18:45:10+00:00",
+      "updated_at": "2026-01-05T18:45:10+00:00",
+      "media": [],
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Test Squat",
+          "notes": "Invented exercise note",
+          "exercise_template_id": "0000000A",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 40, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 80, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": 7, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 80, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": 8.5, "custom_metric": null},
+            {"index": 3, "type": "failure", "weight_kg": 70, "reps": 8, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 1,
+          "title": "Weighted Test Pull",
+          "notes": null,
+          "exercise_template_id": "0000000B",
+          "superset_id": 0,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 10, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "dropset", "weight_kg": 5, "reps": 4, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "dropset", "weight_kg": 0, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 2,
+          "title": "Test Row",
+          "notes": "",
+          "exercise_template_id": "0000000C",
+          "superset_id": 0,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 30, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 30, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a2",
+      "title": "Mixed test day",
+      "description": null,
+      "routine_id": "00000000-0000-4000-8000-0000000000f1",
+      "start_time": "2026-03-29T22:30:00+00:00",
+      "end_time": "2026-03-29T23:15:00+00:00",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Test Plank Hold",
+          "notes": null,
+          "exercise_template_id": "0000000D",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": null, "reps": null, "distance_meters": null, "duration_seconds": 60, "rpe": null},
+            {"index": 1, "type": "normal", "weight_kg": null, "reps": null, "distance_meters": null, "duration_seconds": 45, "rpe": 5}
+          ]
+        },
+        {
+          "index": 1,
+          "title": "Test Run",
+          "notes": null,
+          "exercise_template_id": "0000000E",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": null, "reps": null, "distance_meters": 2000, "duration_seconds": 600, "rpe": null}
+          ]
+        },
+        {
+          "index": 2,
+          "title": "Band Test Pull",
+          "notes": null,
+          "exercise_template_id": "0000000F",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 15, "reps": 6, "distance_meters": null, "duration_seconds": null, "rpe": null},
+            {"index": 1, "type": "mystery", "weight_kg": 15, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": null},
+            {"index": 2, "type": "normal", "weight_kg": null, "reps": null, "distance_meters": null, "duration_seconds": null, "rpe": null}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-0000000000a3",
+      "title": "Cardio only",
+      "description": null,
+      "start_time": "2026-04-01T06:00:00+00:00",
+      "end_time": "2026-04-01T06:30:00+00:00",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Test Run",
+          "notes": null,
+          "exercise_template_id": "0000000E",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": null, "reps": null, "distance_meters": 3000, "duration_seconds": 900, "rpe": null}
+          ]
+        }
+      ]
+    }
+  ],
+  "exercise_templates": [
+    {"id": "0000000A", "title": "Test Squat", "type": "weight_reps", "is_custom": false},
+    {"id": "0000000B", "title": "Weighted Test Pull", "type": "bodyweight_weighted", "is_custom": false},
+    {"id": "0000000C", "title": "Test Row", "type": "weight_reps", "is_custom": false},
+    {"id": "0000000D", "title": "Test Plank Hold", "type": "duration", "is_custom": false},
+    {"id": "0000000E", "title": "Test Run", "type": "distance_duration", "is_custom": false},
+    {"id": "0000000F", "title": "Band Test Pull", "type": "bodyweight_assisted", "is_custom": false}
+  ],
+  "routines": [
+    {"id": "00000000-0000-4000-8000-0000000000f1", "title": "Invented routine", "exercises": []}
+  ]
+}
