@@ -137,6 +137,8 @@ export type LoadKindRow = {
   current: LoadKind | null;
   /** What Hevy's exercise type points to, when it says and differs from `current`. */
   hint: LoadKind | null;
+  /** What the step starts on: the current load kind, else Hevy's, else external. */
+  initial: LoadKind;
 };
 
 /**
@@ -153,10 +155,11 @@ export function loadKindRows(
     const id = resolutions[info.title];
     if (!id) continue;
     const current = catalog.get(id)?.load_kind ?? null;
-    const row = rows.get(id) ?? { exerciseId: id, titles: [], current, hint: null };
+    const row = rows.get(id) ?? { exerciseId: id, titles: [], current, hint: null, initial: current ?? "external" };
     row.titles.push(info.title);
     if (row.hint === null && info.suggested_load_kind && info.suggested_load_kind !== current) {
       row.hint = info.suggested_load_kind;
+      if (current === null) row.initial = info.suggested_load_kind;
     }
     rows.set(id, row);
   }

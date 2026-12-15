@@ -78,12 +78,21 @@ describe("load kinds", () => {
       { title: "Other Pull", hevy_type: null, suggested_load_kind: null, sets: 1, workouts: 1 },
       { title: "Unresolved", hevy_type: null, suggested_load_kind: "timed" as const, sets: 1, workouts: 1 },
       { title: "Missing", hevy_type: null, suggested_load_kind: null, sets: 1, workouts: 1 },
+      { title: "Ghost", hevy_type: "duration", suggested_load_kind: "timed" as const, sets: 1, workouts: 1 },
     ];
-    const rows = loadKindRows(exercises, { "Test Squat": "sq", "Weighted Test Pull": "sj", "Other Pull": "sj", Missing: "gone" }, catalog);
+    const rows = loadKindRows(exercises, { "Test Squat": "sq", "Weighted Test Pull": "sj", "Other Pull": "sj", Missing: "gone", Ghost: "ghost" }, catalog);
     expect(rows).toEqual([
-      { exerciseId: "sq", titles: ["Test Squat"], current: "external", hint: null },
-      { exerciseId: "sj", titles: ["Weighted Test Pull", "Other Pull"], current: "bodyweight", hint: "weighted_bodyweight" },
-      { exerciseId: "gone", titles: ["Missing"], current: null, hint: null },
+      { exerciseId: "sq", titles: ["Test Squat"], current: "external", hint: null, initial: "external" },
+      {
+        exerciseId: "sj",
+        titles: ["Weighted Test Pull", "Other Pull"],
+        current: "bodyweight",
+        hint: "weighted_bodyweight",
+        initial: "bodyweight",
+      },
+      { exerciseId: "gone", titles: ["Missing"], current: null, hint: null, initial: "external" },
+      // Missing from the cached catalog: Hevy's hint is the starting point.
+      { exerciseId: "ghost", titles: ["Ghost"], current: null, hint: "timed", initial: "timed" },
     ]);
   });
 

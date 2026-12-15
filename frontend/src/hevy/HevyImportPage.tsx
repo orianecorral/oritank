@@ -87,7 +87,7 @@ function Confirm({
   const { t, i18n } = useTranslation();
   const day = useDay();
   const [kinds, setKinds] = useState<Record<string, LoadKind>>(() =>
-    Object.fromEntries(rows.map((r) => [r.exerciseId, r.current ?? r.hint ?? "external"])),
+    Object.fromEntries(rows.map((r) => [r.exerciseId, r.initial])),
   );
   const [text, setText] = useState("");
   const [invalid, setInvalid] = useState(false);

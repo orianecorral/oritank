@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -135,6 +135,24 @@ describe("Hevy history import", () => {
     expect(screen.queryByRole("heading", { name: "Exercices à vérifier" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Choisir un autre fichier" }));
     expect(await screen.findByLabelText("Fichier .json")).toBeInTheDocument();
+  });
+
+  it("shows that it is reading, and ignores an empty pick", async () => {
+    let release = () => {};
+    server.use(
+      http.post("*/api/hevy/preview", async () => {
+        await new Promise<void>((resolve) => (release = resolve));
+        return HttpResponse.json(hevyPreview());
+      }),
+    );
+    renderApp("/workout/import-hevy");
+    const input = await screen.findByLabelText("Fichier .json");
+    fireEvent.change(input, { target: { files: [] } });
+    expect(screen.queryByText("Lecture du fichier…")).not.toBeInTheDocument();
+    fireEvent.change(input, { target: { files: [jsonFile()] } });
+    expect(await screen.findByText("Lecture du fichier…")).toBeInTheDocument();
+    release();
+    expect(await screen.findByText(/^2 nouvelles séances, du/)).toBeInTheDocument();
   });
 
   it("refuses a file that is not JSON without sending it", async () => {
