@@ -597,6 +597,7 @@
       "prescribed": "Prescribed and done",
       "setsDone": "{{name}}: {{done}} of {{prescribed}} sets done",
       "asWritten": "as written"
+    }
   },
   "hevy": {
     "title": "Import Hevy history",

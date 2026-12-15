@@ -597,6 +597,7 @@
       "prescribed": "Prévu et fait",
       "setsDone": "{{name}} : {{done}} séries faites sur {{prescribed}} prévues",
       "asWritten": "comme prévu"
+    }
   },
   "hevy": {
     "title": "Importer l'historique Hevy",
