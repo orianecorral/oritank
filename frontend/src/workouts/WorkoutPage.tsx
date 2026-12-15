@@ -2,6 +2,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
+import { CompetitionLifts } from "../competitions/CompetitionLifts";
+import { isCompetition } from "../competitions/logic";
+import { rulesetById } from "../competitions/rulesets";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
 import { WorkoutSummary } from "../progress/WorkoutSummary";
@@ -24,7 +27,7 @@ import type { WorkoutBlock, WorkoutSet } from "./types";
 /**
  * One Workout as a vertical timeline of blocks (layout D): Exercises, Supersets and EMOMs. The
  * open block is a logbook table (or the EMOM clock); the others are chips. Finishing a block
- * opens the next one.
+ * opens the next one. A Competition (#39) shows its lifts' Attempts instead.
  */
 export function WorkoutPage() {
   const { workoutId = "" } = useParams();
@@ -140,13 +143,20 @@ export function WorkoutPage() {
       .filter(({ set }) => set.drop_step === 0)
       .map(({ set, number }) => ({
       set,
-      label: t("videos.setOption", { name, n: number, side: set.side ? ` ${t(`workout.side.${set.side}`)}` : "" }),
+      label:
+        set.set_type === "attempt"
+          ? t("competition.attemptOption", { name, n: t(`competition.attempt_${set.position}`) })
+          : t("videos.setOption", { name, n: number, side: set.side ? ` ${t(`workout.side.${set.side}`)}` : "" }),
     }));
   });
 
   const started = new Intl.DateTimeFormat(i18n.language, { dateStyle: "full", timeStyle: "short" }).format(
     new Date(workout.started_at),
   );
+  const competition = isCompetition(workout);
+  const meetDate = workout.competition_date
+    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${workout.competition_date}T00:00:00Z`))
+    : "";
 
   return (
     <section className="flex flex-col gap-4 pt-2">
@@ -154,16 +164,31 @@ export function WorkoutPage() {
         <Link to="/workout" className="text-sm text-muted">
           {t("workout.back")}
         </Link>
-        <h1 className="text-2xl font-bold first-letter:uppercase">{started}</h1>
+        <h1 className="text-2xl font-bold first-letter:uppercase">{competition ? workout.competition_name : started}</h1>
         <p className="text-sm text-muted">
           {workout.finished_at ? t("workout.finished") : t("workout.inProgress")}
-          {bodyweight !== null && ` · ${t("workout.bodyweightNow", { kg: formatNumber(bodyweight, i18n.language) })}`}
+          {competition
+            ? ` · ${t("competition.summary", {
+                federation: rulesetById(workout.ruleset)?.name ?? "",
+                date: meetDate,
+                kg: formatNumber(workout.weigh_in_kg ?? 0, i18n.language),
+              })}`
+            : bodyweight !== null && ` · ${t("workout.bodyweightNow", { kg: formatNumber(bodyweight, i18n.language) })}`}
         </p>
       </div>
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
 
-      {blocks.length === 0 ? (
+      {competition ? (
+        <CompetitionLifts
+          workout={workout}
+          blocks={blocks}
+          exercises={exercises}
+          clips={clips}
+          write={write}
+          openVideos={(set) => setVideoSet(set.id)}
+        />
+      ) : blocks.length === 0 ? (
         <p className="text-muted">{t("workout.noExercises")}</p>
       ) : (
         <ol aria-label={t("workout.timeline")} className="relative before:absolute before:top-2 before:bottom-2 before:left-[6px] before:w-0.5 before:bg-border">
@@ -231,8 +256,12 @@ export function WorkoutPage() {
         <VideoSheet setId={videoSet} options={setOptions} clips={clips} onClose={() => setVideoSet(null)} />
       )}
 
-      <ExercisePicker onPick={(exercise) => void add(exercise)} />
-      <GroupBuilder onCreate={(kind, ids, minutes) => void addGroup(kind, ids, minutes)} />
+      {!competition && (
+        <>
+          <ExercisePicker onPick={(exercise) => void add(exercise)} />
+          <GroupBuilder onCreate={(kind, ids, minutes) => void addGroup(kind, ids, minutes)} />
+        </>
+      )}
 
       <div className="flex flex-col gap-2 pt-2">
         <button type="button" className="btn-primary" onClick={() => void finish()}>

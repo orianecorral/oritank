@@ -1,11 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
+import { rulesetById } from "../competitions/rulesets";
 import { localDb } from "../db/local";
 import { useExerciseLookup, useLogWrite, useWorkoutList } from "./hooks";
 import { startWorkout } from "./repo";
 import { WeighInCard } from "./WeighInCard";
 
-/** The Workout tab: the Weigh-in, a button to start an empty Workout, and past Workouts. */
+/**
+ * The Workout tab: the Weigh-in, buttons to start an empty Workout or a Competition, and past
+ * Workouts (a Competition shows its name and federation).
+ */
 export function WorkoutTab() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -26,6 +30,9 @@ export function WorkoutTab() {
       <button type="button" className="btn-primary" onClick={() => void start()}>
         {t("workout.start")}
       </button>
+      <Link to="/workout/new-competition" className="btn-secondary flex items-center justify-center">
+        {t("competition.new")}
+      </Link>
       <Link to="/workout/import-hevy" className="text-sm text-accent underline">
         {t("workout.importHevy")}
       </Link>
@@ -37,7 +44,9 @@ export function WorkoutTab() {
             <li key={workout.id}>
               <Link to={`/workout/${workout.id}`} className="flex flex-col gap-0.5 py-3">
                 <span className="font-semibold first-letter:uppercase">
-                  {dateFormat.format(new Date(workout.started_at))}
+                  {workout.ruleset !== null
+                    ? t("competition.listed", { name: workout.competition_name, federation: rulesetById(workout.ruleset)?.name ?? "" })
+                    : dateFormat.format(new Date(workout.started_at))}
                 </span>
                 <span className="text-sm text-muted first-letter:uppercase">
                   {exerciseIds.length === 0
