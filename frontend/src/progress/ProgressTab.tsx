@@ -58,6 +58,7 @@ export function ProgressTab() {
     const start = rangeStart(range, now);
     const cards = lifts.map((e) => exerciseCard(e, snapshot.data, now));
     return {
+      liftIds: snapshot.liftIds,
       cards,
       estimated: estimatedTotal(cards, snapshot.liftIds),
       real: bestRealTotal(snapshot.data.competitions, lookup, snapshot.liftIds),
@@ -66,7 +67,7 @@ export function ProgressTab() {
     };
   }, [snapshot, lifts, lookup, range]);
 
-  if (!view || !snapshot) return <p className="pt-2 text-muted">{t("common.loading")}</p>;
+  if (!view) return <p className="pt-2 text-muted">{t("common.loading")}</p>;
   const nameOf = (id: string) => lookup.get(id)?.name ?? t("workout.unknownExercise");
 
   return (
@@ -89,7 +90,7 @@ export function ProgressTab() {
           </Row>
         </dl>
         {view.real && <p className="text-xs text-muted">{t("progress.total.realOn", { date: showDate(view.real.date, language) })}</p>}
-        {snapshot.liftIds === null && <p className="text-xs text-muted">{t("progress.total.noFederation")}</p>}
+        {view.liftIds === null && <p className="text-xs text-muted">{t("progress.total.noFederation")}</p>}
         {view.estimated && view.estimated.missing.length > 0 && (
           <p className="text-xs text-muted">{t("progress.total.missing", { names: view.estimated.missing.map(nameOf).join(", ") })}</p>
         )}

@@ -60,6 +60,12 @@ describe("Progress with Competitions (#39 seams)", () => {
     expect(total).not.toHaveTextContent("Aucune fédération");
   });
 
+  it("names a federation lift missing from the catalog", async () => {
+    seams.lifts = [SQUAT.id, "not-in-catalog"];
+    renderApp("/progress");
+    expect(await screen.findByText("Sans e1RM : Exercice inconnu.")).toBeInTheDocument();
+  });
+
   it("fills the Competition column of the rep-max table", async () => {
     renderApp(`/exercises/${SQUAT.id}`);
     const table = await screen.findByRole("table", { name: "Records de 1 à 10 répétitions" });

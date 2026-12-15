@@ -121,6 +121,16 @@ describe("Progress tab", () => {
     expect(within(card("Total")).getByText("110 kg")).toBeInTheDocument();
   });
 
+  it("counts sets of an Exercise with no Tag under their own row", async () => {
+    const w = workout("w", daysAgo(3).toISOString());
+    const b = block("b", "w", "not-in-catalog");
+    await localDb.workouts.put(w);
+    await localDb.workoutBlocks.put(b);
+    await localDb.workoutSets.put(set(b, { load_kg: 20, reps: 8 }));
+    renderApp("/progress");
+    expect(await screen.findByRole("img", { name: "Sans tag : 1 série sur la période" })).toBeInTheDocument();
+  });
+
   it("says when the catalog has no Competition Lift", async () => {
     await localDb.catalogExercises.clear();
     backend.catalog = { version: "v2", attribution: null, exercises: [] };
