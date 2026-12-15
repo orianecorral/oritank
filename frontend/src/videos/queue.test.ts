@@ -1,3 +1,4 @@
+import "../test/nodeBlobs";
 import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalDb } from "../db/local";

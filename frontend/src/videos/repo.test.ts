@@ -1,3 +1,4 @@
+import "../test/nodeBlobs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { LocalDb } from "../db/local";
 import { addBlock, deleteBlock, deleteSet, deleteWorkout, liveSets, setPerSide, startWorkout } from "../workouts/repo";

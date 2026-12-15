@@ -1,3 +1,4 @@
+import "../test/nodeBlobs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalDb } from "../db/local";
 import { fakeSync } from "../test/fakeSync";
