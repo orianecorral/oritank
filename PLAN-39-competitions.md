@@ -42,7 +42,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 - Exercises are named by seed key and turned into the seed's deterministic UUIDs (a backend test checks every key exists and is a Competition Lift; the phone resolves keys with the same uuid5).
 - A lift slot may hold several Exercises (pull-up **or** chin-up for "Pull").
 - `criteria` is a list of `{fr, en}` items. Empty → the Sheet shows "criteria to come" for that federation. **No criteria text is written in this PR.**
-- The phone bundles the file (works offline); the server reads the same file for the `ruleset` allow-list.
+- The phone bundles the file (works offline); the server keeps the federation ids as an allow-list, tested against the file.
 
 ## Pure rules
 
@@ -59,7 +59,6 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 - `PUT /api/workouts/{id}` accepts the Competition fields (validation above, unknown ruleset 422, `program_id` 404 if not the Athlete's).
 - `PUT /api/workout-sets/{id}` accepts `set_type: "attempt"` and `attempt_result`, with the rules above.
 - `GET /api/workouts[/{id}]` returns the new fields.
-- `GET /api/rulesets`: the file as JSON with Exercise UUIDs resolved (for the desktop and tests; the phone uses its bundled copy).
 
 ## Phone
 
@@ -73,7 +72,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 
 ## Steps (failing test first, then code; commit when green)
 
-1. [ ] Rulesets file + Python loader (`oritank.rulesets`) + `GET /api/rulesets`; test keys resolve to seeded Competition Lifts.
+1. [x] Rulesets file + `oritank.rulesets.RULESETS` (the federation allow-list); a test keeps it in step with the file and checks every key is a seeded Competition Lift. No `GET /api/rulesets`: the desktop runs the same PWA with the bundled file.
 2. [ ] Model columns + migration `0010_competitions`; drift check and round trip.
 3. [ ] Workout and set API: Competition fields, attempts, validation, cross-athlete `program_id` 404.
 4. [ ] `competition_total` in both training-math twins + shared vectors.
@@ -84,7 +83,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 9. [ ] Playwright `e2e/competition.spec.ts` (offline): log a Competition, see the Total and PRs.
 10. [ ] Security pass (cross-athlete 404s, validation), coverage pass, READMEs, PR.
 
-## Decisions to confirm (hard to reverse)
+## Decisions (accepted by the user, 2026-12-15, all as recommended)
 
 - **C1 Storage:** a Competition is a Workout with Competition columns; an Attempt is a `workout_sets` row (`set_type` "attempt" + `attempt_result`). Alternative: separate `competitions` / `attempts` tables.
 - **C2 PRs:** Good Lifts feed the Competition PR and e1RM, never Training PRs; No Lifts count for nothing (already in training-math).

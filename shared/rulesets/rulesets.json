@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "_about": "Final Rep and FNSL Rulesets: each federation's Competition Lifts, in meet order. A lift names the seeded Exercises that may fill it by seed key (oritank:<slug>), so Pull takes a pull-up or a chin-up. The criteria lists are filled by issue #38, in oritank's own words and never copied from a rulebook; each item is {\"fr\": \"...\", \"en\": \"...\"}. An empty list shows a placeholder on the Exercise Sheet.",
+  "rulesets": [
+    {
+      "id": "final_rep",
+      "name": "Final Rep",
+      "lifts": [
+        { "key": "muscle_up", "exercises": ["oritank:muscle-up"], "criteria": [] },
+        { "key": "pull", "exercises": ["oritank:weighted-pull-up", "oritank:weighted-chin-up"], "criteria": [] },
+        { "key": "dip", "exercises": ["oritank:weighted-dip"], "criteria": [] },
+        { "key": "squat", "exercises": ["oritank:squat"], "criteria": [] }
+      ]
+    },
+    {
+      "id": "fnsl",
+      "name": "FNSL",
+      "lifts": [
+        { "key": "muscle_up", "exercises": ["oritank:muscle-up"], "criteria": [] },
+        { "key": "pull", "exercises": ["oritank:weighted-pull-up", "oritank:weighted-chin-up"], "criteria": [] },
+        { "key": "dip", "exercises": ["oritank:weighted-dip"], "criteria": [] },
+        { "key": "squat", "exercises": ["oritank:squat"], "criteria": [] }
+      ]
+    }
+  ]
+}
