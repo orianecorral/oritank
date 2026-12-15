@@ -112,13 +112,13 @@ A recorded bodyweight with its date. Each **Workout** uses the most recent Weigh
 _Avoid_: Bodyweight entry
 
 **Drop Set**:
-A single set in which the load is lowered step by step without rest, used for volume.
+A single set in which the load is lowered step by step without rest, used for volume. Only its first step counts for **Training PRs** and e1RM.
 
 **Superset**:
-Two **Exercises** performed back to back as one unit within a **Session** or **Workout**.
+Two or more **Exercises** performed back to back as one unit within a **Session** or **Workout**, round by round. Each Exercise's sets count for its own **Training PRs**.
 
 **EMOM**:
-A timed block where a set starts at the top of every minute for a fixed number of minutes.
+A timed block where a set starts at the top of every minute for a fixed number of minutes, alternating its **Exercises** if it has several. Each minute is done, missed or blank; the clock never marks one on its own.
 _Avoid_: Interval (too general)
 
 **Variation**:

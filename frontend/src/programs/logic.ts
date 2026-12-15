@@ -7,6 +7,7 @@
  */
 import type { LoadKind } from "../catalog/types";
 import { personalRecords } from "../lib/training-math";
+import { toLoggedSets } from "../workouts/groups";
 import type { LoadedBlock } from "../workouts/repo";
 import type { Workout, WorkoutSet } from "../workouts/types";
 import type { Prescription, ProgramSession } from "./types";
@@ -73,21 +74,8 @@ export function suggestReferenceMax(
   sets: readonly WorkoutSet[],
 ): number | null {
   if (kind === "timed" || kind === "bodyweight") return null;
-  const counted = sets
-    .filter((s) => s.done_at !== null)
-    .map((s) => ({
-      id: s.id,
-      exercise_id: exerciseId, // merged-away ids count for the kept Exercise
-      set_type: s.set_type,
-      load_kg: s.load_kg ?? 0,
-      bodyweight_kg: s.bodyweight_kg,
-      reps: s.reps,
-      rpe: s.rpe,
-      uncounted: s.uncounted,
-      side: s.side,
-      pair_key: `${s.block_id}:${s.position}`,
-    }));
-  const best = personalRecords(exerciseId, kind, counted).best_e1rm;
+  // Merged-away ids count for the kept Exercise; pairs fold, Drop Sets count their first step.
+  const best = personalRecords(exerciseId, kind, toLoggedSets(sets, exerciseId)).best_e1rm;
   return best ? roundToStep(best.load_kg, loadStep) : null;
 }
 

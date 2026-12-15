@@ -129,12 +129,14 @@
     "setType": {
       "working": "working",
       "warmup": "warm-up",
-      "amrap": "AMRAP"
+      "amrap": "AMRAP",
+      "drop": "drop set"
     },
     "setTypeShort": {
       "working": "S",
       "warmup": "W",
-      "amrap": "AMRAP"
+      "amrap": "AMRAP",
+      "drop": "D"
     },
     "table": {
       "set": "Set",
@@ -161,6 +163,58 @@
     "target": {
       "line": "Target: {{target}}",
       "cell": "target {{value}}"
+    },
+    "drop": {
+      "stepOf": "{{label}} step {{step}}",
+      "addStep": "+ Step",
+      "addStepOf": "Add a step to set {{label}}",
+      "steps": "{{count}} steps"
+    },
+    "group": {
+      "superset": "Superset",
+      "emom": "EMOM · {{minutes}} min",
+      "member": "{{letter}} · {{name}}",
+      "addRound": "+ Round",
+      "delete": "Remove",
+      "confirmDelete": "Confirm",
+      "chips": "Rounds of the superset"
+    },
+    "emom": {
+      "minute": "Minute {{minute}} / {{minutes}}",
+      "clock": "Time left in the minute",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "markDone": "Minute {{minute}} done ✓",
+      "alreadyDone": "Minute {{minute}} ✓",
+      "finished": "EMOM finished",
+      "never": "The clock never logs on its own: tap a minute when it is done.",
+      "minutes": "Minutes",
+      "state": {
+        "done": "done",
+        "missed": "missed",
+        "blank": "blank"
+      },
+      "minuteOf": "Minute {{minute}}, {{name}}: {{state}}. Tap to change.",
+      "loadOf": "Load minute {{minute}}",
+      "repsOf": "Reps minute {{minute}}",
+      "chips": "Minutes of the EMOM"
+    },
+    "builder": {
+      "open": "+ Superset or EMOM",
+      "title": "New superset or EMOM",
+      "kind": "Kind",
+      "superset": "Superset",
+      "emom": "EMOM",
+      "picked": "Exercises",
+      "none": "Pick exercises below.",
+      "remove": "Remove {{name}}",
+      "minutes": "Length (minutes)",
+      "create": "Add",
+      "cancel": "Cancel",
+      "needTwo": "A superset needs at least two exercises.",
+      "needMinutes": "An EMOM needs an exercise and 1 to 120 minutes.",
+      "pick": "Add an exercise to it"
     }
   },
   "sheet": {

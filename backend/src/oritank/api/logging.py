@@ -12,7 +12,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy import select
 
 from oritank.api.deps import CurrentAthlete, Db
@@ -31,6 +31,8 @@ MAX_LOAD_KG = 1000.0
 MAX_BODYWEIGHT_KG = 500.0
 MAX_DURATION_S = 86_400.0
 MAX_POSITION = 9_999
+MAX_EMOM_MINUTES = 120
+MAX_DROP_STEP = 19
 
 Bodyweight = Annotated[float, Field(gt=0, le=MAX_BODYWEIGHT_KG)]
 
@@ -105,10 +107,21 @@ class WorkoutOut(_Out):
 class BlockBody(_Body):
     workout_id: uuid.UUID
     position: int = Field(ge=0, le=MAX_POSITION)
-    kind: Literal["exercise"] = "exercise"
+    kind: Literal["exercise", "superset", "emom"] = "exercise"
     exercise_id: uuid.UUID
     per_side: bool = False
     prescription_id: uuid.UUID | None = None
+    group_id: uuid.UUID | None = None
+    emom_minutes: int | None = Field(default=None, ge=1, le=MAX_EMOM_MINUTES)
+
+    @model_validator(mode="after")
+    def group_matches_kind(self) -> "BlockBody":
+        # A Superset or EMOM is a group of blocks (#30, D1); an EMOM also has a length.
+        if (self.group_id is not None) != (self.kind != "exercise"):
+            raise ValueError("a Superset or EMOM block has a group; a lone block has none")
+        if (self.emom_minutes is not None) != (self.kind == "emom"):
+            raise ValueError("an EMOM block has a length in minutes; other blocks have none")
+        return self
 
 
 class SetBody(_Body):
@@ -116,7 +129,7 @@ class SetBody(_Body):
     exercise_id: uuid.UUID
     position: int = Field(ge=0, le=MAX_POSITION)
     side: Literal["left", "right"] | None = None
-    set_type: Literal["warmup", "working", "amrap"] = "working"
+    set_type: Literal["warmup", "working", "amrap", "drop"] = "working"
     load_kg: float | None = Field(default=None, ge=0, le=MAX_LOAD_KG)
     reps: int | None = Field(default=None, ge=0, le=999)
     duration_s: float | None = Field(default=None, ge=0, le=MAX_DURATION_S)
@@ -124,6 +137,16 @@ class SetBody(_Body):
     uncounted: bool = False
     done_at: AwareDatetime | None = None
     bodyweight_kg: Bodyweight | None = None
+    drop_step: int = Field(default=0, ge=0, le=MAX_DROP_STEP)
+    missed: bool = False
+
+    @model_validator(mode="after")
+    def steps_and_missed(self) -> "SetBody":
+        if self.drop_step > 0 and self.set_type != "drop":
+            raise ValueError("only a Drop Set has load steps after the first")
+        if self.missed and self.done_at is not None:
+            raise ValueError("an EMOM minute is done or missed, not both")
+        return self
 
     @field_validator("rpe")
     @classmethod
@@ -146,6 +169,8 @@ class SetOut(_Out):
     uncounted: bool
     done_at: datetime | None
     bodyweight_kg: float | None
+    drop_step: int
+    missed: bool
 
 
 class BlockOut(_Out):
@@ -155,6 +180,8 @@ class BlockOut(_Out):
     exercise_id: uuid.UUID
     per_side: bool
     prescription_id: uuid.UUID | None
+    group_id: uuid.UUID | None
+    emom_minutes: int | None
 
 
 class NestedBlockOut(BlockOut):
@@ -188,7 +215,12 @@ def get_workout(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> WorkoutDe
     sets = db.scalars(
         scoped(select(WorkoutSet), WorkoutSet, athlete)
         .where(WorkoutSet.block_id.in_([b.id for b in blocks]))
-        .order_by(WorkoutSet.position, WorkoutSet.side.nulls_first(), WorkoutSet.created_at)
+        .order_by(
+            WorkoutSet.position,
+            WorkoutSet.side.nulls_first(),
+            WorkoutSet.drop_step,
+            WorkoutSet.created_at,
+        )
     ).all()
     by_block: dict[uuid.UUID, list[SetOut]] = {b.id: [] for b in blocks}
     for s in sets:
@@ -265,7 +297,7 @@ def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -
     # still name the merged-away id, and its block may predate the merge: compare kept ids.
     body.exercise_id = personal.resolve(db, athlete, body.exercise_id)
     kept_block = personal.resolve(db, athlete, block.exercise_id)
-    if block.kind == "exercise" and kept_block != body.exercise_id:
+    if kept_block != body.exercise_id:  # a grouped block is one Exercise too (#30, D1)
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "the set's Exercise is not its block's"
         )

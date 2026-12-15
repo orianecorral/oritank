@@ -90,6 +90,13 @@ The phone writes to Dexie first; these per-row routes are what sync (#31) sends.
   `training_math.pair_sides` folds a pair into its weaker side before PRs and e1RM.
 - `bodyweight_kg` on a set is a snapshot of the latest Weigh-in taken at the ✓, for weighted
   bodyweight and assisted Exercises; later Weigh-ins never change it.
+- A block is always one Exercise. A Superset or an EMOM (#30) is a group of blocks sharing a
+  `group_id`, `kind` "superset" or "emom"; an EMOM block also carries `emom_minutes` (1–120).
+  A lone block has `kind` "exercise" and no group. Minute *m* of an EMOM of *k* blocks is block
+  `(m − 1) mod k`, set `position` `(m − 1) // k`; every minute's rows exist from the start.
+- A Drop Set is one row per load step at the same `position` and `side`: `set_type` "drop",
+  `drop_step` 0–19. Only step 0 counts for PRs and e1RM. An EMOM minute is done (`done_at`),
+  `missed`, or blank (neither); a row cannot be both done and missed.
 - The shared rules live in `oritank.workouts.sync`; reuse them for new synced tables.
 
 ## Sync pull (`GET /api/sync/changes`, issue #31)

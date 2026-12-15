@@ -306,6 +306,28 @@
       }
     },
     {
+      "name": "Superset and Drop Set: interleaved sets count for their own Exercise; only a Drop Set's first step counts, even when a later step has the higher e1RM",
+      "exercise_id": "ex-dip",
+      "load_kind": "weighted_bodyweight",
+      "sets": [
+        {"id": "a1", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 10, "bodyweight_kg": 80, "reps": 5},
+        {"id": "b1", "exercise_id": "ex-dip", "set_type": "working", "load_kg": 25, "bodyweight_kg": 80, "reps": 3},
+        {"id": "a2", "exercise_id": "ex-pullup", "set_type": "working", "load_kg": 12.5, "bodyweight_kg": 80, "reps": 5},
+        {"id": "b2", "exercise_id": "ex-dip", "set_type": "drop", "drop_step": 0, "load_kg": 20, "bodyweight_kg": 80, "reps": 5},
+        {"id": "b3", "exercise_id": "ex-dip", "set_type": "drop", "drop_step": 1, "load_kg": 10, "bodyweight_kg": 80, "reps": 9},
+        {"id": "b4", "exercise_id": "ex-dip", "set_type": "drop", "drop_step": 2, "load_kg": 0, "bodyweight_kg": 80, "reps": 12}
+      ],
+      "expected": {
+        "rep_maxes": [
+          {"reps": 3, "load_kg": 25, "set_id": "b1"},
+          {"reps": 5, "load_kg": 20, "set_id": "b2"}
+        ],
+        "best_e1rm": {"set_id": "b2", "total_kg": 116.6667, "load_kg": 36.6667},
+        "competition_pr": null,
+        "longest_holds": []
+      }
+    },
+    {
       "name": "no sets",
       "exercise_id": "ex-squat",
       "load_kind": "external",

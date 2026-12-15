@@ -11,7 +11,7 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -81,6 +81,25 @@ export class LocalDb extends Dexie {
           .toCollection()
           .modify((b: Partial<WorkoutBlock>) => {
             b.prescription_id ??= null;
+          });
+      });
+    // Supersets, EMOMs and Drop Sets (#30): blocks gain a group, sets a drop step and a missed flag.
+    this.version(6)
+      .stores({ workoutBlocks: "id, workout_id, prescription_id, group_id" })
+      .upgrade(async (tx) => {
+        await tx
+          .table("workoutBlocks")
+          .toCollection()
+          .modify((b: Partial<WorkoutBlock>) => {
+            b.group_id ??= null;
+            b.emom_minutes ??= null;
+          });
+        await tx
+          .table("workoutSets")
+          .toCollection()
+          .modify((s: Partial<WorkoutSet>) => {
+            s.drop_step ??= 0;
+            s.missed ??= false;
           });
       });
   }

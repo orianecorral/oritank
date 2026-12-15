@@ -105,3 +105,27 @@ describe("version 5", () => {
     db.close();
   });
 });
+
+describe("version 6", () => {
+  it("keeps logged blocks and sets: lone blocks, plain sets, nothing missed", async () => {
+    const name = `v5-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(1).stores({ meta: "key" });
+    v3.version(2).stores({ catalogExercises: "id, name, *tags" });
+    v3.version(3).stores({
+      workouts: "id, started_at",
+      workoutBlocks: "id, workout_id",
+      workoutSets: "id, block_id, exercise_id",
+      weighIns: "id, measured_on",
+    });
+    await v3.table("workoutBlocks").put({ id: "b1", workout_id: "w1" });
+    await v3.table("workoutSets").put({ id: "s1", block_id: "b1", exercise_id: "sq" });
+    v3.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workoutBlocks.get("b1")).toMatchObject({ group_id: null, emom_minutes: null });
+    expect(await db.workoutSets.get("s1")).toMatchObject({ drop_step: 0, missed: false });
+    expect(await db.workoutBlocks.where("group_id").equals("g1").count()).toBe(0);
+    db.close();
+  });
+});

@@ -4,7 +4,13 @@ All four tables are owned (`athlete_id`) and synced (client UUIDs, `updated_at`,
 and pulled by the phone (`sync_xid`, see `oritank.changes`).
 Rows are written on the phone first; the server receives the same rows through per-row PUTs.
 
-* A **block** is one Exercise for now (`kind` = "exercise"); Supersets and EMOMs add kinds.
+* A **block** is always one Exercise. A Superset or an EMOM is a **group** of blocks sharing a
+  `group_id`, with `kind` "superset" or "emom" (#30, decision D1). A Superset's round *r* is set
+  position *r* in each of its blocks; an EMOM's minute *m* of *k* blocks is block
+  ``(m - 1) mod k``, position ``(m - 1) // k``. Every minute has its rows from the start (D3).
+* A **Drop Set** is one row per load step at the same `position` (and `side`): `set_type` "drop",
+  `drop_step` 0, 1, 2… (D2). Only step 0 feeds PRs.
+* An EMOM minute is done (`done_at`), missed (`missed`) or blank (neither).
 * A **set** keeps its own `exercise_id` (a plain FK), so history queries never need the block.
 * A unilateral set is **two rows** at the same `position`, `side` = "left" and "right";
   `side` is null for a bilateral set. `training_math.pair_sides` folds a pair into its weaker
@@ -23,9 +29,9 @@ from oritank.changes import PulledMixin
 from oritank.db import Base, SyncMixin
 from oritank.ownership import OwnedMixin
 
-SET_TYPES = ("warmup", "working", "amrap")
+SET_TYPES = ("warmup", "working", "amrap", "drop")
 SIDES = ("left", "right")
-BLOCK_KINDS = ("exercise",)
+BLOCK_KINDS = ("exercise", "superset", "emom")
 
 
 class Workout(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -54,6 +60,10 @@ class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
     prescription_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("prescriptions.id"), index=True
     )
+    # The Superset or EMOM this block belongs to (#30); null for a lone Exercise block.
+    group_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
+    # An EMOM's length in minutes, the same on every block of its group.
+    emom_minutes: Mapped[int | None] = mapped_column(Integer)
 
 
 class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -73,6 +83,8 @@ class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
     uncounted: Mapped[bool] = mapped_column(Boolean, default=False)
     done_at: Mapped[datetime | None]
     bodyweight_kg: Mapped[float | None] = mapped_column(Float)
+    drop_step: Mapped[int] = mapped_column(Integer, default=0)
+    missed: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 class WeighIn(SyncMixin, PulledMixin, OwnedMixin, Base):
