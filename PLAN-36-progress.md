@@ -50,4 +50,7 @@ Spec: issue #23 "Progress", decision ticket #19. Every figure comes from the sha
 
 ## Decisions
 
-(filled in after the answers)
+- **D1 charts:** hand-rolled SVG components in `progress/charts.tsx`; no new dependency.
+- **D2 current e1RM:** the all-time best e1RM (the Training PR e1RM, Good Lifts included), whatever range is picked.
+- **D3 Total lifts:** a seam, `federationLifts`, that #39 wires to its Ruleset data. Until then the estimated Total sums every Competition Lift with an e1RM and says no federation is set; nothing is hard-coded.
+- **D4 summary:** a card at the top of a finished Workout's page; reopening a past Workout shows it again.
