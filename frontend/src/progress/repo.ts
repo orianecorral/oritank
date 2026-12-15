@@ -1,7 +1,8 @@
 import type { LocalDb } from "../db/local";
 import { referenceMaxes } from "../programs/repo";
 import type { SyncRow } from "../workouts/types";
-import type { CompetitionResult, ProgressData } from "./logic";
+import { competitionAttempts } from "./competitions";
+import type { ProgressData } from "./logic";
 
 const live = <T extends SyncRow>(row: T): boolean => row.deleted_at === null;
 
@@ -25,24 +26,4 @@ export async function loadProgress(db: LocalDb): Promise<ProgressData> {
     prescriptions: new Map(prescriptions.filter(live).map((p) => [p.id, p])),
     competitions,
   };
-}
-
-/**
- * Seam for #39 (Competitions): each Competition's Attempts as engine sets with
- * `set_type: "attempt"` and `attempt_result`. They then feed Competition PRs, e1RM, the
- * rep-max table's Competition column and the real Total. None exist before #39.
- */
-export async function competitionAttempts(db: LocalDb): Promise<CompetitionResult[]> {
-  void db;
-  return [];
-}
-
-/**
- * Seam for #39 (Rulesets), decision D3: the Exercise ids of the Athlete's federation's lifts,
- * which the Total card adds up. Null means no federation is known, and every Competition Lift
- * counts.
- */
-export async function federationLifts(db: LocalDb): Promise<string[] | null> {
-  void db;
-  return null;
 }

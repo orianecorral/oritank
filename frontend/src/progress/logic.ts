@@ -139,7 +139,7 @@ export function exerciseHistory(exercise: CatalogExercise, data: ProgressData): 
   const dated: (DatedSet & { order: string })[] = toLoggedSets(rows, exercise.id).map((s) => {
     const row = byId.get(s.id) as WorkoutSet;
     const { workout } = blocks.get(row.block_id) as { workout: Workout };
-    return { ...s, ...when(workout.id, workout.started_at), order: row.done_at ?? row.created_at };
+    return { ...s, ...when(workout.id, workout.started_at), order: row.done_at as string }; // toLoggedSets keeps ticked sets only
   });
   for (const competition of data.competitions) {
     for (const attempt of competition.attempts) {
@@ -308,7 +308,7 @@ export function hardSetsByWeek(data: ProgressData, exercises: ExerciseLookup, st
   const counts = new Map<string, Record<string, number>>();
   const tags = new Set<string>();
   for (const s of toLoggedSets(rows)) {
-    if (!HARD.has(s.set_type) || s.uncounted || (s.drop_step ?? 0) > 0) continue;
+    if (!HARD.has(s.set_type) || s.uncounted || (s.drop_step as number) > 0) continue; // toLoggedSets sets drop_step
     const at = startedAt.get(s.id) as string;
     if (!inRange(at, start)) continue;
     const week = weekOf(at);

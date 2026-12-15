@@ -100,7 +100,7 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   Uncounted Sets or missed EMOM minutes. Load ÷ bodyweight uses the Weigh-in nearest the set.
   The charts are hand-rolled SVG (`charts.tsx`, no chart library). The Exercise Sheet shows
   `ExerciseProgress`; a finished Workout shows `WorkoutSummary`, and finishing stays on the
-  Workout. Competitions (#39) plug in through two seams in `repo.ts`: `competitionAttempts`
+  Workout. Competitions (#39) plug in through two seams in `competitions.ts`: `competitionAttempts`
   (Attempts as engine sets) and `federationLifts` (the Total's lifts; null sums every
   Competition Lift).
 - **Program Import** (`/program/import`, #34): `importDraft.ts` uploads the .xlsx and holds the

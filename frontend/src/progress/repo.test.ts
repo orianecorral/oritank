@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { localDb } from "../db/local";
 import { block, prescription, referenceMax, set, weighIn, workout } from "./fixtures";
-import { competitionAttempts, federationLifts, loadProgress } from "./repo";
+import { competitionAttempts, federationLifts } from "./competitions";
+import { loadProgress } from "./repo";
 
 const GONE = "2026-12-01T00:00:00.000Z";
 

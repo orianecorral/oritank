@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { localDb } from "../db/local";
 import { LOG_KEY } from "../workouts/hooks";
 import type { ProgressData } from "./logic";
-import { federationLifts, loadProgress } from "./repo";
+import { federationLifts } from "./competitions";
+import { loadProgress } from "./repo";
 
 export type ProgressSnapshot = { data: ProgressData; liftIds: string[] | null };
 

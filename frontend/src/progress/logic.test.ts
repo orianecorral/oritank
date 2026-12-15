@@ -218,6 +218,75 @@ describe("rep-max table", () => {
   });
 });
 
+describe("edge cases", () => {
+  it("ignores another Exercise's Attempts and plots no point for a Workout without an e1RM", () => {
+    const other: LoggedSet = { id: "o1", exercise_id: SQUAT.id, set_type: "attempt", load_kg: 150, reps: 1, attempt_result: "good" };
+    const w = workout("w9", "2026-11-20T12:00:00Z");
+    const b = block("b9", "w9", PULL.id);
+    const data = pullHistory();
+    data.workouts.push(w);
+    data.blocks.push(b);
+    data.sets.push(set(b, { load_kg: 0, reps: 15, bodyweight_kg: 80 })); // over 10 reps: no e1RM
+    data.competitions = [{ id: "c1", started_at: "2026-10-01T12:00:00Z", federation: null, attempts: [other] }];
+    const history = exerciseHistory(PULL, data);
+    expect(history.some((s) => s.id === "o1")).toBe(false);
+    expect(e1rmCurve(PULL, history, null).map((p) => p.workout_id)).toEqual(["w1", "w2", "w3"]);
+  });
+
+  it("shows the Competition PR on the card and has no relative figure without any bodyweight", () => {
+    const attempt: LoggedSet = { id: "a1", exercise_id: SQUAT.id, set_type: "attempt", load_kg: 150, reps: 1, attempt_result: "good" };
+    const w = workout("w", "2026-11-20T12:00:00Z");
+    const b = block("b", "w", SQUAT.id);
+    const data = progressData({
+      workouts: [w],
+      blocks: [b],
+      sets: [set(b, { load_kg: 100, reps: 3 })],
+      competitions: [{ id: "c1", started_at: "2026-10-01T12:00:00Z", federation: "x", attempts: [attempt] }],
+    });
+    const card = exerciseCard(SQUAT, data, NOW);
+    expect(card.competitionPr).toEqual({ set_id: "a1", load_kg: 150, date: "2026-10-01" });
+    expect(card.relative).toBeNull();
+  });
+
+  it("leaves hard sets before the range out", () => {
+    const w = workout("w", "2026-01-05T12:00:00Z");
+    const b = block("b", "w", SQUAT.id);
+    const data = progressData({ workouts: [w], blocks: [b], sets: [set(b)] });
+    expect(hardSetsByWeek(data, lookup([SQUAT]), new Date("2026-12-01T00:00:00Z"), NOW)).toEqual({ tags: [], weeks: [] });
+  });
+
+  it("counts an Attempt of an Exercise missing from the catalog, and a missing load as 0", () => {
+    const comps = [
+      {
+        id: "c1",
+        started_at: "2026-03-01T12:00:00Z",
+        federation: null,
+        attempts: [{ id: "1", exercise_id: "ghost", set_type: "attempt" as const, reps: 1, attempt_result: "good" as const }],
+      },
+    ];
+    expect(bestRealTotal(comps, lookup([]), null)).toEqual({ competition_id: "c1", date: "2026-03-01", total_kg: 0 });
+  });
+
+  it("lists only the holds this Workout beat, a new load with no previous hold", () => {
+    const hold = exercise("h", "hold", { load_kind: "timed" });
+    const w1 = workout("w1", "2026-11-01T12:00:00Z");
+    const w2 = workout("w2", "2026-11-08T12:00:00Z");
+    const b1 = block("b1", "w1", hold.id);
+    const b2 = block("b2", "w2", hold.id);
+    const data = progressData({
+      workouts: [w1, w2],
+      blocks: [b1, b2],
+      sets: [
+        set(b1, { load_kg: 0, reps: null, duration_s: 20 }),
+        set(b2, { load_kg: 0, reps: null, duration_s: 15 }),
+        set(b2, { load_kg: 5, reps: null, duration_s: 8 }),
+      ],
+    });
+    const [entry] = workoutSummary("w2", data, lookup([hold]), () => null).exercises;
+    expect(entry?.newPrs).toEqual([{ kind: "hold", load_kg: 5, duration_s: 8, previous_s: null }]);
+  });
+});
+
 describe("past sets", () => {
   it("lists every ticked set newest Workout first, Uncounted and warm-ups included", () => {
     const groups = pastSets(PULL, pullHistory(), null);
