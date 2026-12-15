@@ -19,9 +19,6 @@
     "tooMany": "Too many attempts. Try again in a few minutes.",
     "failed": "Can't sign in. Check your internet connection."
   },
-  "placeholder": {
-    "comingSoon": "Coming soon."
-  },
   "settings": {
     "title": "Settings",
     "language": "Language",
@@ -520,6 +517,85 @@
       "retrying_one": "{{count}} video waiting, retrying soon",
       "retrying_other": "{{count}} videos waiting, retrying soon",
       "uploadNow": "Upload now"
+    }
+  },
+  "progress": {
+    "kg": "{{value}} kg",
+    "relative": "×{{value}} BW",
+    "repMax": "{{load}} × {{reps}}",
+    "noLifts": "No Competition Lift in the catalog.",
+    "range": {
+      "label": "Range",
+      "3m": "3 months",
+      "6m": "6 months",
+      "1y": "1 year",
+      "all": "All"
+    },
+    "card": {
+      "trainingPr": "Training PR",
+      "competitionPr": "Competition PR",
+      "e1rm": "e1RM",
+      "referenceMax": "Reference Max",
+      "sparkline": "{{name}} e1RM over 6 months",
+      "noRecent": "No e1RM in the last 6 months."
+    },
+    "total": {
+      "title": "Total",
+      "real": "Best real Total",
+      "estimated": "Estimated Total (e1RM)",
+      "realOn": "Real Total from {{date}}.",
+      "noFederation": "No federation chosen: the estimated Total adds up every Competition Lift.",
+      "missing": "No e1RM yet: {{names}}."
+    },
+    "hardSets": {
+      "title": "Hard sets per week",
+      "none": "No hard sets in this range.",
+      "untagged": "No tag",
+      "rule": "Working, AMRAP and Drop Sets; no warm-ups or Uncounted Sets.",
+      "of_one": "{{name}}: {{count}} set in the range",
+      "of_other": "{{name}}: {{count}} sets in the range"
+    },
+    "bodyweight": {
+      "title": "Bodyweight",
+      "none": "No Weigh-ins in this range.",
+      "chart_one": "Bodyweight: {{count}} Weigh-in, latest {{last}} kg",
+      "chart_other": "Bodyweight: {{count}} Weigh-ins, latest {{last}} kg"
+    },
+    "sheet": {
+      "title": "Progress",
+      "curve": "e1RM curve",
+      "scale": {
+        "label": "Scale",
+        "load": "Added load",
+        "total": "Total mass"
+      },
+      "noCurve": "No e1RM in this range yet.",
+      "curveLabel": "e1RM curve ({{scale}}): {{n}} Workouts, {{prs}} PRs",
+      "prMarks": "Filled dots mark a new best e1RM.",
+      "repMaxes": "Rep maxes, 1 to 10 reps",
+      "reps": "Reps",
+      "training": "Training",
+      "competition": "Competition",
+      "pastSets": "Past sets",
+      "noSets": "No sets in this range.",
+      "uncounted": "uncounted"
+    },
+    "summary": {
+      "title": "Workout summary",
+      "prNone": "No new PR this time.",
+      "prCount_one": "{{count}} new PR!",
+      "prCount_other": "{{count}} new PRs!",
+      "pr": "PR: {{set}} (was {{before}})",
+      "prFirst": "First record: {{set}}",
+      "hold": "Hold PR: {{hold}} (was {{before}})",
+      "holdFirst": "First hold: {{hold}}",
+      "e1rm": "Today's e1RM {{load}}",
+      "e1rmFirst": "first e1RM",
+      "e1rmDelta": "{{delta}} kg e1RM",
+      "e1rmBest": "best e1RM",
+      "prescribed": "Prescribed and done",
+      "setsDone": "{{name}}: {{done}} of {{prescribed}} sets done",
+      "asWritten": "as written"
     }
   }
 }

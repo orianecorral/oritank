@@ -224,13 +224,15 @@ describe("Workout screen", () => {
     expect(screen.queryByText("Exercice inconnu")).not.toBeInTheDocument();
   });
 
-  it("finishes the Workout and goes back to the list", async () => {
+  it("finishes the Workout and stays on it, where its summary appears (#36)", async () => {
     const user = userEvent.setup();
     const { workout } = await openWorkout(SQUAT.id);
     await table("Squat");
     await user.click(screen.getByRole("button", { name: "Terminer la séance" }));
-    expect(await screen.findByRole("button", { name: "Commencer une séance vide" })).toBeInTheDocument();
+    expect(await screen.findByText("Terminée")).toBeInTheDocument();
     expect((await localDb.workouts.get(workout.id))?.finished_at).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(await screen.findByRole("button", { name: "Commencer une séance vide" })).toBeInTheDocument();
   });
 
   it("edits a finished Workout without changing when it finished", async () => {
@@ -238,7 +240,9 @@ describe("Workout screen", () => {
     const { workout } = await openWorkout(SQUAT.id);
     await table("Squat");
     await user.click(screen.getByRole("button", { name: "Terminer la séance" }));
+    await screen.findByText("Terminée");
     const finished = (await localDb.workouts.get(workout.id))?.finished_at;
+    await user.click(screen.getByRole("link", { name: "← Séances" }));
     await user.click(await screen.findByRole("link", { name: /Squat/ }));
     expect(await screen.findByText("Terminée")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));

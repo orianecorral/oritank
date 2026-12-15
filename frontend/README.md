@@ -91,6 +91,18 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   it, beeps at each minute through `device.ts` (Web Audio) and holds the Screen Wake Lock while
   running. Both degrade to nothing where unsupported. The clock state lives in Dexie `meta`
   per device and is never synced, and the clock never marks a minute: only the Athlete does.
+- **Progress lives in `src/progress/` (#36) and only reads.** `repo.loadProgress` takes one
+  snapshot of the live Dexie rows; `logic.ts` turns it into every figure through the shared
+  engine (`lib/training-math` via `toLoggedSets`), so nothing needs the network. Merged
+  Exercises' sets count for the kept one; a set with no stored bodyweight takes the nearest
+  Weigh-in, and is left out of e1RM when there is none. The current e1RM is the all-time best.
+  Hard sets count working, AMRAP and Drop Sets once per Exercise Tag, never warm-ups,
+  Uncounted Sets or missed EMOM minutes. Load ÷ bodyweight uses the Weigh-in nearest the set.
+  The charts are hand-rolled SVG (`charts.tsx`, no chart library). The Exercise Sheet shows
+  `ExerciseProgress`; a finished Workout shows `WorkoutSummary`, and finishing stays on the
+  Workout. Competitions (#39) plug in through two seams in `competitions.ts`: `competitionAttempts`
+  (Attempts as engine sets) and `federationLifts` (the Total's lifts; null sums every
+  Competition Lift).
 - **Program Import** (`/program/import`, #34): `importDraft.ts` uploads the .xlsx and holds the
   draft types; the server reads it and stores nothing. `ProgramImportPage` shows every issue
   by kind with its sheet and row, then `MatchReview` for the names. "Create" first adds the
