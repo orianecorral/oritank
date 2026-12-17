@@ -35,7 +35,9 @@
     "unsynced_one": "{{count}} change is not on the server yet. Signing out erases it from this phone.",
     "unsynced_other": "{{count}} changes are not on the server yet. Signing out erases them from this phone.",
     "signOutAnyway": "Sign out anyway",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "export": "Export my journal (.xlsx)",
+    "exportHint": "Journal of every ticked set, and records, from the server."
   },
   "languages": {
     "fr": "Français",
@@ -327,7 +329,14 @@
       "activateOf": "Activate {{name}}",
       "newName": "New Program",
       "create": "Create the Program",
-      "import": "Import an .xlsx file"
+      "import": "Import an .xlsx file",
+      "template": "Download blank template",
+      "instructionTitle": "Have Claude rewrite a program",
+      "instruction": "Attach the blank template and your program, then paste this text:",
+      "instructionText": "Rewrite my program in the attached oritank template. Keep the template's sheets and columns exactly (Programme, Semaine N, Compète) and follow the Règles sheet for every cell: one row per exercise, \"3 x 5\", \"3 x 5-8\", \"3 x 5+\", \"Emom 10' x 3\", \"@ 70%\", the load in kg (negative for assistance), the RPE in its own column. Replace the example week with my weeks. Do not invent any load or exercise, and write no formulas. Give me back the .xlsx file.",
+      "copy": "Copy the text",
+      "copied": "Text copied",
+      "copyFailed": "Could not copy: select the text by hand."
     },
     "editor": {
       "title": "Edit the Program",
@@ -346,7 +355,8 @@
       "addExerciseTo": "Add an Exercise to {{session}}",
       "moveUp": "Move {{label}} up",
       "moveDown": "Move {{label}} down",
-      "delete": "Delete the Program"
+      "delete": "Delete the Program",
+      "export": "Export as .xlsx"
     },
     "field": {
       "of": "{{field}} – {{name}}",
@@ -693,5 +703,11 @@
       "dip": "Dip",
       "squat": "Squat"
     }
+  },
+  "export": {
+    "working": "Preparing the file…",
+    "offline": "Offline: exporting needs a connection.",
+    "failed": "The export failed. Try again in a moment.",
+    "signed-out": "Session expired: sign in again to export."
   }
 }

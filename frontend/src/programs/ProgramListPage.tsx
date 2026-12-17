@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { localDb } from "../db/local";
+import { ExportButton } from "../exports/ExportButton";
 import { usePrograms, useProgramWrite } from "./hooks";
 import { activateProgram, createProgram } from "./repo";
 
@@ -58,6 +59,8 @@ export function ProgramListPage() {
       <Link to="/program/import" className="btn-secondary text-center">
         {t("program.list.import")}
       </Link>
+      <ExportButton path="/programs/template" fallbackName="oritank-modele.xlsx" label={t("program.list.template")} />
+      <ClaudeInstruction />
       <form onSubmit={(e) => void create(e)} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
         <label className="flex flex-col gap-1">
           <span className="font-semibold">{t("program.list.newName")}</span>
@@ -73,6 +76,45 @@ export function ProgramListPage() {
           {t("program.list.create")}
         </button>
       </form>
+    </section>
+  );
+}
+
+/** The ready-made text that asks Claude to write a Program in the oritank template (E4). */
+function ClaudeInstruction() {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  const text = t("program.list.instructionText");
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("copied");
+    } catch {
+      setCopied("failed");
+    }
+  }
+
+  return (
+    <section aria-labelledby="claude-instruction" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+      <h2 id="claude-instruction" className="font-semibold">
+        {t("program.list.instructionTitle")}
+      </h2>
+      <p className="text-sm text-muted">{t("program.list.instruction")}</p>
+      <p className="select-all whitespace-pre-wrap rounded-lg bg-bg p-2 text-sm">{text}</p>
+      <button type="button" className="btn-secondary" onClick={() => void copy()}>
+        {t("program.list.copy")}
+      </button>
+      {copied === "copied" && (
+        <p role="status" className="text-sm text-ok">
+          {t("program.list.copied")}
+        </p>
+      )}
+      {copied === "failed" && (
+        <p role="alert" className="text-sm text-danger">
+          {t("program.list.copyFailed")}
+        </p>
+      )}
     </section>
   );
 }

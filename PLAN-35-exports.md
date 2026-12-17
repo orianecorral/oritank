@@ -79,7 +79,7 @@ ambiguous goes to the review screen as with any import.
 5. [x] Routes: `GET /api/programs/{id}/export`, `GET /api/programs/template`,
    `GET /api/exports/training`; auth, cross-athlete 404, content type and filename.
 6. [x] Formula-injection tests (names, notes, rules, phases, Program name).
-7. [ ] Phone: download helper (sync first, then fetch the blob), buttons on the Program editor,
+7. [x] Phone: download helper (sync first, then fetch the blob), buttons on the Program editor,
    the Program list (blank template + copy the Claude instruction) and Settings (training data);
    fr/en text; component tests with MSW.
 8. [ ] Playwright: export a Program, re-import it, same Program (against a real backend).

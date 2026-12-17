@@ -35,7 +35,9 @@
     "unsynced_one": "{{count}} modification n'est pas encore sur le serveur. Se déconnecter l'effacera de ce téléphone.",
     "unsynced_other": "{{count}} modifications ne sont pas encore sur le serveur. Se déconnecter les effacera de ce téléphone.",
     "signOutAnyway": "Se déconnecter quand même",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "export": "Exporter mon journal (.xlsx)",
+    "exportHint": "Journal de toutes les séries cochées et records, depuis le serveur."
   },
   "languages": {
     "fr": "Français",
@@ -327,7 +329,14 @@
       "activateOf": "Activer {{name}}",
       "newName": "Nouveau programme",
       "create": "Créer le programme",
-      "import": "Importer un fichier .xlsx"
+      "import": "Importer un fichier .xlsx",
+      "template": "Télécharger le modèle vierge",
+      "instructionTitle": "Faire réécrire un programme par Claude",
+      "instruction": "Joins le modèle vierge et ton programme, puis colle ce texte :",
+      "instructionText": "Réécris mon programme dans le modèle oritank joint. Garde exactement les feuilles et les colonnes du modèle (Programme, Semaine N, Compète) et suis la feuille Règles pour chaque cellule : une ligne par exercice, « 3 x 5 », « 3 x 5-8 », « 3 x 5+ », « Emom 10' x 3 », « @ 70% », la charge en kg (négative pour l'assistance), le RPE dans sa colonne. Remplace la semaine d'exemple par mes semaines. N'invente aucune charge ni aucun exercice, et n'écris aucune formule. Rends-moi le fichier .xlsx.",
+      "copy": "Copier le texte",
+      "copied": "Texte copié",
+      "copyFailed": "Copie impossible : sélectionne le texte à la main."
     },
     "editor": {
       "title": "Modifier le programme",
@@ -346,7 +355,8 @@
       "addExerciseTo": "Ajouter un exercice à {{session}}",
       "moveUp": "Monter {{label}}",
       "moveDown": "Descendre {{label}}",
-      "delete": "Supprimer le programme"
+      "delete": "Supprimer le programme",
+      "export": "Exporter en .xlsx"
     },
     "field": {
       "of": "{{field}} – {{name}}",
@@ -693,5 +703,11 @@
       "dip": "Dips",
       "squat": "Squat"
     }
+  },
+  "export": {
+    "working": "Préparation du fichier…",
+    "offline": "Hors ligne : l'export a besoin d'une connexion.",
+    "failed": "L'export a échoué. Réessaie dans un instant.",
+    "signed-out": "Session expirée : reconnecte-toi pour exporter."
   }
 }

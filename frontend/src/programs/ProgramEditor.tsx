@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ExportButton } from "../exports/ExportButton";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { localDb } from "../db/local";
@@ -80,6 +81,7 @@ export function ProgramEditor() {
           {t("program.editor.activate")}
         </button>
       )}
+      <ExportButton path={`/programs/${program.id}/export`} fallbackName={`${program.name}.xlsx`} label={t("program.editor.export")} />
 
       {loaded.weeks.map((loadedWeek) => (
         <WeekCard key={loadedWeek.week.id} loadedWeek={loadedWeek} write={write} />

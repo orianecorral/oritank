@@ -38,11 +38,20 @@ export const backend = {
   hevyRefusal: null as { status: number; code: string } | null,
   /** Every Hevy request body, as "preview" or "import" with its JSON. */
   hevyRequests: [] as { path: string; body: unknown }[],
+  /** Every export download, as its path under /api. */
+  exportRequests: [] as string[],
+  /** Answer every export with this status instead. */
+  exportFailWith: null as number | null,
+  /** Leave out the Content-Disposition header. */
+  exportNoName: false,
   reset() {
     this.hevyPreview = null;
     this.hevyResult = null;
     this.hevyRefusal = null;
     this.hevyRequests = [];
+    this.exportNoName = false;
+    this.exportRequests = [];
+    this.exportFailWith = null;
     this.importDraft = null;
     this.importRefusal = null;
     this.importRequests = [];
@@ -143,6 +152,21 @@ export const server = setupServer(
     rows.push(created);
     return HttpResponse.json(created, { status: 201 });
   }),
+  ...(["/programs/template", "/programs/:id/export", "/exports/training"] as const).map((path) =>
+    http.get(`*/api${path}`, ({ request, params }) => {
+      if (!backend.signedIn) return unauthorized();
+      backend.exportRequests.push(new URL(request.url).pathname.replace(/^\/api/, ""));
+      if (backend.exportFailWith) return HttpResponse.json({ detail: "x" }, { status: backend.exportFailWith });
+      // Like the server: a Program it does not hold (not synced yet) is a 404.
+      if (params.id !== undefined && !fakeSync.get("programs", String(params.id))) {
+        return HttpResponse.json({ detail: "Not found" }, { status: 404 });
+      }
+      const name = { "/programs/template": "oritank-modele.xlsx", "/programs/:id/export": "Bloc été.xlsx", "/exports/training": "oritank-journal-2031-01-01.xlsx" }[path];
+      const headers: Record<string, string> = { "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+      if (!backend.exportNoName) headers["content-disposition"] = `attachment; filename="x.xlsx"; filename*=UTF-8''${encodeURIComponent(name)}`;
+      return new HttpResponse("PK invented", { headers });
+    }),
+  ),
   http.post("*/api/programs/import", async ({ request }) => {
     backend.importRequests.push({
       filename: new URL(request.url).searchParams.get("filename"),
