@@ -31,17 +31,19 @@ function planned(detail: ProgramDetail) {
   };
 }
 
-async function onServer(page: Page, id: string, prescriptions: number): Promise<ProgramDetail> {
+async function onServer(page: Page, id: string, weeks: number, prescriptions: number): Promise<ProgramDetail> {
   await expect
     .poll(
       async () => {
         const response = await page.request.get(`/api/programs/${id}`);
-        if (!response.ok()) return -1;
-        return ((await response.json()) as ProgramDetail).weeks.flatMap((w) => w.sessions.flatMap((s) => s.prescriptions)).length;
+        if (!response.ok()) return "missing";
+        const detail = (await response.json()) as ProgramDetail;
+        const count = detail.weeks.flatMap((w) => w.sessions.flatMap((s) => s.prescriptions)).length;
+        return `${detail.weeks.length} weeks, ${count} prescriptions`;
       },
       { timeout: 15_000 },
     )
-    .toBe(prescriptions);
+    .toBe(`${weeks} weeks, ${prescriptions} prescriptions`);
   return (await (await page.request.get(`/api/programs/${id}`)).json()) as ProgramDetail;
 }
 
@@ -99,7 +101,8 @@ test("exports a Program and imports it back as the same Program", async ({ page 
   await expect(page.getByLabel(/^Séries – squat/i)).toHaveCount(2);
   await page.getByRole("button", { name: "+ Semaine" }).click();
 
-  const before = await onServer(page, original, 2);
+  // Wait for both Weeks: the empty second one syncs after the Prescriptions.
+  const before = await onServer(page, original, 2, 2);
 
   // Export: the phone syncs, then saves the server-built file.
   const downloading = page.waitForEvent("download");
@@ -126,7 +129,7 @@ test("exports a Program and imports it back as the same Program", async ({ page 
   created.push(copy);
   expect(copy).not.toBe(original);
 
-  const after = await onServer(page, copy, 2);
+  const after = await onServer(page, copy, 2, 2);
   expect(after.name).toBe(before.name);
   expect(planned(after)).toEqual(planned(before));
 
