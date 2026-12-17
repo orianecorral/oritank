@@ -173,6 +173,43 @@ sheets, rows and columns are bounded. A refused file is a 422 with a `code`
 (`not_xlsx`, `too_large`, `xml_entities`), never a 500. Tests build their workbooks with
 openpyxl (`tests/import_fixtures.py`) from invented values.
 
+## Hevy history import (#37)
+
+The Athlete's Hevy workouts come in as one JSON file in Hevy's API shape, saved through their
+Claude Hevy connector. oritank never calls Hevy. `oritank.hevy.schema` documents the accepted
+shapes: `{"workouts": [...], "exercise_templates": [...]}` (one connector page), a bare list of
+workouts, or a list of pages. Unknown keys are ignored; known keys are type-checked (numbers
+strictly) and every list and string is bounded.
+
+- `POST /api/hevy/preview` with `{"export": <file>}` **writes nothing**. It returns the counts
+  (new and already imported), each new Exercise title with Hevy's type and the load kind it
+  suggests, the Alias matcher's result per title, the report of what will not be imported, and
+  the import's Weigh-in if one exists.
+- `POST /api/hevy/import` with `{"export", "resolutions": {title: exercise_id}, "bodyweight_kg"}`
+  writes the new Workouts, blocks, sets and the Weigh-in in one transaction. The phone pulls
+  them through sync. Every resolution must be visible to the Athlete (404) and is stored as
+  `personal.resolve(...)`.
+- **Re-running** (decision H2): every row id is a UUIDv5 of the Athlete and the Hevy workout
+  id (`oritank.hevy.writer`). A Workout id that already exists, live or tombstoned, is skipped,
+  so a re-run adds nothing and a deleted import stays deleted. Imported rows carry no mark.
+- **Mapping** (`oritank.hevy.mapping`, pure): `warmup` → warm-up; `normal` and `failure` →
+  working. A run of `dropset` rows plus the set before them is one Drop Set. A `superset_id`
+  shared by two or more exercises is one Superset, a round per set position. `weight_kg` is
+  kept as `load_kg`; the Exercise's load kind says whether it is bar, added or assistance kg.
+  Timed sets keep `duration_s`; distance sets, empty sets, out-of-range sets, routines and
+  duplicate workouts are skipped and reported. `done_at` is the workout's end.
+- **Notes** (decision H3): the title, description, exercise notes and "to failure" marks are
+  the Workout note, in the Athlete's language, cut at 2000 characters (reported).
+- **Bodyweight:** asked once. It becomes one Weigh-in dated the earliest imported day (in the
+  Athlete's timezone) and the `bodyweight_kg` snapshot of weighted bodyweight and assisted
+  sets. A later run reuses it and moves its date back for older workouts.
+- **Safety:** JSON only (415), the body capped at 10 MiB while streaming (413), at most 500
+  distinct titles, nesting and non-finite numbers refused. A refusal is a 4xx with a `code`
+  (`not_json`, `too_large`, `invalid_body`, `invalid_export` with where but never the input,
+  `no_workouts`, `too_many_exercises`, `unresolved_exercise`, `bodyweight_required`, `busy`).
+  The file lives in memory for the request only. Tests use the invented
+  `tests/fixtures/hevy_export.json`: never commit real Hevy data or Hevy library entries.
+
 ## Lift Videos (#40)
 
 A Lift Video is a clip of an uploaded original attached to one logged set. `video_files` holds

@@ -25,7 +25,7 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import and sync tests also
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import, Hevy import and sync tests also
 run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
@@ -110,6 +110,13 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   writes a new, inactive Program in one transaction, queued for sync like any edit. A failed
   tag write creates nothing, so a retry never duplicates the Program. The e2e spec builds its
   workbook with `e2e/xlsx.ts`: never commit a real spreadsheet.
+- **Hevy history import** (`/workout/import-hevy`, #37): `hevy/api.ts` reads the picked JSON
+  file and calls the preview and import routes; the server writes the Workouts and the phone
+  pulls them with `syncNow()`. `HevyImportPage` shows what is new and the report of what is
+  skipped, then `MatchReview` for the titles, then each resolved Exercise's load kind with
+  Hevy's hint (a change is a private Override through `updateExercise`), then one bodyweight
+  unless the import's Weigh-in exists. The e2e spec builds its export in code with invented
+  values: never commit a real Hevy export.
 - **Dependencies** are pinned exactly and resolved with `before=` in `.npmrc` (packages at
   least two weeks old). Move that date forward deliberately when upgrading. `overrides` in
   `package.json` pins security fixes that are newer than that date.

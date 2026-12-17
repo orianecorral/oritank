@@ -2,6 +2,7 @@ import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
 import { exercise } from "../catalog/fixtures";
 import type { CatalogExercise } from "../catalog/types";
+import type { HevyImportResult, HevyPreview } from "../hevy/api";
 import type { ImportDraft } from "../programs/importDraft";
 import { fakeSync, syncHandlers } from "./fakeSync";
 import { fakeVideos, videoHandlers } from "./fakeVideos";
@@ -31,7 +32,17 @@ export const backend = {
   importRefusal: null as string | null,
   /** Every import upload: its filename, content type and size. */
   importRequests: [] as { filename: string | null; type: string | null; size: number }[],
+  /** What `POST /api/hevy/preview` and `/api/hevy/import` answer (#37), or a refusal code. */
+  hevyPreview: null as HevyPreview | null,
+  hevyResult: null as HevyImportResult | null,
+  hevyRefusal: null as { status: number; code: string } | null,
+  /** Every Hevy request body, as "preview" or "import" with its JSON. */
+  hevyRequests: [] as { path: string; body: unknown }[],
   reset() {
+    this.hevyPreview = null;
+    this.hevyResult = null;
+    this.hevyRefusal = null;
+    this.hevyRequests = [];
     this.importDraft = null;
     this.importRefusal = null;
     this.importRequests = [];
@@ -140,6 +151,15 @@ export const server = setupServer(
     });
     if (backend.importRefusal) return HttpResponse.json({ detail: { code: backend.importRefusal } }, { status: 422 });
     return backend.importDraft ? HttpResponse.json(backend.importDraft) : HttpResponse.error();
+  }),
+  http.post("*/api/hevy/:step", async ({ request, params }) => {
+    const step = String(params.step);
+    backend.hevyRequests.push({ path: step, body: await request.json() });
+    if (backend.hevyRefusal) {
+      return HttpResponse.json({ detail: { code: backend.hevyRefusal.code } }, { status: backend.hevyRefusal.status });
+    }
+    const answer = step === "preview" ? backend.hevyPreview : backend.hevyResult;
+    return answer ? HttpResponse.json(answer) : HttpResponse.error();
   }),
   http.patch("*/api/exercises/:id", async ({ request, params }) => {
     const body = await recordExercise(request, `/exercises/${String(params.id)}`);

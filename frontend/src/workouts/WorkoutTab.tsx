@@ -26,6 +26,9 @@ export function WorkoutTab() {
       <button type="button" className="btn-primary" onClick={() => void start()}>
         {t("workout.start")}
       </button>
+      <Link to="/workout/import-hevy" className="text-sm text-accent underline">
+        {t("workout.importHevy")}
+      </Link>
       <h2 className="pt-2 font-semibold">{t("workout.history")}</h2>
       {list.data && list.data.length === 0 && <p className="text-muted">{t("workout.noWorkouts")}</p>}
       {list.data && list.data.length > 0 && (
