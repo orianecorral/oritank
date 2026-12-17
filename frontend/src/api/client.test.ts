@@ -60,3 +60,26 @@ describe("api client", () => {
     await expect(api.get("/x")).rejects.toMatchObject({ status: 500, detail: null });
   });
 });
+
+describe("dispositionName", () => {
+  it("prefers the UTF-8 name, then the plain one", async () => {
+    const { dispositionName } = await import("./client");
+    expect(dispositionName("attachment; filename=\"Ete.xlsx\"; filename*=UTF-8''%C3%89t%C3%A9.xlsx")).toBe("Été.xlsx");
+    expect(dispositionName('attachment; filename="Ete.xlsx"')).toBe("Ete.xlsx");
+    expect(dispositionName("attachment; filename=\"Ete.xlsx\"; filename*=UTF-8''%E0%A4%A.xlsx")).toBe("Ete.xlsx");
+    expect(dispositionName('attachment; filename=""')).toBeNull();
+    expect(dispositionName("attachment")).toBeNull();
+    expect(dispositionName(null)).toBeNull();
+  });
+
+  it("downloads a file and turns a refusal into an ApiError", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("PK", { headers: { "content-disposition": 'attachment; filename="a.xlsx"' } })));
+    const file = await api.download("/exports/training");
+    expect(file.filename).toBe("a.xlsx");
+    expect(await file.blob.text()).toBe("PK");
+    mockFetch(404, { detail: "Not found" });
+    await expect(api.download("/programs/x/export")).rejects.toMatchObject({ status: 404 });
+    mockFetch(400, {});
+    await expect(api.download("/programs/x/export")).rejects.toMatchObject({ status: 400, detail: null });
+  });
+});

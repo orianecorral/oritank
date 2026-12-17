@@ -240,8 +240,16 @@ def test_week_number(value, expected):
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        ("Jour 1", ("Jour 1", None)),
-        ("Day 2", ("Day 2", None)),
+        # "Jour N" is the Session's number, which the screen shows anyway: no name (#35).
+        ("Jour 1", (None, None)),
+        ("Day 2", (None, None)),
+        ("jour  12", (None, None)),
+        ("Jour 1 bis", ("Jour 1 bis", None)),
+        # "<weekday> · <name>" gives both (#35).
+        ("Lundi · Lourd", ("Lourd", 0)),
+        ("samedi ·  Upper A ", ("Upper A", 5)),
+        ("Lundi ·", (None, 0)),
+        ("Lourd · Lundi", ("Lourd · Lundi", None)),
         ("Lundi", (None, 0)),
         ("mardi", (None, 1)),
         ("Mercredi ", (None, 2)),
@@ -296,3 +304,58 @@ def test_a_whole_float_cell_reads_as_its_integer():
     assert parse_load(80.0) == Load("kg", 80.0)
     assert week_number(3.0) == 3
     assert split_name(12.0).name == "12"
+
+
+# --- additions for the export round trip (#35) ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # AMRAP with a minimum: S x R+ and S x R-R+
+        ("3 x 5+", p(sets=3, reps_min=5, amrap=True)),
+        ("3 x 5 +", p(sets=3, reps_min=5, amrap=True)),
+        ("3 x 5-8+", p(sets=3, reps_min=5, reps_max=8, amrap=True)),
+        ("3 x 5+ par côté @ 70%", p(sets=3, reps_min=5, amrap=True, per_side=True, percent_min=70)),
+        # Sets with no reps
+        ("3 séries", p(sets=3)),
+        ("3 series", p(sets=3)),
+        ("2 sets", p(sets=2)),
+        ("4 séries par côté @ 60-65%", p(sets=4, per_side=True, percent_min=60, percent_max=65)),
+        # EMOM: a rep range, a minimum, AMRAP, per side and an intensity
+        ("Emom 10' x 3-5", p(sets=10, emom_minutes=10, reps_min=3, reps_max=5)),
+        ("Emom 10' x 3+", p(sets=10, emom_minutes=10, reps_min=3, amrap=True)),
+        ("Emom 10' x AMRAP", p(sets=10, emom_minutes=10, amrap=True)),
+        ("Emom 10' @ 50%", p(sets=10, emom_minutes=10, percent_min=50)),
+        (
+            "Emom 9' x 2 par côté @ 60-70%",
+            p(sets=9, emom_minutes=9, reps_min=2, per_side=True, percent_min=60, percent_max=70),
+        ),
+        ("Emom 6' x 1 @ RPE 8", p(sets=6, emom_minutes=6, reps_min=1, rpe_min=8)),
+    ],
+)
+def test_export_prescription_forms(text, expected):
+    assert parse_prescription(text) == expected
+
+
+@pytest.mark.parametrize("text", ["3 séries x 5", "séries", "3 x +", "Emom 6' x 3-1", "0 séries"])
+def test_unreadable_export_forms(text):
+    with pytest.raises(Unreadable):
+        parse_prescription(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "name", "notes", "label"),
+    [
+        ("Rowing (superset A)", "Rowing", [], "A"),
+        ("Rowing (Superset b2)", "Rowing", [], "b2"),
+        ("Rowing (superset  A) (lent)", "Rowing", ["lent"], "A"),
+        ("Rowing (superset)", "Rowing", [], None),
+        # A label longer than a group label can be is a note, not a marker.
+        ("Rowing (superset avec le curl)", "Rowing", ["superset avec le curl"], None),
+    ],
+)
+def test_superset_label(text, name, notes, label):
+    parts = split_name(text)
+    assert (parts.name, parts.notes, parts.superset_label) == (name, notes, label)
+    assert parts.superset == (label is not None or "(superset)" in text.casefold())

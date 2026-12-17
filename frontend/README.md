@@ -25,7 +25,7 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import, Hevy import, Competition and sync tests also
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import, Program Export, Hevy import, Competition and sync tests also
 run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
@@ -124,6 +124,12 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   writes a new, inactive Program in one transaction, queued for sync like any edit. A failed
   tag write creates nothing, so a retry never duplicates the Program. The e2e spec builds its
   workbook with `e2e/xlsx.ts`: never commit a real spreadsheet.
+- **Exports** (`src/exports/`, #35): the server builds every .xlsx. `downloadExport` syncs
+  first, so the file holds what the phone shows, then fetches the file and saves it; offline,
+  signed out or failed, `ExportButton` says why. The buttons sit on the Program editor (the
+  Program), the Program list (the blank template, next to the ready-made instruction to paste
+  to Claude, with a Copy button) and Settings (the Journal and Records). The e2e spec exports a
+  Program, imports it back and compares the two on the server, then deletes both.
 - **Hevy history import** (`/workout/import-hevy`, #37): `hevy/api.ts` reads the picked JSON
   file and calls the preview and import routes; the server writes the Workouts and the phone
   pulls them with `syncNow()`. `HevyImportPage` shows what is new and the report of what is

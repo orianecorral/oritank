@@ -33,23 +33,28 @@ _INTENSITY = (
     rf"(?:(?P<pmin>{_NUM})(?:\s*-\s*(?P<pmax>{_NUM}))?\s*%(?:\s*1\s*rm)?"
     rf"|rpe\s*(?P<rmin>{_NUM})(?:\s*-\s*(?P<rmax>{_NUM}))?)"
 )
+_REPS = (
+    r"(?:(?P<amrap>amrap)(?:\s*\((?P<note>[^)]*)\))?"
+    r"|(?P<rmin_>\d+)(?:\s*-\s*(?P<rmax_>\d+))?(?P<plus>\s*\+)?)"
+)
+_TAIL = rf"(?P<side1>\s+{_SIDE})?(?:\s*(?:@|à)\s*{_INTENSITY})?(?P<side2>\s+{_SIDE})?"
 _STANDARD = re.compile(
     rf"(?:-\s*(?P<band>{_NUM})\s*kg\s*)?"
-    rf"(?P<sets>\d+){_X}"
-    rf"(?:(?P<amrap>amrap)(?:\s*\((?P<note>[^)]*)\))?|(?P<rmin_>\d+)(?:\s*-\s*(?P<rmax_>\d+))?)"
-    rf"(?P<side1>\s+{_SIDE})?"
-    rf"(?:\s*(?:@|à)\s*{_INTENSITY})?"
-    rf"(?P<side2>\s+{_SIDE})?",
+    rf"(?P<sets>\d+)(?:{_X}{_REPS}|\s*(?P<bare>s[eé]ries|sets))"
+    rf"{_TAIL}",
     re.IGNORECASE,
 )
 _EMOM = re.compile(
-    rf"emom\s*(?P<minutes>\d+)\s*['’′]?(?:{_X}(?P<reps>\d+))?(?P<side>\s+{_SIDE})?",
+    rf"emom\s*(?P<minutes>\d+)\s*['’′]?(?:{_X}{_REPS})?{_TAIL}",
     re.IGNORECASE,
 )
 _LOAD = re.compile(rf"(?P<minus>-)?\s*(?P<kg>{_NUM})\s*(?:kg)?", re.IGNORECASE)
 _RPE = re.compile(rf"(?:@\s*)?(?:rpe\s*)?(?P<min>{_NUM})(?:\s*-\s*(?P<max>{_NUM}))?", re.IGNORECASE)
 _BODYWEIGHT = frozenset({"pdc", "bw", "poids de corps", "bodyweight", "poids corporel"})
 _PARENS = re.compile(r"\(([^()]*)\)")
+_SUPERSET = re.compile(r"superset(?: (\S{1,8}))?", re.IGNORECASE)
+_DAY_NUMBER = re.compile(r"(?:jour|day)\s*\d{1,2}", re.IGNORECASE)
+_DAY_SEPARATOR = " · "
 _WEEK = re.compile(r"(?:semaine|week|sem|s|w)?\s*(\d{1,2})", re.IGNORECASE)
 _WEEKDAYS = {
     name: day
@@ -99,6 +104,7 @@ class NameParts:
     name: str
     notes: list[str] = field(default_factory=list)
     superset: bool = False
+    superset_label: str | None = None  # "(superset A)": the group, as written (#35)
 
 
 def _text(value) -> str | None:
@@ -156,33 +162,36 @@ def parse_prescription(value) -> Prescribed | None:
         minutes = int(m["minutes"])
         if not 1 <= minutes <= MAX_EMOM:
             raise Unreadable("EMOM minutes out of range")
-        reps, _ = _range(m["reps"], None, 0, MAX_REPS, integer=True)
-        return Prescribed(
-            sets=minutes, reps_min=reps, emom_minutes=minutes, per_side=bool(m["side"])
-        )
+        return _prescribed(m, sets=minutes, emom_minutes=minutes)
     m = _STANDARD.fullmatch(text)
-    if m is None or (m["side1"] and m["side2"]):
+    if m is None:
         raise Unreadable("not a known prescription")
     sets = int(m["sets"])
     if not 1 <= sets <= MAX_SETS:
         raise Unreadable("sets out of range")
+    band, _ = _range(m["band"], None, 0, MAX_LOAD_KG)
+    return _prescribed(m, sets=sets, band_kg=band)
+
+
+def _prescribed(m: re.Match, **fields) -> Prescribed:
+    """The reps, per side and intensity parts the standard and EMOM forms share."""
+    if m["side1"] and m["side2"]:
+        raise Unreadable("per side written twice")
     reps_min, reps_max = _range(m["rmin_"], m["rmax_"], 0, MAX_REPS, integer=True)
     percent_min, percent_max = _range(m["pmin"], m["pmax"], 1, 150)
     rpe_min, rpe_max = _rpe_range(m["rmin"], m["rmax"])
-    band, _ = _range(m["band"], None, 0, MAX_LOAD_KG)
     note = " ".join(m["note"].split()) if m["note"] else None
     return Prescribed(
-        sets=sets,
         reps_min=reps_min,
         reps_max=reps_max,
-        amrap=bool(m["amrap"]),
+        amrap=bool(m["amrap"] or m["plus"]),
         per_side=bool(m["side1"] or m["side2"]),
         percent_min=percent_min,
         percent_max=percent_max,
         rpe_min=rpe_min,
         rpe_max=rpe_max,
-        band_kg=band,
         note=note or None,
+        **fields,
     )
 
 
@@ -225,14 +234,16 @@ def split_name(value) -> NameParts:
         text = ""
     notes: list[str] = []
     superset = False
+    label = None
     for inner in _PARENS.findall(text):
         inner = " ".join(inner.split())
-        if inner.casefold() == "superset":
+        if m := _SUPERSET.fullmatch(inner):
             superset = True
+            label = m[1] or label
         elif inner:
             notes.append(inner)
     name = " ".join(_PARENS.sub(" ", text).split())
-    return NameParts(name, notes, superset)
+    return NameParts(name, notes, superset, label)
 
 
 def week_number(value) -> int | None:
@@ -256,14 +267,20 @@ def _plain(text: str) -> str:
 
 
 def day_label(value) -> tuple[str | None, int | None]:
-    """``Jour``: a weekday name gives its number (0 = Monday) and no label; anything else is
-    kept as the Session's label."""
+    """``Jour``: a weekday name gives its number (0 = Monday) and no label; ``Lundi · Lourd``
+    gives both; ``Jour N`` / ``Day N`` is only the Session's number, which the screen shows
+    anyway, so no label (#35). Anything else is kept as the Session's label."""
     try:
         text = _text(value)
     except Unreadable:
         text = None
-    if text is None:
+    if text is None or _DAY_NUMBER.fullmatch(text):
         return None, None
+    head, separator, name = text.partition(_DAY_SEPARATOR.strip())
+    if separator:
+        weekday = _WEEKDAYS.get(_plain(head))
+        if weekday is not None:
+            return name.strip() or None, weekday
     weekday = _WEEKDAYS.get(_plain(text))
     return (None, weekday) if weekday is not None else (text, None)
 

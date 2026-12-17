@@ -183,6 +183,31 @@ sheets, rows and columns are bounded. A refused file is a 422 with a `code`
 (`not_xlsx`, `too_large`, `xml_entities`), never a 500. Tests build their workbooks with
 openpyxl (`tests/import_fixtures.py`) from invented values.
 
+## Exports (#35)
+
+Three downloads, each built on the server with openpyxl for the request and never stored
+(decision E1); each answers with `Content-Disposition: attachment` and `Cache-Control: no-store`.
+
+- `GET /api/programs/{id}/export`: one of the Athlete's live Programs in the standard oritank
+  template (`oritank.programs.exporter`). Program Import reads it back as the same Program:
+  the writer emits only what the importer reads, and `PLAN-35-exports.md` holds the contract.
+  The grammar grew for it, additively (decision E2): `(superset X)` labels, `S x R+` (AMRAP
+  with a minimum), `S séries` (sets with no reps), EMOM rep ranges and `@`, `Lundi · Name` /
+  `Jour N` day cells, and a Week row with no Session. Another Athlete's or a deleted Program
+  is a 404.
+- `GET /api/programs/template`: the blank template, the same writer over an invented example
+  Week, with a `Règles` sheet explaining every column and spelling (decision E4). It imports
+  cleanly.
+- `GET /api/exports/training` (`oritank.training_export`): a `Journal` sheet (every ticked set,
+  oldest first, dated in the Athlete's timezone, Exercises followed through merges, Competition
+  Attempts included) and a `Records` sheet (Reference Max, e1RM, best load for 1–10 reps and the
+  Competition PR, through `training_math` with the phone's rules).
+
+Safety: every query is scoped to the signed-in Athlete. Text cells are always stored as text,
+never formulas, and a text starting with `=`, `+`, `-` or `@` gets Excel's quote prefix, so it
+stays text when the cell is edited and is read back unchanged (decision E3). The filename drops
+path, control and quote characters.
+
 ## Hevy history import (#37)
 
 The Athlete's Hevy workouts come in as one JSON file in Hevy's API shape, saved through their
