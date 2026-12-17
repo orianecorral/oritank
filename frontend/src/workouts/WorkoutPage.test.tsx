@@ -155,10 +155,13 @@ describe("Workout screen", () => {
     await updateSet(localDb, second!.id, { load_kg: 102.5, reps: 4, rpe: 9 }, new Date());
     for (const s of [first!, second!]) await tickSet(localDb, s.id, "external", new Date());
     await openWorkout(SQUAT.id);
-    const logbook = await table("Squat");
-    await waitFor(() => expect(rows(logbook)[0]).toHaveTextContent("100 × 5"));
-    expect(rows(logbook)[1]).toHaveTextContent("102,5 × 4 @9");
-    expect(rows(logbook)[2]).toHaveTextContent("—");
+    await table("Squat");
+    // Shown greyed inside the empty fields, so the row fits a phone.
+    await waitFor(() => expect(screen.getByLabelText("Charge série 1")).toHaveAttribute("placeholder", "100"));
+    expect(screen.getByLabelText("Reps série 1")).toHaveAttribute("placeholder", "5");
+    expect(screen.getByLabelText("Charge série 2")).toHaveAttribute("placeholder", "102,5");
+    expect(screen.getByLabelText("Reps série 2")).toHaveAttribute("placeholder", "4");
+    expect(screen.getByLabelText("Charge série 3")).not.toHaveAttribute("placeholder");
   });
 
   it("adds and deletes sets, cycles the set type and logs per side", async () => {

@@ -19,7 +19,7 @@ describe("Workout tab", () => {
     const user = userEvent.setup();
     renderApp("/workout");
     expect(await screen.findByText("Aucune pesée enregistrée.")).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(/plus de 7 jours/);
+    expect(screen.getByRole("status")).toHaveTextContent("Pèse-toi pour des charges totales justes.");
     await user.type(screen.getByLabelText("Poids du corps (kg)"), "72,5");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByText(/Dernière pesée : 72,5 kg/)).toBeInTheDocument();

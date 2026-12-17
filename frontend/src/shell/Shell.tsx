@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
+import { useCatalogSync } from "../catalog/useCatalog";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
 import { VideoQueueBar } from "../videos/QueueBar";
@@ -19,6 +20,12 @@ function Icon({ path }: { path: string }) {
   );
 }
 
+/** Fetch the Exercise Catalog once signed in, so the Workout picker works without visiting Exercises first. */
+function CatalogSyncRunner() {
+  useCatalogSync();
+  return null;
+}
+
 export function Shell() {
   const { t } = useTranslation();
   return (
@@ -26,6 +33,7 @@ export function Shell() {
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <span className="text-lg font-black tracking-tight text-accent">{t("app.name")}</span>
         <SyncRunner />
+        <CatalogSyncRunner />
         <VideoQueueRunner />
         <span className="flex items-center gap-1">
           <SyncBadge />
