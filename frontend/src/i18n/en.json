@@ -47,7 +47,8 @@
     "kg": "kg"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "chooseFile": "Choose a file"
   },
   "exercises": {
     "search": "Search exercises",
@@ -105,6 +106,7 @@
       "latest": "Latest weigh-in: {{kg}} kg on {{date}}",
       "none": "No weigh-in yet.",
       "stale": "Your last weigh-in is more than 7 days old: weigh in for accurate total loads.",
+      "first": "Weigh in for accurate total loads.",
       "label": "Bodyweight (kg)",
       "placeholder": "kg",
       "save": "Save",
@@ -139,7 +141,6 @@
     },
     "table": {
       "set": "Set",
-      "lastTime": "Last time",
       "kg": "kg",
       "addedKg": "+kg",
       "assistKg": "−kg",

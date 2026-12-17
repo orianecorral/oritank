@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { localDb } from "../db/local";
+import { FilePicker } from "../lib/FilePicker";
 import { ConfirmButton } from "../workouts/ConfirmButton";
 import { useLogWrite } from "../workouts/hooks";
 import type { WorkoutSet } from "../workouts/types";
@@ -203,9 +204,8 @@ function AttachForm({
 
   useEffect(() => () => void (picked?.url && URL.revokeObjectURL(picked.url)), [picked]);
 
-  function pick(file: File | undefined) {
+  function pick(file: File) {
     setSaveError(null);
-    if (!file) return;
     const type = videoType(file);
     setPickError(type === null ? "type" : file.size > MAX_BYTES || file.size === 0 ? "size" : null);
     if (type === null || file.size > MAX_BYTES || file.size === 0) return setPicked(null);
@@ -250,15 +250,13 @@ function AttachForm({
   return (
     <div className="flex flex-col gap-3">
       <FilmingTip />
-      <label className="flex flex-col gap-1 text-sm font-semibold">
-        {t("videos.attach.pick")}
-        <input
-          type="file"
-          accept="video/mp4,video/quicktime,video/webm,video/*"
-          className="text-sm font-normal"
-          onChange={(e) => pick(e.target.files?.[0])}
-        />
-      </label>
+      <FilePicker
+        label={t("videos.attach.pick")}
+        button={t("videos.attach.pick")}
+        hideLabel
+        accept="video/mp4,video/quicktime,video/webm,video/*"
+        onFile={pick}
+      />
       {pickError && (
         <p role="alert" className="text-sm text-danger">
           {t(`videos.attach.error.${pickError}`)}

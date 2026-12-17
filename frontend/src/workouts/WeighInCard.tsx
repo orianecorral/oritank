@@ -48,7 +48,7 @@ export function WeighInCard() {
       </p>
       {stale && (
         <p role="status" className="mt-1 text-sm font-medium text-accent">
-          {t("workout.weighIn.stale")}
+          {row ? t("workout.weighIn.stale") : t("workout.weighIn.first")}
         </p>
       )}
       <form onSubmit={submit} className="mt-3 flex gap-2">

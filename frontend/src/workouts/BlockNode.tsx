@@ -144,25 +144,24 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
   return (
     <div className="mt-2 flex flex-col gap-2">
       <SchemaSlot exerciseId={loaded.block.exercise_id} />
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-sm" aria-label={t("workout.block.table", { name })}>
           <thead>
             <tr className="text-left text-xs text-muted">
-              <th className="px-0.5 py-1 font-semibold">{t("workout.table.set")}</th>
-              <th className="px-0.5 py-1 font-semibold">{t("workout.table.lastTime")}</th>
-              <th className="px-0.5 py-1 font-semibold">{loadHeader}</th>
-              <th className="px-0.5 py-1 font-semibold">{timed ? t("workout.table.seconds") : t("workout.table.reps")}</th>
-              <th className="px-0.5 py-1 font-semibold">{t("workout.table.rpe")}</th>
-              <th className="px-0.5 py-1">
+              <th className="px-px py-1 font-semibold">{t("workout.table.set")}</th>
+              <th className="px-px py-1 font-semibold">{loadHeader}</th>
+              <th className="px-px py-1 font-semibold">{timed ? t("workout.table.seconds") : t("workout.table.reps")}</th>
+              <th className="px-px py-1 font-semibold">{t("workout.table.rpe")}</th>
+              <th className="px-px py-1">
                 <span className="sr-only">{t("workout.table.done")}</span>
               </th>
-              <th className="px-0.5 py-1">
+              <th className="px-px py-1">
                 <span className="sr-only">{t("workout.table.uncounted")}</span>
               </th>
-              <th className="px-0.5 py-1">
+              <th className="px-px py-1">
                 <span className="sr-only">{t("workout.table.videos")}</span>
               </th>
-              <th className="px-0.5 py-1">
+              <th className="px-px py-1">
                 <span className="sr-only">{t("workout.table.delete")}</span>
               </th>
             </tr>
@@ -182,7 +181,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                   key={set.id}
                   className={`${step ? "" : "border-t"} border-border ${set.done_at ? "bg-ok/10" : ""} ${set.uncounted ? "opacity-60" : ""}`}
                 >
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     {step ? (
                       <span className="block pl-2 text-xs font-bold text-muted">{`↳ ${set.drop_step + 1}`}</span>
                     ) : (
@@ -196,10 +195,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       </button>
                     )}
                   </td>
-                  <td className="px-0.5 py-1 text-xs whitespace-nowrap text-muted">
-                    {hint ? describeSet(kind, hint, t, lang) : "—"}
-                  </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     {kind === "bodyweight" ? (
                       <span className="text-xs text-muted">{t("workout.bodyweightShort")}</span>
                     ) : (
@@ -209,6 +205,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                           parse={(text) => parseDecimal(text, MAX_LOAD_KG)}
                           onSave={(load_kg) => actions.update(set, { load_kg })}
                           label={t("workout.table.loadOf", { label })}
+                          placeholder={hint?.load_kg != null ? formatNumber(hint.load_kg, lang) : undefined}
                         />
                         {total !== null && (
                           <span className="text-[10px] whitespace-nowrap text-muted">
@@ -223,13 +220,14 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       </div>
                     )}
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     {timed ? (
                       <NumberField
                         value={set.duration_s}
                         parse={(text) => parseDecimal(text, MAX_DURATION_S)}
                         onSave={(duration_s) => actions.update(set, { duration_s })}
                         label={t("workout.table.secondsOf", { label })}
+                        placeholder={hint?.duration_s != null ? formatNumber(hint.duration_s, lang) : undefined}
                       />
                     ) : (
                       <div className="flex flex-col items-center">
@@ -239,6 +237,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                           onSave={(reps) => actions.update(set, { reps })}
                           label={t("workout.table.repsOf", { label })}
                           inputMode="numeric"
+                          placeholder={hint?.reps != null ? String(hint.reps) : undefined}
                         />
                         {target?.reps && set.set_type !== "warmup" && (
                           <span className="text-[10px] whitespace-nowrap text-muted">
@@ -248,9 +247,9 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       </div>
                     )}
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     <select
-                      className="h-10 w-14 rounded-md border border-border bg-surface text-center text-sm"
+                      className="h-10 w-12 rounded-md border border-border bg-surface text-center text-sm"
                       value={set.rpe ?? ""}
                       onChange={(e) => actions.update(set, { rpe: e.target.value === "" ? null : Number(e.target.value) })}
                       aria-label={t("workout.table.rpeOf", { label })}
@@ -263,10 +262,10 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       ))}
                     </select>
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     <button
                       type="button"
-                      className={`h-10 w-10 rounded-lg border-2 font-extrabold ${
+                      className={`h-10 w-9 rounded-lg border-2 font-extrabold ${
                         set.done_at ? "border-ok bg-ok text-accent-text" : "border-border"
                       }`}
                       aria-pressed={set.done_at !== null}
@@ -276,11 +275,11 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       {"✓"}
                     </button>
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     {!step && (
                     <button
                       type="button"
-                      className={`rounded-md border px-1 py-1 text-[11px] font-bold ${
+                      className={`h-9 min-w-8 rounded-md border px-1 text-[11px] font-bold ${
                         set.uncounted ? "border-accent bg-accent text-accent-text" : "border-border text-muted"
                       }`}
                       aria-pressed={set.uncounted}
@@ -291,10 +290,10 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                     </button>
                     )}
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     <VideoButton label={label} count={clips.get(set.id)?.length ?? 0} onClick={() => actions.openVideos(set)} />
                   </td>
-                  <td className="px-0.5 py-1">
+                  <td className="px-px py-1">
                     {set.side !== "right" && (
                       <button
                         type="button"
@@ -312,7 +311,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
               return [
                 row,
                 <tr key={`${set.id}-step`}>
-                  <td colSpan={8} className="px-0.5 pb-1">
+                  <td colSpan={8} className="px-px pb-1">
                     <button
                       type="button"
                       className="min-h-9 rounded-md border border-dashed border-border px-2 text-xs font-semibold"
@@ -361,7 +360,7 @@ function VideoButton({ label, count, onClick }: { label: string; count: number; 
   return (
     <button
       type="button"
-      className={`h-9 w-9 rounded-lg border text-base ${count > 0 ? "border-accent bg-accent/15" : "border-border opacity-50"}`}
+      className={`h-9 w-8 rounded-lg border text-base ${count > 0 ? "border-accent bg-accent/15" : "border-border opacity-50"}`}
       aria-label={count > 0 ? t("videos.button.filled", { label, count }) : t("videos.button.empty", { label })}
       onClick={onClick}
     >

@@ -107,11 +107,13 @@ describe("Program Import", () => {
       matches: importDraft().matches.map((m) => (m.exact ? m : { ...m, exact: { exercise_id: "wp", name: "Weighted pull-up", score: 1 } })),
     });
     const user = await upload();
+    // The app shell fetches the catalog once on sign-in; the import itself must not fetch it again.
+    await waitFor(() => expect(backend.catalogRequests).toHaveLength(1));
     await user.click(await screen.findByRole("button", { name: "Continuer" }));
     await user.click(await screen.findByRole("button", { name: "Créer le programme" }));
     await screen.findByRole("heading", { name: "Modifier le programme" });
     expect(backend.exerciseRequests).toEqual([]);
-    expect(backend.catalogRequests).toEqual([]);
+    expect(backend.catalogRequests).toHaveLength(1);
   });
 
   it("says the file is being read, and ignores a pick that holds no file", async () => {

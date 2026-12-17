@@ -47,7 +47,8 @@
     "kg": "kg"
   },
   "common": {
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "chooseFile": "Choisir un fichier"
   },
   "exercises": {
     "search": "Rechercher un exercice",
@@ -105,6 +106,7 @@
       "latest": "Dernière pesée : {{kg}} kg, le {{date}}",
       "none": "Aucune pesée enregistrée.",
       "stale": "Ta dernière pesée date de plus de 7 jours : pèse-toi pour des charges totales justes.",
+      "first": "Pèse-toi pour des charges totales justes.",
       "label": "Poids du corps (kg)",
       "placeholder": "kg",
       "save": "Enregistrer",
@@ -139,7 +141,6 @@
     },
     "table": {
       "set": "Série",
-      "lastTime": "Dernière fois",
       "kg": "kg",
       "addedKg": "+kg",
       "assistKg": "−kg",
