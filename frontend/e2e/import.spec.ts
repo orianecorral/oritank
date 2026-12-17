@@ -92,7 +92,8 @@ test("imports an .xlsx, reviews it, and syncs the new Program to the server", as
   const [squat, unread] = detail.weeks[0]!.sessions[0]!.prescriptions;
   expect(squat).toMatchObject({ sets: 3, reps_min: 5, percent_min: 70 });
   expect(unread).toMatchObject({ sets: 1, reps_min: null, load_kg: 10, rpe_min: 8, note: "Séries x Rep: 4 ou 5" });
-  expect(detail.weeks[0]!.sessions[0]!.name).toBe("Jour 1");
+  // "Jour 1" is a position, not a name (#35): the screen titles the Session "Jour 1" itself.
+  expect(detail.weeks[0]!.sessions[0]!.name).toBeNull();
 
   // Clean up: the other specs share this account and expect it to hold no Program.
   await page.getByRole("button", { name: "Supprimer le programme" }).click();
