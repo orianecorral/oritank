@@ -6,6 +6,7 @@ import { ApiError } from "../api/client";
 import { MatchReview, type Resolutions } from "../catalog/MatchReview";
 import { updateExercise } from "../catalog/personal";
 import { syncCatalog } from "../catalog/sync";
+import { FilePicker } from "../lib/FilePicker";
 import { localDb } from "../db/local";
 import { useExerciseLookup } from "../workouts/hooks";
 import { useProgramWrite } from "./hooks";
@@ -112,19 +113,12 @@ export function ProgramImportPage() {
       {!draft && (
         <>
           <p className="text-muted">{t("program.import.intro")}</p>
-          <label className="flex flex-col gap-1">
-            <span className="font-semibold">{t("program.import.file")}</span>
-            <input
-              type="file"
-              accept={`.xlsx,${XLSX_TYPE}`}
-              disabled={upload.isPending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) upload.mutate(file);
-              }}
-            />
-          </label>
+          <FilePicker
+            label={t("program.import.file")}
+            accept={`.xlsx,${XLSX_TYPE}`}
+            disabled={upload.isPending}
+            onFile={(file) => upload.mutate(file)}
+          />
           {upload.isPending && <p className="text-muted">{t("program.import.reading")}</p>}
           {upload.isError && (
             <p role="alert" className="text-sm text-danger">

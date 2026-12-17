@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { MatchReview, type Resolutions } from "../catalog/MatchReview";
 import { updateExercise } from "../catalog/personal";
 import { syncCatalog } from "../catalog/sync";
+import { FilePicker } from "../lib/FilePicker";
 import { LOAD_KINDS, type LoadKind } from "../catalog/types";
 import { localDb } from "../db/local";
 import { syncNow } from "../sync/sync";
@@ -241,19 +242,12 @@ export function HevyImportPage() {
       {!preview && (
         <>
           <p className="text-muted">{t("hevy.intro")}</p>
-          <label className="flex flex-col gap-1">
-            <span className="font-semibold">{t("hevy.file")}</span>
-            <input
-              type="file"
-              accept=".json,application/json"
-              disabled={read.isPending}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (file) read.mutate(file);
-              }}
-            />
-          </label>
+          <FilePicker
+            label={t("hevy.file")}
+            accept=".json,application/json"
+            disabled={read.isPending}
+            onFile={(file) => read.mutate(file)}
+          />
           {read.isPending && <p className="text-muted">{t("hevy.reading")}</p>}
           {read.isError && (
             <p role="alert" className="text-sm text-danger">

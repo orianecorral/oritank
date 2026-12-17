@@ -47,7 +47,8 @@
     "kg": "kg"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "chooseFile": "Choose a file"
   },
   "exercises": {
     "search": "Search exercises",
