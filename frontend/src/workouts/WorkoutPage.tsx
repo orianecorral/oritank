@@ -16,7 +16,7 @@ import { EmomNode } from "./EmomNode";
 import { ExercisePicker } from "./ExercisePicker";
 import { formatNumber } from "./format";
 import { GroupBuilder } from "./GroupBuilder";
-import { type EmomMinute, type MinuteState, type TimelineItem, isItemDone, nextOpenItem, timelineItems } from "./groups";
+import { type EmomMinute, type MinuteState, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
 import { setRows } from "./logic";
 import { type SetOption, VideoSheet } from "../videos/VideoSheet";
@@ -62,11 +62,12 @@ export function WorkoutPage() {
   const now = () => new Date();
   const loadKind = (exerciseId: string) => exercises.get(exerciseId)?.load_kind ?? "external";
 
-  /** After a write that marks sets done: when it finishes the item, open the next one. */
-  function advance(itemId: string, changed: (s: WorkoutSet) => WorkoutSet) {
-    const after: TimelineItem[] = items.map((i) =>
-      i.id !== itemId ? i : { ...i, blocks: i.blocks.map((b) => ({ ...b, sets: b.sets.map(changed) })) },
-    );
+  /**
+   * After a write that marks sets done: when it finishes the item, open the next one. Reads the
+   * log again, because quick taps get ahead of what this render shows.
+   */
+  async function advance(itemId: string) {
+    const after = timelineItems((await repo.loadWorkout(localDb, workout.id))?.blocks ?? []);
     const item = after.find((i) => i.id === itemId);
     if (item && isItemDone(item)) setChosenOpen(nextOpenItem(after));
   }
@@ -87,16 +88,13 @@ export function WorkoutPage() {
   async function tick(itemId: string, set: WorkoutSet) {
     await write(() => repo.tickSet(localDb, set.id, loadKind(set.exercise_id), now()));
     if (set.done_at !== null) return; // unticking never moves the open block
-    // A Drop Set's steps tick together.
-    const ticked = (s: WorkoutSet) =>
-      s.id === set.id || (set.set_type === "drop" && s.block_id === set.block_id && s.position === set.position && s.side === set.side);
-    advance(itemId, (s) => (ticked(s) ? { ...s, done_at: "now" } : s));
+    await advance(itemId);
   }
 
   async function setMinute(itemId: string, minute: EmomMinute, state: MinuteState) {
     const ids = minute.sets.map((s) => s.id);
     await write(() => repo.setMinuteState(localDb, ids, state, loadKind(minute.block.exercise_id), now()));
-    advance(itemId, (s) => (ids.includes(s.id) ? { ...s, done_at: state === "done" ? "now" : null, missed: state === "missed" } : s));
+    await advance(itemId);
   }
 
   async function addGroup(kind: "superset" | "emom", exerciseIds: string[], minutes: number | undefined) {
@@ -164,7 +162,7 @@ export function WorkoutPage() {
         <Link to="/workout" className="text-sm text-muted">
           {t("workout.back")}
         </Link>
-        <h1 className="text-2xl font-bold first-letter:uppercase">{competition ? workout.competition_name : started}</h1>
+        <h1 className="title first-letter:uppercase">{competition ? workout.competition_name : started}</h1>
         <p className="text-sm text-muted">
           {workout.finished_at ? t("workout.finished") : t("workout.inProgress")}
           {competition

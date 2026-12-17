@@ -23,16 +23,18 @@ export function SchemaThumb({ exerciseId }: { exerciseId: string }) {
     <Link
       to={`/exercises/${encodeURIComponent(exercise.id)}`}
       aria-label={t("sheet.open", { name: exercise.name })}
-      className="flex w-24 flex-col gap-0.5"
+      className="flex w-26 flex-col gap-0.5"
     >
-      <img
+      <span className="pinned my-2 ml-2 block h-24 w-24">
+        <img
         src={image.thumb_url ?? image.url}
         alt=""
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        className="h-24 w-24 rounded-md bg-white object-contain"
-      />
+        className="h-24 w-24 bg-white object-contain grayscale"
+        />
+      </span>
       <span className="truncate text-[10px] leading-tight text-muted">
         {t(licenceLabelKey(image.licence))}
         {" · "}

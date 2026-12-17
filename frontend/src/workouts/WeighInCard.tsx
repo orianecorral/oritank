@@ -32,8 +32,8 @@ export function WeighInCard() {
   }
 
   return (
-    <section aria-labelledby="weigh-in-title" className="rounded-xl border border-border bg-surface p-4">
-      <h2 id="weigh-in-title" className="font-semibold">
+    <section aria-labelledby="weigh-in-title" className="panel-invert p-4">
+      <h2 id="weigh-in-title" className="lift-name">
         {t("workout.weighIn.title")}
       </h2>
       <p className="text-sm text-muted">

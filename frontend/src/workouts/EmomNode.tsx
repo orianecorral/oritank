@@ -18,7 +18,7 @@ type Props = {
 };
 
 const STATE_STYLE: Record<MinuteState, string> = {
-  done: "border-ok bg-ok text-accent-text",
+  done: "border-hot bg-ok bg-hot-fill text-accent-text",
   missed: "border-danger text-danger line-through decoration-2",
   blank: "border-dashed border-muted text-muted",
 };
@@ -51,27 +51,27 @@ export function EmomNode({ item, open, exercises, toggleOpen, setMinute, updateM
     <li className="relative pb-6 pl-6">
       <span
         aria-hidden="true"
-        className={`absolute top-1.5 left-0 h-3.5 w-3.5 rounded-full border-[3px] ${done ? "border-ok bg-ok" : "border-accent bg-bg"}`}
+        className={`absolute top-1.5 left-0 h-3.5 w-3.5 border-[3px] ${done ? "border-hot bg-hot-fill" : "border-accent bg-bg"}`}
       />
       <button type="button" onClick={toggleOpen} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
         <span className="flex flex-col">
           <span className="text-xs font-bold tracking-wide text-accent uppercase">{t("workout.group.emom", { minutes: length })}</span>
-          <span className="text-lg leading-tight font-extrabold first-letter:uppercase">{names.join(" / ")}</span>
+          <span className="lift-name first-letter:uppercase">{names.join(" / ")}</span>
         </span>
-        <span className="shrink-0 rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
+        <span className="shrink-0 bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
           {open ? t("workout.block.close") : done ? t("workout.block.edit") : t("workout.block.log")}
         </span>
       </button>
 
       {open ? (
         <div className="mt-2 flex flex-col gap-3 border-l-4 border-accent pl-3">
-          <div className="flex flex-col items-center gap-2 rounded-xl bg-surface p-4">
+          <div className="flex flex-col items-center gap-2 panel p-4">
             <p className="text-sm font-semibold text-muted">{t("workout.emom.minute", { minute: view.minute, minutes: length })}</p>
-            <p role="timer" aria-label={t("workout.emom.clock")} className="text-7xl font-black tabular-nums">
+            <p role="timer" aria-label={t("workout.emom.clock")} className="figure text-8xl leading-none">
               {clockText(view.secondsLeft)}
             </p>
             {view.finished ? (
-              <p className="font-bold text-ok">{t("workout.emom.finished")}</p>
+              <p className="font-bold font-semibold text-text">{t("workout.emom.finished")}</p>
             ) : !view.started ? (
               <button type="button" className="btn-secondary min-h-12 w-full" onClick={clock.start}>
                 {t("workout.emom.start")}

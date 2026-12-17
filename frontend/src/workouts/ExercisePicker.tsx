@@ -21,7 +21,7 @@ export function ExercisePicker({ onPick, title }: { onPick: (exercise: CatalogEx
   );
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2 panel p-4">
       <h2 id={headingId} className="font-semibold">
         {title ?? t("workout.addExercise")}
       </h2>

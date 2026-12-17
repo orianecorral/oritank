@@ -61,7 +61,7 @@ export function ExerciseSheet() {
   return (
     <article className="flex flex-col gap-5 pt-2">
       {back}
-      <h1 className="text-2xl font-bold first-letter:uppercase">{exercise.name}</h1>
+      <h1 className="title first-letter:uppercase">{exercise.name}</h1>
       <SheetBody exercise={exercise} byId={byId} />
     </article>
   );

@@ -237,7 +237,7 @@ export function HevyImportPage() {
       <Link to="/workout" className="text-sm text-muted">
         {t("workout.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{t("hevy.title")}</h1>
+      <h1 className="title">{t("hevy.title")}</h1>
 
       {!preview && (
         <>

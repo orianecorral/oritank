@@ -50,7 +50,7 @@ function SettingsForm({ initial }: { initial: AthleteSettings }) {
         <span className="text-muted">{t(`units.${initial.units}`)}</span>
       </p>
       {save.isSuccess && (
-        <p role="status" className="text-sm text-ok">
+        <p role="status" className="text-sm font-semibold text-text">
           {t("settings.saved")}
         </p>
       )}
@@ -93,7 +93,7 @@ export function SettingsPage() {
 
   return (
     <section className="flex flex-col gap-6 pt-2">
-      <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+      <h1 className="title">{t("settings.title")}</h1>
       {settings.data ? (
         <SettingsForm initial={settings.data} />
       ) : (

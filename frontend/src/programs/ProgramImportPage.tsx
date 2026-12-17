@@ -108,7 +108,7 @@ export function ProgramImportPage() {
       <Link to="/program/list" className="text-sm text-muted">
         {t("program.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{t("program.import.title")}</h1>
+      <h1 className="title">{t("program.import.title")}</h1>
 
       {!draft && (
         <>
@@ -145,7 +145,7 @@ export function ProgramImportPage() {
           ) : resolutions === null ? (
             <MatchReview results={draft.matches} onDone={setResolutions} />
           ) : (
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+            <div className="flex flex-col gap-2 panel p-4">
               <p>{t("program.import.resolved")}</p>
               <p className="text-sm text-muted">{t("program.import.inactive")}</p>
               {create.isError && (

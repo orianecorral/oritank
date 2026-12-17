@@ -51,7 +51,7 @@ export function SyncBadge() {
   return (
     <button
       type="button"
-      className={`flex items-center gap-1 rounded-full p-2 text-sm font-semibold ${tone}`}
+      className={`flex items-center gap-1 p-2 text-sm font-semibold ${tone}`}
       aria-label={label}
       title={label}
       onClick={() => void syncNow(localDb)}

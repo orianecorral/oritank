@@ -58,7 +58,7 @@ export function SessionPage() {
         {t("program.back")}
       </Link>
       <div className="flex items-start justify-between gap-2">
-        <h1 className="text-2xl font-bold">{sessionTitle(t, week.week.position, session.position, session.name)}</h1>
+        <h1 className="title">{sessionTitle(t, week.week.position, session.position, session.name)}</h1>
         <StatusBadge status={status} />
       </div>
       <ul aria-label={t("program.session.comparison")} className="flex flex-col gap-3">
@@ -75,7 +75,7 @@ export function SessionPage() {
               </span>
               {rx.note && <span className="text-sm text-muted">{rx.note}</span>}
               {log && (
-                <span className={`text-sm ${result.asWritten ? "text-ok" : "text-accent"}`}>
+                <span className={`text-sm ${result.asWritten ? "font-semibold text-text" : "text-accent"}`}>
                   {t("program.session.done")}{" "}
                   {result.done.length === 0
                     ? "—"

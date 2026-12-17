@@ -39,16 +39,16 @@ export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, ac
     <li className="relative pb-6 pl-6">
       <span
         aria-hidden="true"
-        className={`absolute top-1.5 left-0 h-3.5 w-3.5 rounded-full border-[3px] ${done ? "border-ok bg-ok" : "border-accent bg-bg"}`}
+        className={`absolute top-1.5 left-0 h-3.5 w-3.5 border-[3px] ${done ? "border-hot bg-hot-fill" : "border-accent bg-bg"}`}
       />
       <button type="button" onClick={toggleOpen} aria-expanded={open} className="flex w-full items-center justify-between gap-2 text-left">
         <span className="flex flex-col">
           <span className="text-xs font-bold tracking-wide text-accent uppercase">{t("workout.group.superset")}</span>
-          <span className="text-lg leading-tight font-extrabold first-letter:uppercase">
+          <span className="lift-name first-letter:uppercase">
             {members.map((m) => t("workout.group.member", { letter: m.letter, name: m.name })).join(" / ")}
           </span>
         </span>
-        <span className="shrink-0 rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
+        <span className="shrink-0 bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
           {open ? t("workout.block.close") : done ? t("workout.block.edit") : t("workout.block.log")}
         </span>
       </button>

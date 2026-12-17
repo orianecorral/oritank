@@ -144,3 +144,10 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   resyncs the cached catalog afterwards; screens never patch Dexie rows themselves.
 - **Imports show `catalog/MatchReview.tsx`** with the `matchNames()` result and store the ids
   its `onDone` returns. Never apply a close match without it.
+
+## Design
+
+Red, black and white, in [src/index.css](src/index.css): the colour tokens for both themes, the component
+classes (`title`, `panel`, `panel-hot`, `panel-invert`, `btn-primary`…) and every animation. The typeface is
+Archivo, bundled so that it works offline. All motion is CSS and stops under `prefers-reduced-motion`.
+Regenerate the app icons with `scripts/make_icons.py`.

@@ -8,7 +8,7 @@ export function ConfirmButton({ label, confirmLabel, onConfirm, className = "" }
   return (
     <button
       type="button"
-      className={`${className} ${armed ? "border-danger bg-danger text-accent-text" : "text-danger"}`}
+      className={`${className} ${armed ? "border-hot bg-hot-fill text-accent-text" : "text-danger"}`}
       onClick={() => (armed ? onConfirm() : setArmed(true))}
       onBlur={() => setArmed(false)}
     >

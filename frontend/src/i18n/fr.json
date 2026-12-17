@@ -303,6 +303,7 @@
     "finished": "Programme terminé : toutes les séances sont notées.",
     "emptySession": "Aucun exercice dans cette séance.",
     "week": "Semaine {{n}}",
+    "weekWord": "Semaine",
     "day": "Jour {{n}}",
     "competitionOn": "Objectif : {{name}} ({{date}})",
     "notFound": "Ce programme n'existe pas ou a été supprimé.",

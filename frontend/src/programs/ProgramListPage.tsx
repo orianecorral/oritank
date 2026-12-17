@@ -29,7 +29,7 @@ export function ProgramListPage() {
       <Link to="/program" className="text-sm text-muted">
         {t("program.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{t("program.list.title")}</h1>
+      <h1 className="title">{t("program.list.title")}</h1>
       {programs.data && programs.data.length === 0 && <p className="text-muted">{t("program.list.none")}</p>}
       {programs.data && programs.data.length > 0 && (
         <ul aria-label={t("program.list.title")} className="flex flex-col divide-y divide-border">
@@ -39,7 +39,7 @@ export function ProgramListPage() {
                 {p.name}
               </Link>
               {p.active ? (
-                <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-text">
+                <span className="bg-hot-fill px-2 py-0.5 text-xs font-semibold text-accent-text">
                   {t("program.list.active")}
                 </span>
               ) : (
@@ -61,7 +61,7 @@ export function ProgramListPage() {
       </Link>
       <ExportButton path="/programs/template" fallbackName="oritank-modele.xlsx" label={t("program.list.template")} />
       <ClaudeInstruction />
-      <form onSubmit={(e) => void create(e)} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+      <form onSubmit={(e) => void create(e)} className="flex flex-col gap-2 panel p-4">
         <label className="flex flex-col gap-1">
           <span className="font-semibold">{t("program.list.newName")}</span>
           <input
@@ -96,7 +96,7 @@ function ClaudeInstruction() {
   }
 
   return (
-    <section aria-labelledby="claude-instruction" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
+    <section aria-labelledby="claude-instruction" className="flex flex-col gap-2 panel p-4">
       <h2 id="claude-instruction" className="font-semibold">
         {t("program.list.instructionTitle")}
       </h2>
@@ -106,7 +106,7 @@ function ClaudeInstruction() {
         {t("program.list.copy")}
       </button>
       {copied === "copied" && (
-        <p role="status" className="text-sm text-ok">
+        <p role="status" className="text-sm font-semibold text-text">
           {t("program.list.copied")}
         </p>
       )}

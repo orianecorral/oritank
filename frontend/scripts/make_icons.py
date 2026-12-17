@@ -4,9 +4,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-BG = "#14161a"
-ACCENT = "#ff7a3d"
-BAR = "#eef0f3"
+BG = "#000000"
+ACCENT = "#e10600"
+BAR = "#f2f0eb"
 OUT = Path(__file__).resolve().parent.parent / "public" / "icons"
 
 
@@ -18,12 +18,12 @@ def draw(size: int, safe: float) -> Image.Image:
     o = (size - s) / 2
     cy = size / 2
 
-    def box(x0, y0, x1, y1, fill, r):
-        d.rounded_rectangle([o + x0 * s, cy + y0 * s, o + x1 * s, cy + y1 * s], r * s, fill=fill)
+    def box(x0, y0, x1, y1, fill):
+        d.rectangle([o + x0 * s, cy + y0 * s, o + x1 * s, cy + y1 * s], fill=fill)
 
-    box(0.06, -0.035, 0.94, 0.035, BAR, 0.02)  # the bar
+    box(0.06, -0.035, 0.94, 0.035, BAR)  # the bar
     for x0, x1, h in [(0.14, 0.24, 0.36), (0.25, 0.32, 0.27), (0.68, 0.75, 0.27), (0.76, 0.86, 0.36)]:
-        box(x0, -h, x1, h, ACCENT, 0.025)  # plates
+        box(x0, -h, x1, h, ACCENT)  # plates
     return img
 
 

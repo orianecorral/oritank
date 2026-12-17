@@ -58,7 +58,7 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
     <li className="relative pb-6 pl-6">
       <span
         aria-hidden="true"
-        className={`absolute top-1.5 left-0 h-3.5 w-3.5 rounded-full border-[3px] ${done ? "border-ok bg-ok" : "border-text bg-bg"}`}
+        className={`absolute top-1.5 left-0 h-3.5 w-3.5 border-[3px] ${done ? "border-hot bg-hot-fill" : "border-text bg-bg"}`}
       />
       <button
         type="button"
@@ -66,8 +66,8 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 text-left"
       >
-        <h3 className="text-lg leading-tight font-extrabold first-letter:uppercase">{name}</h3>
-        <span className="shrink-0 rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
+        <h3 className="lift-name first-letter:uppercase">{name}</h3>
+        <span className="shrink-0 bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
           {open ? t("workout.block.close") : done ? t("workout.block.edit") : t("workout.block.log")}
         </span>
       </button>
@@ -110,8 +110,8 @@ export function BlockChips({
           return (
             <li
               key={set.id}
-              className={`min-h-9 rounded-lg border px-2 py-1 text-sm font-bold whitespace-nowrap ${
-                set.done_at ? "border-ok bg-ok text-accent-text" : "border-dashed border-muted text-muted"
+              className={`min-h-9 rounded-lg border figure px-2 py-1 text-lg leading-6 whitespace-nowrap ${
+                set.done_at ? "border-hot bg-ok bg-hot-fill text-accent-text" : "border-dashed border-muted text-muted"
               } ${set.uncounted ? "line-through decoration-2" : ""}`}
             >
               {`${prefix}${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
@@ -142,7 +142,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
     kind === "weighted_bodyweight" ? t("workout.table.addedKg") : kind === "assisted" ? t("workout.table.assistKg") : t("workout.table.kg");
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    <div className="unfold mt-2 flex flex-col gap-2">
       <SchemaSlot exerciseId={loaded.block.exercise_id} />
       <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-sm" aria-label={t("workout.block.table", { name })}>
@@ -179,7 +179,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
               const row = (
                 <tr
                   key={set.id}
-                  className={`${step ? "" : "border-t"} border-border ${set.done_at ? "bg-ok/10" : ""} ${set.uncounted ? "opacity-60" : ""}`}
+                  className={`set-row ${step ? "" : "border-t"} border-border ${set.done_at ? "row-done" : ""} ${set.uncounted ? "opacity-60" : ""}`}
                 >
                   <td className="px-px py-1">
                     {step ? (
@@ -187,7 +187,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                     ) : (
                       <button
                         type="button"
-                        className="min-h-9 min-w-9 rounded-md border border-border bg-bg px-1 text-xs font-extrabold"
+                        className="min-h-9 min-w-9 rounded-md border border-border bg-bg px-1 figure text-base"
                         onClick={() => actions.setType(set, NEXT_TYPE[set.set_type])}
                         aria-label={t("workout.table.setLabel", { label, type: t(`workout.setType.${set.set_type}`) })}
                       >
@@ -266,7 +266,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                     <button
                       type="button"
                       className={`h-10 w-9 rounded-lg border-2 font-extrabold ${
-                        set.done_at ? "border-ok bg-ok text-accent-text" : "border-border"
+                        set.done_at ? "stamp border-hot bg-ok bg-hot-fill text-accent-text" : "border-border"
                       }`}
                       aria-pressed={set.done_at !== null}
                       aria-label={t("workout.table.doneOf", { label })}
@@ -280,7 +280,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                     <button
                       type="button"
                       className={`h-9 min-w-8 rounded-md border px-1 text-[11px] font-bold ${
-                        set.uncounted ? "border-accent bg-accent text-accent-text" : "border-border text-muted"
+                        set.uncounted ? "border-hot bg-hot-fill text-accent-text" : "border-border text-muted"
                       }`}
                       aria-pressed={set.uncounted}
                       aria-label={t("workout.table.uncountedOf", { label })}

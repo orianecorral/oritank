@@ -55,7 +55,7 @@ export function CompetitionLifts({ workout, blocks, exercises, clips, write, ope
           const best = lift ? total.lifts[ruleset.lifts.indexOf(lift)] : null;
           const canSwitch = lift !== undefined && lift.exerciseIds.length > 1 && attempts.every((a) => a.attempt_result === null);
           return (
-            <li key={block.id} aria-label={liftName} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+            <li key={block.id} aria-label={liftName} className="flex flex-col gap-2 panel p-3">
               <h2 className="text-lg font-bold">
                 {liftName}
                 {liftName !== name && <span className="ml-2 text-sm font-normal text-muted">{name}</span>}
@@ -105,7 +105,7 @@ export function CompetitionLifts({ workout, blocks, exercises, clips, write, ope
                         type="button"
                         aria-pressed={set.attempt_result === "good"}
                         aria-label={t("competition.goodOf", { n, name })}
-                        className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${set.attempt_result === "good" ? "border-accent bg-accent text-accent-text" : "border-border"}`}
+                        className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${set.attempt_result === "good" ? "border-text bg-text text-bg" : "border-border"}`}
                         onClick={() => judge(set, "good")}
                       >
                         {t("competition.good")}
@@ -114,7 +114,7 @@ export function CompetitionLifts({ workout, blocks, exercises, clips, write, ope
                         type="button"
                         aria-pressed={set.attempt_result === "no"}
                         aria-label={t("competition.noOf", { n, name })}
-                        className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${set.attempt_result === "no" ? "border-danger bg-danger text-accent-text" : "border-border"}`}
+                        className={`min-h-10 rounded-lg border px-3 text-sm font-semibold ${set.attempt_result === "no" ? "border-hot bg-hot-fill text-accent-text" : "border-border"}`}
                         onClick={() => judge(set, "no")}
                       >
                         {t("competition.no")}
@@ -128,7 +128,7 @@ export function CompetitionLifts({ workout, blocks, exercises, clips, write, ope
                         {t("workout.table.videos")}
                         {clipCount > 0 && ` (${clipCount})`}
                       </button>
-                      {prs.has(set.id) && <span className="rounded bg-accent/20 px-2 text-xs font-semibold text-accent">{t("competition.newPr")}</span>}
+                      {prs.has(set.id) && <span className="bg-accent/20 px-2 text-xs font-semibold text-accent">{t("competition.newPr")}</span>}
                     </li>
                   );
                 })}
@@ -138,7 +138,7 @@ export function CompetitionLifts({ workout, blocks, exercises, clips, write, ope
           );
         })}
       </ol>
-      <p role="status" className="rounded-xl border border-border bg-surface p-3 text-lg font-bold">
+      <p role="status" className="panel p-3 text-lg font-bold">
         {total.total_kg === null ? t("competition.noTotal") : t("competition.total", { kg: kg(total.total_kg) })}
       </p>
     </div>
