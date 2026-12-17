@@ -131,6 +131,7 @@ def test_a_judgement_changes_with_the_latest_edit(me, meet):
         {"side": "left"},  # an Attempt is never one side of a pair
         {"reps": 2},  # an Attempt is one rep
         {"missed": True},  # nor an EMOM minute
+        {"drop_step": 1},  # nor a Drop Set step
         {"attempt_result": "maybe"},
     ],
 )
