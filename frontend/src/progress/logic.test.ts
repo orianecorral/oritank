@@ -422,6 +422,16 @@ describe("Totals", () => {
     expect(estimatedTotal(cards, ["sq", "nope"])?.missing).toEqual(["nope"]);
   });
 
+  it("uses the strongest Exercise when a Competition Lift has alternatives", () => {
+    const chin = exercise("chin", "weighted chin-up", { load_kind: "weighted_bodyweight", is_competition_lift: true });
+    const withChin = [...cards, { exercise: chin, e1rm: { set_id: "z", total_kg: 125, load_kg: 45 } }];
+    expect(estimatedTotal(withChin, [["wp", "chin"], ["sq"]])).toEqual({
+      total_kg: 195,
+      parts: [{ exercise_id: "chin", load_kg: 45 }, { exercise_id: "sq", load_kg: 150 }],
+      missing: [],
+    });
+  });
+
   it("is null with no e1RM at all", () => {
     expect(estimatedTotal([{ exercise: DIP, e1rm: null }], null)).toBeNull();
   });
@@ -435,6 +445,22 @@ describe("Totals", () => {
     ];
     expect(bestRealTotal(comps, lookup([SQUAT, PULL]), null)).toEqual({ competition_id: "c2", date: "2026-09-01", total_kg: 192.5 });
     expect(bestRealTotal(comps, lookup([SQUAT, PULL]), ["sq"])).toEqual({ competition_id: "c1", date: "2026-03-01", total_kg: 150 });
+  });
+
+  it("counts only the best alternative Exercise in a Competition Lift slot", () => {
+    const chin = exercise("chin", "weighted chin-up", { load_kind: "weighted_bodyweight", is_competition_lift: true });
+    const comps = [{
+      id: "c1",
+      started_at: "2026-03-01T12:00:00Z",
+      federation: "final_rep",
+      liftGroups: [["sq"], ["wp", "chin"]],
+      attempts: [good("1", "sq", 150), good("2", "wp", 40), good("3", "chin", 45)],
+    }];
+    expect(bestRealTotal(comps, lookup([SQUAT, PULL, chin]), null)).toEqual({
+      competition_id: "c1",
+      date: "2026-03-01",
+      total_kg: 195,
+    });
   });
 
   it("needs a Good Lift on every federation lift, and is null without Competitions", () => {

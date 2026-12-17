@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { localDb } from "../db/local";
 import { LOG_KEY } from "../workouts/hooks";
-import type { ProgressData } from "./logic";
+import type { LiftGroups, ProgressData } from "./logic";
 import { federationLifts } from "./competitions";
 import { loadProgress } from "./repo";
 
-export type ProgressSnapshot = { data: ProgressData; liftIds: string[] | null };
+export type ProgressSnapshot = { data: ProgressData; liftGroups: LiftGroups | null };
 
 /**
  * Everything Progress shows, read from the phone (works offline). It lives under the logging
@@ -15,8 +15,8 @@ export function useProgress() {
   return useQuery({
     queryKey: [...LOG_KEY, "progress"],
     queryFn: async (): Promise<ProgressSnapshot> => {
-      const [data, liftIds] = await Promise.all([loadProgress(localDb), federationLifts(localDb)]);
-      return { data, liftIds };
+      const [data, liftGroups] = await Promise.all([loadProgress(localDb), federationLifts(localDb)]);
+      return { data, liftGroups };
     },
     networkMode: "always", // reads IndexedDB, never the network
   });

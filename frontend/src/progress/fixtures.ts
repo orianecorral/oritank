@@ -7,7 +7,20 @@ import type { ProgressData } from "./logic";
 const ROW = { created_at: "2026-01-01T00:00:00.000Z", updated_at: "2026-01-01T00:00:00.000Z", deleted_at: null };
 
 export function workout(id: string, startedAt: string, extra: Partial<Workout> = {}): Workout {
-  return { ...ROW, id, started_at: startedAt, finished_at: startedAt, note: null, session_id: null, ...extra };
+  return {
+    ...ROW,
+    id,
+    started_at: startedAt,
+    finished_at: startedAt,
+    note: null,
+    session_id: null,
+    ruleset: null,
+    competition_name: null,
+    competition_date: null,
+    weigh_in_kg: null,
+    program_id: null,
+    ...extra,
+  };
 }
 
 export function block(id: string, workoutId: string, exerciseId: string, extra: Partial<WorkoutBlock> = {}): WorkoutBlock {
@@ -48,6 +61,7 @@ export function set(blockRow: WorkoutBlock, extra: Partial<WorkoutSet> = {}): Wo
     bodyweight_kg: null,
     drop_step: 0,
     missed: false,
+    attempt_result: null,
     ...extra,
   };
 }
