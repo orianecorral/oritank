@@ -79,5 +79,7 @@ describe("dispositionName", () => {
     expect(await file.blob.text()).toBe("PK");
     mockFetch(404, { detail: "Not found" });
     await expect(api.download("/programs/x/export")).rejects.toMatchObject({ status: 404 });
+    mockFetch(400, {});
+    await expect(api.download("/programs/x/export")).rejects.toMatchObject({ status: 400, detail: null });
   });
 });

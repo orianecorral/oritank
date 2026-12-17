@@ -7,6 +7,7 @@ import * as repo from "../programs/repo";
 import { fakeSync } from "../test/fakeSync";
 import { renderApp } from "../test/render";
 import { backend } from "../test/server";
+import { api, ApiError, Unauthenticated } from "../api/client";
 import { downloadExport } from "./download";
 
 // Every value below is invented.
@@ -144,5 +145,14 @@ describe("downloadExport", () => {
     backend.exportNoName = true;
     await expect(downloadExport("/exports/training", "journal.xlsx")).resolves.toBe("done");
     expect(saved.map((s) => s.name)).toEqual(["journal.xlsx"]);
+  });
+});
+
+describe("the export routes", () => {
+  it("refuse a signed-out request and a Program the server does not hold", async () => {
+    await expect(api.download("/programs/not-synced/export")).rejects.toBeInstanceOf(ApiError);
+    await expect(api.download("/programs/not-synced/export")).rejects.toMatchObject({ status: 404 });
+    backend.signedIn = false;
+    await expect(api.download("/exports/training")).rejects.toBeInstanceOf(Unauthenticated);
   });
 });
