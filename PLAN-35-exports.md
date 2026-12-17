@@ -82,8 +82,8 @@ ambiguous goes to the review screen as with any import.
 7. [x] Phone: download helper (sync first, then fetch the blob), buttons on the Program editor,
    the Program list (blank template + copy the Claude instruction) and Settings (training data);
    fr/en text; component tests with MSW.
-8. [ ] Playwright: export a Program, re-import it, same Program (against a real backend).
-9. [ ] Security pass, coverage pass, READMEs, PR.
+8. [x] Playwright: export a Program, re-import it, same Program (against a real backend).
+9. [x] Security pass, coverage pass, READMEs, PR.
 
 ## Decisions (accepted by the user, 2026-12-15)
 
