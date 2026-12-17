@@ -1,7 +1,7 @@
 /** Read the local Competition rows that feed Progress, including offline data. */
 import type { LocalDb } from "../db/local";
 import { toLoggedSets } from "../workouts/groups";
-import type { SyncRow } from "../workouts/types";
+import type { SyncRow, Workout } from "../workouts/types";
 import { rulesetById } from "../competitions/rulesets";
 import type { CompetitionResult, LiftGroups } from "./logic";
 
@@ -15,29 +15,20 @@ export async function competitionAttempts(db: LocalDb): Promise<CompetitionResul
   const workouts = (await db.workouts.toArray()).filter((w) => live(w) && w.ruleset !== null);
   if (workouts.length === 0) return [];
 
-  const workoutIds = workouts.map((w) => w.id);
-  const blocks = (await db.workoutBlocks.where("workout_id").anyOf(workoutIds).toArray()).filter(live);
-  const blockIds = blocks.map((b) => b.id);
-  if (blockIds.length === 0) return [];
-  const sets = (await db.workoutSets.where("block_id").anyOf(blockIds).toArray()).filter(live);
-  const blocksByWorkout = new Map<string, Set<string>>();
-  for (const block of blocks) {
-    const ids = blocksByWorkout.get(block.workout_id) ?? new Set<string>();
-    ids.add(block.id);
-    blocksByWorkout.set(block.workout_id, ids);
-  }
+  const blocks = await db.workoutBlocks.where("workout_id").anyOf(workouts.map((w) => w.id)).toArray();
+  const workoutOf = new Map(blocks.filter(live).map((b) => [b.id, b.workout_id]));
+  const sets = await db.workoutSets.where("block_id").anyOf([...workoutOf.keys()]).toArray();
+  const attempts = sets.filter((s) => live(s) && s.set_type === "attempt");
 
   return workouts.flatMap((workout) => {
     const ruleset = rulesetById(workout.ruleset);
-    if (!ruleset) return [];
-    const ids = blocksByWorkout.get(workout.id) ?? new Set<string>();
-    const attempts = toLoggedSets(sets.filter((set) => ids.has(set.block_id) && set.set_type === "attempt"));
+    if (!ruleset) return []; // a federation this build does not know yet
     return [{
       id: workout.id,
       started_at: workout.competition_date ? `${workout.competition_date}T12:00:00.000Z` : workout.started_at,
       federation: workout.ruleset,
       liftGroups: ruleset.lifts.map((lift) => lift.exerciseIds),
-      attempts,
+      attempts: toLoggedSets(attempts.filter((s) => workoutOf.get(s.block_id) === workout.id)),
     }];
   });
 }
@@ -48,9 +39,10 @@ export async function competitionAttempts(db: LocalDb): Promise<CompetitionResul
  * Lift card counts.
  */
 export async function federationLifts(db: LocalDb): Promise<LiftGroups | null> {
+  const day = (w: Workout): string => w.competition_date ?? w.started_at;
   const latest = (await db.workouts.toArray())
     .filter((w) => live(w) && w.ruleset !== null)
-    .sort((a, b) => (b.competition_date ?? b.started_at).localeCompare(a.competition_date ?? a.started_at))[0];
+    .sort((a, b) => day(b).localeCompare(day(a)))[0];
   const ruleset = rulesetById(latest?.ruleset);
   return ruleset?.lifts.map((lift) => lift.exerciseIds) ?? null;
 }

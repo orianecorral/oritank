@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { localDb } from "../db/local";
 import { RULESETS } from "../competitions/rulesets";
+import type { Workout } from "../workouts/types";
 import { block, prescription, referenceMax, set, weighIn, workout } from "./fixtures";
 import { competitionAttempts, federationLifts } from "./competitions";
 import { exerciseHistory } from "./logic";
@@ -82,5 +83,24 @@ describe("Progress repo", () => {
 
     const history = exerciseHistory(SQUAT, await loadProgress(localDb));
     expect(history.map((s) => [s.id, s.date])).toEqual([[attempt.id, "2026-11-15"]]);
+  });
+
+  it("takes the latest Competition's federation and skips one this build does not know", async () => {
+    const meet = (id: string, ruleset: string, date: string | null, startedAt: string) =>
+      workout(id, startedAt, { ruleset: ruleset as Workout["ruleset"], competition_name: "Open", competition_date: date, weigh_in_kg: 70 });
+    await localDb.workouts.bulkPut([
+      meet("older", "final_rep", "2026-03-01", "2026-03-01T08:00:00Z"),
+      meet("newer", "fnsl", null, "2026-06-01T08:00:00Z"), // no date yet: its start counts
+      meet("unknown", "made_up", "2026-01-01", "2026-01-01T08:00:00Z"),
+    ]);
+    await localDb.workoutBlocks.bulkPut([block("gone", "older", "sq", { deleted_at: GONE })]);
+
+    const competitions = await competitionAttempts(localDb);
+    expect(competitions.map((c) => [c.id, c.started_at, c.attempts.length]).sort()).toEqual([
+      ["newer", "2026-06-01T08:00:00Z", 0],
+      ["older", "2026-03-01T12:00:00.000Z", 0],
+    ]);
+    const fnsl = RULESETS.find((r) => r.id === "fnsl")!;
+    expect(await federationLifts(localDb)).toEqual(fnsl.lifts.map((lift) => lift.exerciseIds));
   });
 });

@@ -1,4 +1,4 @@
-// What #39 plugs in: Competition Attempts and the federation's lifts, through the repo seams.
+// Competition Attempts and the federation's lift slots, through the repo seams (#39).
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CATALOG, SQUAT, WEIGHTED_PULL } from "../catalog/fixtures";
@@ -9,7 +9,7 @@ import type { CompetitionResult } from "./logic";
 
 const seams = vi.hoisted(() => ({
   competitions: [] as CompetitionResult[],
-  lifts: null as string[] | null,
+  lifts: null as string[][] | null,
 }));
 
 vi.mock("./competitions", () => ({
@@ -40,7 +40,7 @@ beforeEach(async () => {
       attempts: [attempt("a1", SQUAT.id, 140), attempt("a2", SQUAT.id, 150), attempt("a3", WEIGHTED_PULL.id, 40), attempt("a4", WEIGHTED_PULL.id, 45, "no")],
     },
   ];
-  seams.lifts = [SQUAT.id, WEIGHTED_PULL.id];
+  seams.lifts = [[SQUAT.id], [WEIGHTED_PULL.id]];
 });
 
 describe("Progress with Competitions (#39 seams)", () => {
@@ -61,7 +61,7 @@ describe("Progress with Competitions (#39 seams)", () => {
   });
 
   it("names a federation lift missing from the catalog", async () => {
-    seams.lifts = [SQUAT.id, "not-in-catalog"];
+    seams.lifts = [[SQUAT.id], ["not-in-catalog"]];
     renderApp("/progress");
     expect(await screen.findByText("Sans e1RM : Exercice inconnu.")).toBeInTheDocument();
   });

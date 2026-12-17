@@ -33,7 +33,6 @@ export type CompetitionResult = {
 
 /** Exercise alternatives for each Competition Lift slot. */
 export type LiftGroups = readonly (readonly string[])[];
-type LiftSelection = readonly string[] | LiftGroups | null;
 
 /** Everything Progress reads, live rows only, as `progress/repo.loadProgress` returns it. */
 export type ProgressData = {
@@ -356,24 +355,26 @@ export type EstimatedTotal = {
 
 /**
  * The estimated Total: current e1RMs added up as shown loads (the bar, or the added kg of a
- * weighted lift). The selection contains each federation lift slot and its Exercise alternatives;
- * when no federation is known, every Competition Lift card counts. Null when no lift has an e1RM.
+ * weighted lift). `liftGroups` are the federation's lift slots, each with its alternative
+ * Exercises (the best one counts); with none, every Competition Lift card counts. Null when no
+ * lift has an e1RM.
  */
 export function estimatedTotal(
   cards: readonly Pick<ExerciseCard, "exercise" | "e1rm">[],
-  liftSelection: LiftSelection,
+  liftGroups: LiftGroups | null,
 ): EstimatedTotal | null {
   const byId = new Map(cards.map((c) => [c.exercise.id, c]));
-  const groups = selectionGroups(liftSelection) ?? cards.map((c) => [c.exercise.id]);
+  const groups = liftGroups ?? cards.map((c) => [c.exercise.id]);
   const parts: EstimatedTotal["parts"] = [];
   const missing: string[] = [];
   for (const group of groups) {
-    const best = group
-      .map((id) => ({ id, e1rm: byId.get(id)?.e1rm }))
-      .filter((item) => item.e1rm !== null && item.e1rm !== undefined)
-      .sort((a, b) => (b.e1rm?.load_kg ?? 0) - (a.e1rm?.load_kg ?? 0))[0];
-    if (best?.e1rm) parts.push({ exercise_id: best.id, load_kg: best.e1rm.load_kg });
-    else if (group[0]) missing.push(group[0]);
+    let best: EstimatedTotal["parts"][number] | null = null;
+    for (const id of group) {
+      const e = byId.get(id)?.e1rm;
+      if (e && (best === null || e.load_kg > best.load_kg)) best = { exercise_id: id, load_kg: e.load_kg };
+    }
+    if (best) parts.push(best);
+    else missing.push(group[0] as string); // a slot names its first Exercise when none has an e1RM
   }
   if (parts.length === 0) return null;
   return { total_kg: parts.reduce((sum, p) => sum + p.load_kg, 0), parts, missing };
@@ -382,13 +383,13 @@ export function estimatedTotal(
 export type RealTotal = { competition_id: string; date: string; total_kg: number };
 
 /**
- * The best real Total: within one Competition, the best Good Lift per lift added up. With the
- * federation's lifts, a Competition counts only with a Good Lift on each of them.
+ * The best real Total: within one Competition, the best Good Lift per lift slot added up. A
+ * Competition counts only with a Good Lift in each of its Ruleset's slots (or `liftGroups`).
  */
 export function bestRealTotal(
   competitions: readonly CompetitionResult[],
   exercises: ExerciseLookup,
-  liftSelection: LiftSelection,
+  liftGroups: LiftGroups | null,
 ): RealTotal | null {
   let best: RealTotal | null = null;
   for (const c of competitions) {
@@ -398,7 +399,7 @@ export function bestRealTotal(
       const id = exercises.get(a.exercise_id)?.id ?? a.exercise_id;
       top.set(id, Math.max(top.get(id) ?? -Infinity, a.load_kg ?? 0));
     }
-    const groups = c.liftGroups ?? selectionGroups(liftSelection) ?? [...top.keys()].map((id) => [id]);
+    const groups = c.liftGroups ?? liftGroups ?? [...top.keys()].map((id) => [id]);
     const bestByGroup = groups.map((group) => Math.max(...group.map((id) => top.get(exercises.get(id)?.id ?? id) ?? -Infinity)));
     if (bestByGroup.length === 0 || bestByGroup.some((kg) => !Number.isFinite(kg))) continue;
     const total = bestByGroup.reduce((sum, kg) => sum + kg, 0);
@@ -407,14 +408,6 @@ export function bestRealTotal(
     }
   }
   return best;
-}
-
-function selectionGroups(selection: LiftSelection): LiftGroups | null {
-  if (selection === null) return null;
-  if (selection.length === 0) return [];
-  return typeof selection[0] === "string"
-    ? (selection as readonly string[]).map((id) => [id])
-    : (selection as LiftGroups);
 }
 
 // --- after a Workout ----------------------------------------------------------------------------

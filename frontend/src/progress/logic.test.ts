@@ -418,8 +418,8 @@ describe("Totals", () => {
   });
 
   it("keeps to the federation's lifts when it has them", () => {
-    expect(estimatedTotal(cards, ["wp"])).toEqual({ total_kg: 40, parts: [{ exercise_id: "wp", load_kg: 40 }], missing: [] });
-    expect(estimatedTotal(cards, ["sq", "nope"])?.missing).toEqual(["nope"]);
+    expect(estimatedTotal(cards, [["wp"]])).toEqual({ total_kg: 40, parts: [{ exercise_id: "wp", load_kg: 40 }], missing: [] });
+    expect(estimatedTotal(cards, [["sq"], ["nope"]])?.missing).toEqual(["nope"]);
   });
 
   it("uses the strongest Exercise when a Competition Lift has alternatives", () => {
@@ -444,7 +444,7 @@ describe("Totals", () => {
       { id: "c2", started_at: "2026-09-01T12:00:00Z", federation: null, attempts: [good("5", "sq", 150), good("6", MERGED.id, 42.5)] },
     ];
     expect(bestRealTotal(comps, lookup([SQUAT, PULL]), null)).toEqual({ competition_id: "c2", date: "2026-09-01", total_kg: 192.5 });
-    expect(bestRealTotal(comps, lookup([SQUAT, PULL]), ["sq"])).toEqual({ competition_id: "c1", date: "2026-03-01", total_kg: 150 });
+    expect(bestRealTotal(comps, lookup([SQUAT, PULL]), [["sq"]])).toEqual({ competition_id: "c1", date: "2026-03-01", total_kg: 150 });
   });
 
   it("counts only the best alternative Exercise in a Competition Lift slot", () => {
@@ -465,7 +465,7 @@ describe("Totals", () => {
 
   it("needs a Good Lift on every federation lift, and is null without Competitions", () => {
     const comps = [{ id: "c1", started_at: "2026-03-01T12:00:00Z", federation: null, attempts: [good("1", "sq", 140)] }];
-    expect(bestRealTotal(comps, lookup([SQUAT, PULL]), ["sq", "wp"])).toBeNull();
+    expect(bestRealTotal(comps, lookup([SQUAT, PULL]), [["sq"], ["wp"]])).toBeNull();
     expect(bestRealTotal([], lookup([SQUAT]), null)).toBeNull();
     expect(bestRealTotal([{ ...comps[0]!, attempts: [good("1", "sq", 140, "no")] }], lookup([SQUAT]), null)).toBeNull();
   });
