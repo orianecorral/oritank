@@ -85,9 +85,12 @@ ambiguous goes to the review screen as with any import.
 8. [ ] Playwright: export a Program, re-import it, same Program (against a real backend).
 9. [ ] Security pass, coverage pass, READMEs, PR.
 
-## Decisions (to confirm with the user)
+## Decisions (accepted by the user, 2026-12-15)
 
-- **E1** Where the .xlsx is built.
-- **E2** Template fidelity: extend the grammar (above) or keep #34's grammar and document losses.
-- **E3** How a dangerous text cell is escaped.
-- **E4** Where the blank template and the Claude instruction live.
+- **E1 The .xlsx files are built on the server** with openpyxl: Program export, training data
+  and the blank template. The phone syncs first, then downloads; exports need a connection.
+- **E2 The grammar is extended** (additions 1–5 above), so the round trip is exact.
+- **E3 A text cell is stored as text with Excel's quote prefix**: shown as written, never a
+  formula, re-imported unchanged.
+- **E4 The server builds the blank template** with the export's writer; the Claude instruction
+  is fr/en text in the app with a Copy button next to the template download.

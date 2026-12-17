@@ -17,6 +17,7 @@ openpyxl itself parses with defusedxml. Sheets, rows and columns read are bounde
 """
 
 import io
+import itertools
 import math
 import re
 import zipfile
@@ -307,6 +308,8 @@ class _Reader:
         self.draft = Draft(name=name)
         self.weeks: dict[int, DraftWeek] = {}
         self.phases: dict[int, str] = {}
+        # A Session is the day as written, so "Jour 1" and "Jour 2" stay two (#35).
+        self.sessions: dict[tuple[int, str | None], DraftSession] = {}
 
     def flag(self, code: str, sheet=None, row=None, column=None, text=None) -> None:
         issue = Issue(code, sheet, row, column, _short(text) if text is not None else None)
@@ -372,7 +375,7 @@ class _Reader:
     def week_sheet(self, title, rows, header_index, header, columns) -> None:
         sheet_week = week_number(title)
         week_no: int | None = None
-        day: tuple[str | None, int | None] | None = None
+        day: str | None = None
         for number, values, formulas, names in self.data_rows(
             title, rows, header_index, header, columns
         ):
@@ -389,19 +392,21 @@ class _Reader:
             if week_no is None:
                 self.flag("missing_week", title, number)
                 continue
+            if values.keys() == {"week"}:  # a Week with no Session yet (#35)
+                self.weeks.setdefault(week_no, DraftWeek(week_no))
+                continue
             if "day" in values:
-                day = day_label(values["day"])
-            session = self.session(week_no, day or (None, None))
+                day = _flat(values["day"])
+            session = self.session(week_no, day)
             self.week_row(title, number, values, formulas, names, session)
 
-    def session(self, week_no: int, day: tuple[str | None, int | None]) -> DraftSession:
+    def session(self, week_no: int, day: str | None) -> DraftSession:
         week = self.weeks.setdefault(week_no, DraftWeek(week_no))
-        for session in week.sessions:
-            if (session.label, session.weekday) == day:
-                return session
-        session = DraftSession(*day)
-        week.sessions.append(session)
-        return session
+        key = (week_no, day.casefold() if day is not None else None)
+        if key not in self.sessions:
+            self.sessions[key] = DraftSession(*day_label(day))
+            week.sessions.append(self.sessions[key])
+        return self.sessions[key]
 
     def week_row(self, title, number, values, formulas, names, session: DraftSession) -> None:
         parts = split_name(values.get("exercise"))
@@ -458,6 +463,7 @@ class _Reader:
             tag=tag,
             sets=prescribed.sets if prescribed else 1,
             superset=parts.superset,
+            superset_group=parts.superset_label,
             rpe_min=rpe_min,
             rpe_max=rpe_max,
             load_kg=load.kg if load else (prescribed.band_kg if prescribed else None),
@@ -471,29 +477,35 @@ class _Reader:
         session.rows.append(row)
 
     def supersets(self, session: DraftSession) -> None:
-        """Consecutive ``(superset)`` rows share a group (A, B…). A lone one is an orphan. An
-        EMOM Superset alternates minutes, so each row gets its share of them."""
+        """Rows marked ``(superset X)`` form group X wherever they sit (#35). Consecutive bare
+        ``(superset)`` rows share the next letter no label uses (A, B…); a lone one is an
+        orphan. An EMOM Superset alternates minutes, so each row gets its share of them."""
+        labelled: dict[str, list[DraftRow]] = {}
         runs: list[list[DraftRow]] = []
         previous = False
         for row in session.rows:
-            if row.superset:
-                if previous:
-                    runs[-1].append(row)
-                else:
-                    runs.append([row])
-            previous = row.superset
-        group = 0
+            bare = row.superset and row.superset_group is None
+            if row.superset_group is not None:
+                labelled.setdefault(row.superset_group, []).append(row)
+            elif bare and previous:
+                runs[-1].append(row)
+            elif bare:
+                runs.append([row])
+            previous = bare
+        groups = list(labelled.items())
+        letters = (chr(ord("A") + i % 26) for i in itertools.count())
         for run in runs:
             if len(run) == 1:
                 self.flag("orphan_superset", run[0].sheet, run[0].row, None, run[0].exercise)
                 continue
-            label = chr(ord("A") + group % 26)
-            group += 1
-            emom = all(r.emom_minutes for r in run)
+            label = next(x for x in letters if x not in labelled)
             for row in run:
                 row.superset_group = label
-                if emom:
-                    row.sets = max(1, math.ceil(row.emom_minutes / len(run)))  # type: ignore[operator]
+            groups.append((label, run))
+        for _label, group in groups:
+            if all(r.emom_minutes for r in group):
+                for row in group:
+                    row.sets = max(1, math.ceil(row.emom_minutes / len(group)))  # type: ignore[operator]
 
     # --- the attempt sheet -----------------------------------------------------------------------
 

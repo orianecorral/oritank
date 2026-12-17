@@ -33,10 +33,8 @@ def test_template_reads_programme_weeks_and_attempts():
     assert draft.competition_date == date(2027, 3, 6)
     assert draft.note == "Date de début: 2027-01-04\nFédération: Fédé test"
     assert [(w.number, w.phase) for w in draft.weeks] == [(1, "build"), (2, "peak")]
-    assert [[s.label for s in w.sessions] for w in draft.weeks] == [
-        ["Jour 1", "Jour 2"],
-        ["Jour 1"],
-    ]
+    # "Jour N" is only the Session's number (#35): no label, one Session per written day.
+    assert [[s.label for s in w.sessions] for w in draft.weeks] == [[None, None], [None]]
     assert draft.issues == []
 
     squat, dips, row, curl, mu, lunge, pull = draft.weeks[0].sessions[0].rows + (
@@ -93,10 +91,7 @@ def test_layout_a_stacked_weeks_and_rpe_in_the_cell():
     draft = read_workbook(layout_a_workbook(), "Gym.xlsx")
     assert draft.name == "Gym"
     assert [w.number for w in draft.weeks] == [1, 2]
-    assert [[s.label for s in w.sessions] for w in draft.weeks] == [
-        ["Jour 1", "Jour 2"],
-        ["Jour 1"],
-    ]
+    assert [[s.label for s in w.sessions] for w in draft.weeks] == [[None, None], [None]]
     squat, goblet, pull, lunge, push, squat2, pull2, pause = rows_of(draft)
     assert (squat.exercise, squat.percent_min, squat.percent_max, squat.load_kg) == (
         "Back Squat",
@@ -124,7 +119,7 @@ def test_layout_b_weeks_emoms_bands_supersets_and_rest_days():
     draft = read_workbook(layout_b_workbook(), "split.xlsx")
     assert [w.number for w in draft.weeks] == [2, 3]
     week2, week3 = draft.weeks
-    assert [s.label for s in week2.sessions] == ["Jour 1", "Jour 2", "Jour 3"]
+    assert [s.label for s in week2.sessions] == [None, None, None]
     emom, band, dips = week2.sessions[0].rows
     assert (emom.emom_minutes, emom.sets, emom.reps_min, emom.load_kg) == (7, 7, None, 0)
     assert (band.sets, band.reps_min, band.load_kg) == (2, 4, 20)
@@ -384,3 +379,89 @@ def test_a_sheet_that_fails_while_read_is_refused(monkeypatch):
     with pytest.raises(ImportRefused) as exc:
         read_workbook(template_workbook(), "x.xlsx")
     assert exc.value.code == "not_xlsx"
+
+
+# --- additions for the export round trip (#35) ---------------------------------------------------
+
+
+def test_labelled_supersets_keep_their_label_wherever_their_rows_sit():
+    draft = read_workbook(
+        sheet(
+            [1, "Jour 1", None, "Rowing (superset B)", "3 x 10"],
+            [1, "Jour 1", None, "Curl (superset C)", "3 x 12"],
+            [1, "Jour 1", None, "Dips (superset B)", "3 x 8"],
+            [1, "Jour 1", None, "Pompes (superset C)", "3 x 15"],
+            [1, "Jour 1", None, "Gainage (superset solo)", "3 x 30"],
+        ),
+        "x.xlsx",
+    )
+    groups = [(r.exercise, r.superset_group) for r in rows_of(draft)]
+    assert groups == [
+        ("Rowing", "B"),
+        ("Curl", "C"),
+        ("Dips", "B"),
+        ("Pompes", "C"),
+        ("Gainage", "solo"),
+    ]
+    # A label is the Athlete's intent: a group of one is not an orphan.
+    assert draft.issues == []
+
+
+def test_bare_supersets_take_letters_the_labelled_ones_do_not_use():
+    draft = read_workbook(
+        sheet(
+            [1, "Jour 1", None, "Rowing (superset A)", "3 x 10"],
+            [1, "Jour 1", None, "Curl (superset A)", "3 x 12"],
+            [1, "Jour 1", None, "Dips (superset)", "3 x 8"],
+            [1, "Jour 1", None, "Pompes (superset)", "3 x 15"],
+        ),
+        "x.xlsx",
+    )
+    assert [r.superset_group for r in rows_of(draft)] == ["A", "A", "B", "B"]
+
+
+def test_a_labelled_emom_superset_shares_its_minutes():
+    draft = read_workbook(
+        sheet(
+            [1, "Jour 1", None, "MU (superset E)", "Emom 9' x 1"],
+            [1, "Jour 1", None, "Dips (superset E)", "Emom 9' x 5"],
+        ),
+        "x.xlsx",
+    )
+    assert [(r.sets, r.emom_minutes) for r in rows_of(draft)] == [(5, 9), (5, 9)]
+
+
+def test_sessions_are_the_days_as_written():
+    draft = read_workbook(
+        sheet(
+            [1, "Jour 1", None, "Squat", "3 x 5"],
+            [1, "Jour 2", None, "Dips", "3 x 5"],
+            [1, "Lundi · Lourd", None, "Squat", "1 x 1"],
+            [1, "Lourd", None, "Dips", "1 x 1"],
+            [1, "Jour 1", None, "Curl", "3 x 12"],
+        ),
+        "x.xlsx",
+    )
+    sessions = draft.weeks[0].sessions
+    assert [(s.label, s.weekday) for s in sessions] == [
+        (None, None),
+        (None, None),
+        ("Lourd", 0),
+        ("Lourd", None),
+    ]
+    assert [[r.exercise for r in s.rows] for s in sessions] == [
+        ["Squat", "Curl"],
+        ["Dips"],
+        ["Squat"],
+        ["Dips"],
+    ]
+
+
+def test_a_row_with_only_its_week_makes_an_empty_week():
+    draft = read_workbook(
+        sheet([1, "Jour 1", None, "Squat", "3 x 5"], ["Semaine 2"], ["Semaine 3", "Jour 1"]),
+        "x.xlsx",
+    )
+    assert [(w.number, len(w.sessions)) for w in draft.weeks] == [(1, 1), (2, 0), (3, 1)]
+    assert draft.weeks[2].sessions[0].rows == []
+    assert draft.issues == []
