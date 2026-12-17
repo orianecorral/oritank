@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { CompetitionLifts } from "../competitions/CompetitionLifts";
 import { isCompetition } from "../competitions/logic";
-import { rulesetById } from "../competitions/rulesets";
+import { federationName } from "../competitions/rulesets";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
 import { WorkoutSummary } from "../progress/WorkoutSummary";
@@ -169,7 +169,7 @@ export function WorkoutPage() {
           {workout.finished_at ? t("workout.finished") : t("workout.inProgress")}
           {competition
             ? ` · ${t("competition.summary", {
-                federation: rulesetById(workout.ruleset)?.name ?? "",
+                federation: federationName(workout.ruleset as string),
                 date: meetDate,
                 kg: formatNumber(workout.weigh_in_kg ?? 0, i18n.language),
               })}`

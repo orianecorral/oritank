@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { rulesetById } from "../competitions/rulesets";
+import { federationName } from "../competitions/rulesets";
 import { localDb } from "../db/local";
 import { useExerciseLookup, useLogWrite, useWorkoutList } from "./hooks";
 import { startWorkout } from "./repo";
@@ -45,7 +45,7 @@ export function WorkoutTab() {
               <Link to={`/workout/${workout.id}`} className="flex flex-col gap-0.5 py-3">
                 <span className="font-semibold first-letter:uppercase">
                   {workout.ruleset !== null
-                    ? t("competition.listed", { name: workout.competition_name, federation: rulesetById(workout.ruleset)?.name ?? "" })
+                    ? t("competition.listed", { name: workout.competition_name, federation: federationName(workout.ruleset) })
                     : dateFormat.format(new Date(workout.started_at))}
                 </span>
                 <span className="text-sm text-muted first-letter:uppercase">

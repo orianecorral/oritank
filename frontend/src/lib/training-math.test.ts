@@ -108,4 +108,9 @@ describe("competitionTotal", () => {
       expectClose(competitionTotal(v.lifts, v.sets), v.expected);
     });
   }
+
+  it("counts a Good Lift with no stored load as 0 kg (a muscle-up at bodyweight)", () => {
+    const bare: LoggedSet = { id: "m1", exercise_id: "ex-mu", set_type: "attempt", attempt_result: "good", reps: 1 };
+    expect(competitionTotal([["ex-mu"]], [bare])).toEqual({ lifts: [{ set_id: "m1", load_kg: 0 }], total_kg: 0 });
+  });
 });

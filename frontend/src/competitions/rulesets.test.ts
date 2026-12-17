@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { criterionText, liftOf, parseRulesets, RULESETS, rulesetById, rulesetsJudging } from "./rulesets";
+import { criterionText, federationName, liftOf, parseRulesets, RULESETS, rulesetById, rulesetsJudging } from "./rulesets";
 
 const PULL_UP = "94b87104-6de2-50db-a7a2-e5c66e8692ef";
 const CHIN_UP = "82588ed5-3c7e-56bd-bd3c-672116ec3db0";
@@ -33,6 +33,8 @@ describe("the bundled Rulesets", () => {
   it("finds a federation by id", () => {
     expect(rulesetById("fnsl")?.name).toBe("FNSL");
     expect(rulesetById("ipf")).toBeUndefined();
+    expect(federationName("final_rep")).toBe("Final Rep");
+    expect(federationName("ipf")).toBe("ipf"); // pulled from a newer server: shown as it is
   });
 
   it("lets Pull be a pull-up or a chin-up", () => {

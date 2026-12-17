@@ -44,6 +44,11 @@ export function rulesetById(id: string | null | undefined, rulesets: readonly Ru
   return rulesets.find((r) => r.id === id);
 }
 
+/** The federation's display name; an id this build does not know shows as it is. */
+export function federationName(id: string, rulesets: readonly Ruleset[] = RULESETS): string {
+  return rulesetById(id, rulesets)?.name ?? id;
+}
+
 /** The lift of `ruleset` this Exercise fills, if any. */
 export function liftOf(ruleset: Ruleset, exerciseId: string): RulesetLift | undefined {
   return ruleset.lifts.find((l) => l.exerciseIds.includes(exerciseId));
