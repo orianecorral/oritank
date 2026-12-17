@@ -4,11 +4,13 @@
   logbook order (the phone's ``setRows``: position, left before right, Drop Set steps). The
   date is the Workout's start in the Athlete's timezone; the Exercise is followed through the
   Athlete's merges to the kept one's display name; kg is as stored (added kg, or assistance).
+  A Competition's Attempts (#39) are listed with its sets, dated by the Competition day, their
+  type giving the judges' call.
 * **Records:** one row per Exercise with a record or a Reference Max, through
   ``training_math.personal_records`` with the phone's Progress rules (``progress/logic.ts``):
   merged ids count for the kept Exercise, left/right pairs fold into their weaker side, and a
   set that needs a bodyweight and has none takes the nearest Weigh-in, or is left out when
-  there is none.
+  there is none. Good Lifts feed the e1RM and the Competition PR, never the rep maxes.
 
 Everything is read through ``scoped``: only the signed-in Athlete's live rows. Text cells go
 through the template writer's ``put``, so they are never formulas.
@@ -54,14 +56,22 @@ TEXT = {
             "Non comptée",
             "Vidéo",
         ),
-        "records_header": ("Exercice", "Max de référence", "e1RM", "Date e1RM"),
+        "records_header": (
+            "Exercice",
+            "Max de référence",
+            "e1RM",
+            "Date e1RM",
+            "PR compétition",
+        ),
         "reps": lambda n: "1 rep" if n == 1 else f"{n} reps",
         "types": {
             "warmup": "échauffement",
             "working": "travail",
             "amrap": "AMRAP",
             "drop": "dégressive",
+            "attempt": "tentative",
         },
+        "results": {"good": "tentative · validée", "no": "tentative · refusée"},
         "sides": {"left": "gauche", "right": "droite"},
         "yes": "oui",
         "no": "non",
@@ -82,9 +92,16 @@ TEXT = {
             "Uncounted",
             "Video",
         ),
-        "records_header": ("Exercise", "Reference Max", "e1RM", "e1RM date"),
+        "records_header": ("Exercise", "Reference Max", "e1RM", "e1RM date", "Competition PR"),
         "reps": lambda n: "1 rep" if n == 1 else f"{n} reps",
-        "types": {"warmup": "warm-up", "working": "working", "amrap": "AMRAP", "drop": "drop"},
+        "types": {
+            "warmup": "warm-up",
+            "working": "working",
+            "amrap": "AMRAP",
+            "drop": "drop",
+            "attempt": "attempt",
+        },
+        "results": {"good": "attempt · good lift", "no": "attempt · no lift"},
         "sides": {"left": "left", "right": "right"},
         "yes": "yes",
         "no": "no",
@@ -161,7 +178,9 @@ def _rows(db: Session, athlete: Athlete) -> list[_Row]:
     for s in sets:
         block = blocks[s.block_id]
         workout = workouts[block.workout_id]
-        rows.append(_Row(workout, block, s, workout.started_at.astimezone(zone).date()))
+        # A Competition is dated by its own day (#39), as the phone's Progress dates it.
+        day = workout.competition_date or workout.started_at.astimezone(zone).date()
+        rows.append(_Row(workout, block, s, day))
     rows.sort(
         key=lambda r: (
             r.workout.started_at,
@@ -219,12 +238,18 @@ def _journal(ws, rows: list[_Row], kept, videos: set[uuid.UUID], text) -> None:
                 s.reps,
                 s.duration_s,
                 s.rpe,
-                text["types"].get(s.set_type, s.set_type),
+                _type(s, text),
                 text["yes"] if s.uncounted else None,
                 text["yes"] if s.id in videos else text["no"],
             ),
         )
     widths(ws, 12, 32, 6, 8, 8, 6, 10, 6, 14, 12, 7)
+
+
+def _type(s: WorkoutSet, text) -> str:
+    if s.set_type == "attempt" and s.attempt_result in text["results"]:
+        return text["results"][s.attempt_result]
+    return text["types"].get(s.set_type, s.set_type)
 
 
 def _records(ws, rows: list[_Row], maxes, kept, weigh_ins, text) -> None:
@@ -246,6 +271,7 @@ def _records(ws, rows: list[_Row], maxes, kept, weigh_ins, text) -> None:
             rpe=s.rpe,
             uncounted=s.uncounted,
             drop_step=s.drop_step,
+            attempt_result=s.attempt_result,  # type: ignore[arg-type]
             side=s.side,  # type: ignore[arg-type]
             pair_key=f"{s.block_id}:{s.position}:{s.drop_step}",
         )
@@ -261,7 +287,8 @@ def _records(ws, rows: list[_Row], maxes, kept, weigh_ins, text) -> None:
         records, days = _engine(exercise, history.get(exercise_id, []), weigh_ins)
         best = records.best_e1rm
         reps = {r.reps: r.load_kg for r in records.rep_maxes}
-        if best is None and not reps and exercise_id not in reference:
+        competition = records.competition_pr
+        if best is None and not reps and competition is None and exercise_id not in reference:
             continue
         out.append(
             (
@@ -269,13 +296,14 @@ def _records(ws, rows: list[_Row], maxes, kept, weigh_ins, text) -> None:
                 reference.get(exercise_id),
                 round(best.load_kg, 1) if best else None,
                 days.get(best.set_id) if best else None,
+                competition.load_kg if competition else None,
                 *(reps.get(n) for n in range(1, MAX_REP_COLUMNS + 1)),
             )
         )
     out.sort(key=lambda row: (row[0].casefold(), row[0]))
     for i, row in enumerate(out, start=2):
         put_row(ws, i, row)
-    widths(ws, 32, 16, 10, 12, *([8] * MAX_REP_COLUMNS))
+    widths(ws, 32, 16, 10, 12, 14, *([8] * MAX_REP_COLUMNS))
 
 
 def _engine(exercise: _Kept, sets: list[tuple[tm.LoggedSet, date]], weigh_ins):

@@ -380,15 +380,22 @@ def test_records_come_from_the_engine(me, db):
     put(me, f"/api/reference-maxes/{new_id()}", {"exercise_id": BENCH["id"], "max_kg": 80})
 
     rows = sheet(me.get("/api/exports/training").content, "Records")
-    assert rows[0][:5] == ["Exercice", "Max de référence", "e1RM", "Date e1RM", "1 rep"]
+    assert rows[0][:6] == [
+        "Exercice",
+        "Max de référence",
+        "e1RM",
+        "Date e1RM",
+        "PR compétition",
+        "1 rep",
+    ]
     assert rows[0][-1] == "10 reps"
-    assert len(rows[0]) == 14
+    assert len(rows[0]) == 15
     bench, squat = rows[1:]
-    assert bench == ["barbell bench press", 80, *([None] * 12)]
+    assert bench == ["barbell bench press", 80, *([None] * 13)]
     # Epley on 100 x 5 = 116.7, above 107.5 x 2 (114.7) and 105 @ 9 (110.0).
-    assert squat[:4] == ["Squat", None, 116.7, datetime(2026, 3, 3)]
-    assert squat[4:7] == [105, 107.5, None]
-    assert squat[8] == 100
+    assert squat[:5] == ["Squat", None, 116.7, datetime(2026, 3, 3), None]
+    assert squat[5:8] == [105, 107.5, None]
+    assert squat[9] == 100
 
 
 def test_a_set_without_a_bodyweight_takes_the_nearest_weigh_in(me, db):
@@ -403,7 +410,7 @@ def test_a_set_without_a_bodyweight_takes_the_nearest_weigh_in(me, db):
     rows = sheet(me.get("/api/exports/training").content, "Records")
     # 2026-03-03 is nearest 2026-03-05 (80 kg): 80 + 20 on a single, shown as 20 added.
     [dips] = rows[1:]
-    assert dips[:5] == ["Dips lestés", None, 20, datetime(2026, 3, 3), 20]
+    assert dips[:6] == ["Dips lestés", None, 20, datetime(2026, 3, 3), None, 20]
 
 
 def test_the_workbook_follows_the_athletes_language(me, db):
@@ -469,3 +476,49 @@ def test_an_exercise_gone_from_the_catalog_keeps_its_stored_name(me, db, program
     data = me.get("/api/exports/training").content
     assert sheet(data, "Journal")[1][1] == "Ancien mouvement"
     assert sheet(data, "Records")[1][:3] == ["Ancien mouvement", 50, 40 * (1 + 3 / 30)]
+
+
+def test_competition_attempts_are_in_the_journal_and_the_records(me):
+    """A Competition (#39) is dated by its own day; Good Lifts make the Competition PR."""
+    wid, bid = new_id(), new_id()
+    put(
+        me,
+        f"/api/workouts/{wid}",
+        {
+            "started_at": when(0),
+            "ruleset": "fnsl",
+            "competition_name": "Open exemple",
+            "competition_date": "2026-05-09",
+            "weigh_in_kg": 81.5,
+        },
+    )
+    put(
+        me,
+        f"/api/workout-blocks/{bid}",
+        {"workout_id": wid, "position": 0, "exercise_id": SQUAT["id"]},
+    )
+    for position, (kg, result) in enumerate([(140, "good"), (150, "no"), (145, None)]):
+        put(
+            me,
+            f"/api/workout-sets/{new_id()}",
+            {
+                "block_id": bid,
+                "exercise_id": SQUAT["id"],
+                "position": position,
+                "set_type": "attempt",
+                "reps": 1,
+                "load_kg": kg,
+                "attempt_result": result,
+                "done_at": when(position + 1),
+            },
+        )
+    data = me.get("/api/exports/training").content
+    day = datetime(2026, 5, 9)
+    assert [r[0:3] + r[4:5] + r[8:9] for r in sheet(data, "Journal")[1:]] == [
+        [day, "Squat", 1, 140, "tentative · validée"],
+        [day, "Squat", 2, 150, "tentative · refusée"],
+        [day, "Squat", 3, 145, "tentative"],
+    ]
+    [squat] = sheet(data, "Records")[1:]
+    # The Good Lift is the Competition PR and the e1RM, never a training rep max.
+    assert squat[:6] == ["Squat", None, 140, day, 140, None]
