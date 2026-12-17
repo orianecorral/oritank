@@ -76,7 +76,7 @@ describe("Progress repo", () => {
       weigh_in_kg: 70,
     });
     const sq = block("meet-sq", meet.id, SQUAT.id);
-    const attempt = set(sq, { set_type: "attempt", reps: 1, load_kg: 100, bodyweight_kg: 70, attempt_result: "good" });
+    const attempt = set(sq, { set_type: "attempt", reps: 1, load_kg: 120, bodyweight_kg: 70, attempt_result: "good" });
     await localDb.workouts.bulkPut([meet]);
     await localDb.workoutBlocks.bulkPut([sq]);
     await localDb.workoutSets.bulkPut([attempt]);

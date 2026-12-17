@@ -345,7 +345,7 @@
       "name": "a full meet: the heaviest Good Lift per lift, No Lifts and training sets ignored, a lift filled by either of its Exercises",
       "lifts": [["ex-mu"], ["ex-pullup", "ex-chinup"], ["ex-dip"], ["ex-squat"]],
       "sets": [
-        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 5, "reps": 1},
+        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 2.5, "reps": 1},
         {"id": "m2", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 10, "reps": 1},
         {"id": "m3", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "no", "load_kg": 12.5, "reps": 1},
         {"id": "w1", "exercise_id": "ex-chinup", "set_type": "warmup", "load_kg": 60, "reps": 1},
@@ -373,17 +373,17 @@
       "name": "a bomb-out: a lift without a Good Lift leaves no Total; an Uncounted Good Lift does not count",
       "lifts": [["ex-mu"], ["ex-pullup", "ex-chinup"], ["ex-dip"], ["ex-squat"]],
       "sets": [
-        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 7.5, "reps": 1},
+        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 12.5, "reps": 1},
         {"id": "p1", "exercise_id": "ex-pullup", "set_type": "attempt", "attempt_result": "good", "load_kg": 30, "reps": 1},
-        {"id": "p2", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "good", "load_kg": 32.5, "reps": 1},
+        {"id": "p2", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "good", "load_kg": 37.5, "reps": 1},
         {"id": "d1", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": "no", "load_kg": 45, "reps": 1},
         {"id": "d2", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": "good", "load_kg": 45, "reps": 1, "uncounted": true},
         {"id": "s1", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 140, "reps": 1}
       ],
       "expected": {
         "lifts": [
-          {"set_id": "m1", "load_kg": 7.5},
-          {"set_id": "p2", "load_kg": 32.5},
+          {"set_id": "m1", "load_kg": 12.5},
+          {"set_id": "p2", "load_kg": 37.5},
           null,
           {"set_id": "s1", "load_kg": 140}
         ],

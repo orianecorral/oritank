@@ -141,7 +141,7 @@ def test_attempt_validation(me, meet, extra):
 
 
 def test_only_an_attempt_is_judged(me, meet):
-    body = a_set(meet["block"], attempt_result="good", load_kg=100, reps=1)
+    body = a_set(meet["block"], attempt_result="good", load_kg=110, reps=1)
     assert me.put(f"/api/workout-sets/{new_id()}", json=body).status_code == 422
 
 
