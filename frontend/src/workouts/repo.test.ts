@@ -238,6 +238,7 @@ describe("the last time hint", () => {
         bodyweight_kg: null,
         drop_step: 0,
         missed: false,
+        attempt_result: null,
       });
     }
     return w;

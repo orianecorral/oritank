@@ -29,6 +29,8 @@ Formulas
   sets of other Exercises (a Variation is another Exercise) never count. Competition Attempts
   are not Training PRs, but Good Lifts feed the best e1RM.
 * **Competition PR:** the heaviest Good Lift.
+* **Total** of one Competition: the heaviest Good Lift per Competition Lift of its Ruleset,
+  summed only when every lift has one (``competition_total``).
 * **Timed Exercises:** the longest hold per load.
 * **Unilateral sets** are two rows, ``side`` "left" and "right", sharing a ``pair_key`` (the
   block and position). ``pair_sides`` folds each pair into its weaker side (fewest reps; on a
@@ -227,6 +229,30 @@ def personal_records(exercise_id: str, load_kind: str, sets: list[LoggedSet]) ->
         competition_pr=competition,
         longest_holds=[holds[load] for load in sorted(holds)],
     )
+
+
+@dataclass(frozen=True)
+class CompetitionTotal:
+    # Per Competition Lift of the Ruleset, in its order: the heaviest Good Lift, or None.
+    lifts: list[CompetitionPr | None]
+    # Their sum, only when every lift has a Good Lift (a bomb-out has no Total).
+    total_kg: float | None
+
+
+def competition_total(lifts: list[list[str]], sets: list[LoggedSet]) -> CompetitionTotal:
+    """The Total of one Competition: ``lifts`` lists, per Competition Lift of the Ruleset, the
+    Exercises that may fill it (Pull: pull-up or chin-up); ``sets`` are that Competition's."""
+    best: list[CompetitionPr | None] = [None] * len(lifts)
+    for s in sets:
+        if s.set_type != "attempt" or not _counts(s):
+            continue
+        for i, exercises in enumerate(lifts):
+            current = best[i]
+            if s.exercise_id in exercises and (current is None or s.load_kg > current.load_kg):
+                best[i] = CompetitionPr(set_id=s.id, load_kg=s.load_kg)
+    done = [b.load_kg for b in best if b is not None]
+    total = sum(done) if lifts and len(done) == len(lifts) else None
+    return CompetitionTotal(lifts=best, total_kg=total)
 
 
 def _counts(s: LoggedSet) -> bool:

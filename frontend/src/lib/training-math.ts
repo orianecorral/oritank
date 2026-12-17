@@ -23,6 +23,8 @@
  *   Exercises (a Variation is another Exercise) never count. Competition Attempts are not Training
  *   PRs, but Good Lifts feed the best e1RM.
  * - Competition PR: the heaviest Good Lift.
+ * - Total of one Competition: the heaviest Good Lift per Competition Lift of its Ruleset, summed
+ *   only when every lift has one.
  * - Timed Exercises: the longest hold per load.
  * - Unilateral sets are two rows, side "left" and "right", sharing a pair_key (the block and
  *   position). pairSides folds each pair into its weaker side (fewest reps; on a tie the higher
@@ -232,6 +234,34 @@ export function personalRecords(
     competition_pr: competition,
     longest_holds: byKey(holds),
   };
+}
+
+export interface CompetitionTotal {
+  /** Per Competition Lift of the Ruleset, in its order: the heaviest Good Lift, or null. */
+  lifts: (CompetitionPr | null)[];
+  /** Their sum, only when every lift has a Good Lift (a bomb-out has no Total). */
+  total_kg: number | null;
+}
+
+/**
+ * The Total of one Competition. `lifts` lists, per Competition Lift of the Ruleset, the
+ * Exercises that may fill it (Pull: pull-up or chin-up); `sets` are that Competition's.
+ */
+export function competitionTotal(lifts: readonly (readonly string[])[], sets: readonly LoggedSet[]): CompetitionTotal {
+  const best: (CompetitionPr | null)[] = lifts.map(() => null);
+  for (const s of sets) {
+    if (s.set_type !== "attempt" || !counts(s)) continue;
+    const load = s.load_kg ?? 0;
+    lifts.forEach((exercises, i) => {
+      const current = best[i];
+      if (exercises.includes(s.exercise_id) && (current == null || load > current.load_kg)) {
+        best[i] = { set_id: s.id, load_kg: load };
+      }
+    });
+  }
+  const done = best.filter((b): b is CompetitionPr => b !== null);
+  const total = lifts.length > 0 && done.length === lifts.length ? done.reduce((sum, b) => sum + b.load_kg, 0) : null;
+  return { lifts: best, total_kg: total };
 }
 
 function counts(s: LoggedSet): boolean {

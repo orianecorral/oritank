@@ -4,6 +4,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
 import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
+import { NewCompetitionPage } from "./competitions/NewCompetitionPage";
 import { HevyImportPage } from "./hevy/HevyImportPage";
 import { ProgramEditor } from "./programs/ProgramEditor";
 import { ProgramListPage } from "./programs/ProgramListPage";
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route element={<Shell />}>
           <Route index element={<Navigate to="/workout" replace />} />
           <Route path="/workout" element={<WorkoutTab />} />
+          <Route path="/workout/new-competition" element={<NewCompetitionPage />} />
           <Route path="/workout/import-hevy" element={<HevyImportPage />} />
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/program" element={<ProgramTab />} />

@@ -339,5 +339,62 @@
         "longest_holds": []
       }
     }
+  ],
+  "competition_total": [
+    {
+      "name": "a full meet: the heaviest Good Lift per lift, No Lifts and training sets ignored, a lift filled by either of its Exercises",
+      "lifts": [["ex-mu"], ["ex-pullup", "ex-chinup"], ["ex-dip"], ["ex-squat"]],
+      "sets": [
+        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 2.5, "reps": 1},
+        {"id": "m2", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 10, "reps": 1},
+        {"id": "m3", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "no", "load_kg": 12.5, "reps": 1},
+        {"id": "w1", "exercise_id": "ex-chinup", "set_type": "warmup", "load_kg": 60, "reps": 1},
+        {"id": "p1", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "good", "load_kg": 35, "reps": 1},
+        {"id": "p2", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "good", "load_kg": 40, "reps": 1},
+        {"id": "p3", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "no", "load_kg": 45, "reps": 1},
+        {"id": "d1", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": "good", "load_kg": 50, "reps": 1},
+        {"id": "d2", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": null, "load_kg": 55, "reps": 1},
+        {"id": "t1", "exercise_id": "ex-squat", "set_type": "working", "load_kg": 200, "reps": 1},
+        {"id": "s1", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 150, "reps": 1},
+        {"id": "s2", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 160, "reps": 1},
+        {"id": "s3", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 160, "reps": 1}
+      ],
+      "expected": {
+        "lifts": [
+          {"set_id": "m2", "load_kg": 10},
+          {"set_id": "p2", "load_kg": 40},
+          {"set_id": "d1", "load_kg": 50},
+          {"set_id": "s2", "load_kg": 160}
+        ],
+        "total_kg": 260
+      }
+    },
+    {
+      "name": "a bomb-out: a lift without a Good Lift leaves no Total; an Uncounted Good Lift does not count",
+      "lifts": [["ex-mu"], ["ex-pullup", "ex-chinup"], ["ex-dip"], ["ex-squat"]],
+      "sets": [
+        {"id": "m1", "exercise_id": "ex-mu", "set_type": "attempt", "attempt_result": "good", "load_kg": 12.5, "reps": 1},
+        {"id": "p1", "exercise_id": "ex-pullup", "set_type": "attempt", "attempt_result": "good", "load_kg": 30, "reps": 1},
+        {"id": "p2", "exercise_id": "ex-chinup", "set_type": "attempt", "attempt_result": "good", "load_kg": 37.5, "reps": 1},
+        {"id": "d1", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": "no", "load_kg": 45, "reps": 1},
+        {"id": "d2", "exercise_id": "ex-dip", "set_type": "attempt", "attempt_result": "good", "load_kg": 45, "reps": 1, "uncounted": true},
+        {"id": "s1", "exercise_id": "ex-squat", "set_type": "attempt", "attempt_result": "good", "load_kg": 140, "reps": 1}
+      ],
+      "expected": {
+        "lifts": [
+          {"set_id": "m1", "load_kg": 12.5},
+          {"set_id": "p2", "load_kg": 37.5},
+          null,
+          {"set_id": "s1", "load_kg": 140}
+        ],
+        "total_kg": null
+      }
+    },
+    {
+      "name": "no Attempts yet",
+      "lifts": [["ex-mu"], ["ex-squat"]],
+      "sets": [],
+      "expected": {"lifts": [null, null], "total_kg": null}
+    }
   ]
 }

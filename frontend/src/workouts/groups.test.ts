@@ -36,6 +36,7 @@ function set(extra: Partial<WorkoutSet> = {}): WorkoutSet {
     bodyweight_kg: null,
     drop_step: 0,
     missed: false,
+    attempt_result: null,
     ...extra,
   };
 }

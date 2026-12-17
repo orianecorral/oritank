@@ -58,10 +58,10 @@ export function ProgressTab() {
     const start = rangeStart(range, now);
     const cards = lifts.map((e) => exerciseCard(e, snapshot.data, now));
     return {
-      liftIds: snapshot.liftIds,
+      liftGroups: snapshot.liftGroups,
       cards,
-      estimated: estimatedTotal(cards, snapshot.liftIds),
-      real: bestRealTotal(snapshot.data.competitions, lookup, snapshot.liftIds),
+      estimated: estimatedTotal(cards, snapshot.liftGroups),
+      real: bestRealTotal(snapshot.data.competitions, lookup, snapshot.liftGroups),
       hard: hardSetsByWeek(snapshot.data, lookup, start, now),
       bodyweight: bodyweightLine(snapshot.data.weighIns, start),
     };
@@ -90,7 +90,7 @@ export function ProgressTab() {
           </Row>
         </dl>
         {view.real && <p className="text-xs text-muted">{t("progress.total.realOn", { date: showDate(view.real.date, language) })}</p>}
-        {view.liftIds === null && <p className="text-xs text-muted">{t("progress.total.noFederation")}</p>}
+        {view.liftGroups === null && <p className="text-xs text-muted">{t("progress.total.noFederation")}</p>}
         {view.estimated && view.estimated.missing.length > 0 && (
           <p className="text-xs text-muted">{t("progress.total.missing", { names: view.estimated.missing.map(nameOf).join(", ") })}</p>
         )}

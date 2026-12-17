@@ -68,6 +68,7 @@ function set(blockId: string, exerciseId: string, position: number, extra: Parti
     bodyweight_kg: null,
     drop_step: 0,
     missed: false,
+    attempt_result: null,
     ...extra,
   };
 }

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import vectors from "../../../shared/training-math/vectors.json";
 import {
+  competitionTotal,
   e1rm,
   type LoadKind,
   type LoggedSet,
@@ -25,6 +26,13 @@ interface PrVector {
   name: string;
   exercise_id: string;
   load_kind: string;
+  sets: LoggedSet[];
+  expected: unknown;
+}
+
+interface TotalVector {
+  name: string;
+  lifts: string[][];
   sets: LoggedSet[];
   expected: unknown;
 }
@@ -92,4 +100,17 @@ describe("personalRecords", () => {
       expectClose(personalRecords(v.exercise_id, v.load_kind as LoadKind, v.sets), v.expected);
     });
   }
+});
+
+describe("competitionTotal", () => {
+  for (const v of vectors.competition_total as TotalVector[]) {
+    it(v.name, () => {
+      expectClose(competitionTotal(v.lifts, v.sets), v.expected);
+    });
+  }
+
+  it("counts a Good Lift with no stored load as 0 kg (a muscle-up at bodyweight)", () => {
+    const bare: LoggedSet = { id: "m1", exercise_id: "ex-mu", set_type: "attempt", attempt_result: "good", reps: 1 };
+    expect(competitionTotal([["ex-mu"]], [bare])).toEqual({ lifts: [{ set_id: "m1", load_kg: 0 }], total_kg: 0 });
+  });
 });

@@ -239,7 +239,8 @@
       "ccBySa4": "CC BY-SA 4.0",
       "cc0": "CC0 1.0",
       "pd": "Public domain"
-    }
+    },
+    "rulesetFederationPending": "The {{federation}} criteria will be added here."
   },
   "exerciseEdit": {
     "newTitle": "New Exercise",
@@ -650,6 +651,47 @@
       "too_many_exercises": "This file holds more than 500 different Exercises.",
       "busy": "This import is already running. Try again in a moment.",
       "other": "The import did not finish. Check your connection and try again."
+    }
+  },
+  "competition": {
+    "new": "New Competition",
+    "title": "New Competition",
+    "name": "Competition name",
+    "date": "Competition date",
+    "federation": "Federation",
+    "weighIn": "Weigh-in (kg)",
+    "program": "Attempt Plan",
+    "noProgram": "No Program",
+    "programOption": "{{name}} ({{competition}})",
+    "start": "Start the Competition",
+    "nameRequired": "Give the Competition a name.",
+    "weighInInvalid": "Enter the weigh-in in kg, for example 72.5.",
+    "summary": "{{federation}} · {{date}} · weigh-in {{kg}} kg",
+    "lifts": "Competition lifts",
+    "exercise": "Exercise for {{lift}}",
+    "attempt_0": "1st",
+    "attempt_1": "2nd",
+    "attempt_2": "3rd",
+    "attemptLoad": "Load of the {{n}} attempt at {{name}}",
+    "good": "Good Lift",
+    "no": "No Lift",
+    "goodOf": "Good Lift: {{n}} attempt at {{name}}",
+    "noOf": "No Lift: {{n}} attempt at {{name}}",
+    "videosOf": "Videos of the {{n}} attempt at {{name}}",
+    "plan": "Plan: {{loads}}",
+    "rules": "Plan rules",
+    "best": "Best Good Lift: {{kg}} kg",
+    "noBest": "No Good Lift",
+    "total": "Total: {{kg}} kg",
+    "noTotal": "No Total while a lift has no Good Lift.",
+    "newPr": "Competition PR",
+    "listed": "{{name}} · {{federation}}",
+    "attemptOption": "{{n}} attempt at {{name}}",
+    "lift": {
+      "muscle_up": "Muscle-up",
+      "pull": "Pull",
+      "dip": "Dip",
+      "squat": "Squat"
     }
   }
 }

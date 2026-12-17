@@ -21,16 +21,18 @@ import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../wor
 
 // --- inputs -------------------------------------------------------------------------------------
 
-/**
- * One Competition's Attempts as engine sets (`set_type: "attempt"`). Competitions are #39: until
- * it wires `competitionAttempts` in `progress/repo.ts`, there are none.
- */
+/** One Competition's Attempts as engine sets (`set_type: "attempt"`) and lift slots. */
 export type CompetitionResult = {
   id: string;
   started_at: string;
   federation: string | null;
   attempts: LoggedSet[];
+  /** Competition lift slots; a slot may have alternatives such as pull-up or chin-up. */
+  liftGroups?: string[][];
 };
+
+/** Exercise alternatives for each Competition Lift slot. */
+export type LiftGroups = readonly (readonly string[])[];
 
 /** Everything Progress reads, live rows only, as `progress/repo.loadProgress` returns it. */
 export type ProgressData = {
@@ -134,7 +136,8 @@ const historyIds = (exercise: CatalogExercise): Set<string> => new Set([exercise
 export function exerciseHistory(exercise: CatalogExercise, data: ProgressData): DatedSet[] {
   const ids = historyIds(exercise);
   const blocks = liveBlocks(data);
-  const rows = data.sets.filter((s) => live(s) && ids.has(s.exercise_id) && blocks.has(s.block_id));
+  // Attempts come once, from `data.competitions`, dated by the Competition day.
+  const rows = data.sets.filter((s) => live(s) && s.set_type !== "attempt" && ids.has(s.exercise_id) && blocks.has(s.block_id));
   const byId = new Map(rows.map((s) => [s.id, s]));
   const dated: (DatedSet & { order: string })[] = toLoggedSets(rows, exercise.id).map((s) => {
     const row = byId.get(s.id) as WorkoutSet;
@@ -352,21 +355,26 @@ export type EstimatedTotal = {
 
 /**
  * The estimated Total: current e1RMs added up as shown loads (the bar, or the added kg of a
- * weighted lift). `liftIds` are the federation's lifts (decision D3: #39 supplies them); with
- * none, every Competition Lift card counts. Null when no lift has an e1RM.
+ * weighted lift). `liftGroups` are the federation's lift slots, each with its alternative
+ * Exercises (the best one counts); with none, every Competition Lift card counts. Null when no
+ * lift has an e1RM.
  */
 export function estimatedTotal(
   cards: readonly Pick<ExerciseCard, "exercise" | "e1rm">[],
-  liftIds: readonly string[] | null,
+  liftGroups: LiftGroups | null,
 ): EstimatedTotal | null {
   const byId = new Map(cards.map((c) => [c.exercise.id, c]));
-  const ids = liftIds ?? cards.map((c) => c.exercise.id);
+  const groups = liftGroups ?? cards.map((c) => [c.exercise.id]);
   const parts: EstimatedTotal["parts"] = [];
   const missing: string[] = [];
-  for (const id of ids) {
-    const e = byId.get(id)?.e1rm;
-    if (e) parts.push({ exercise_id: id, load_kg: e.load_kg });
-    else missing.push(id);
+  for (const group of groups) {
+    let best: EstimatedTotal["parts"][number] | null = null;
+    for (const id of group) {
+      const e = byId.get(id)?.e1rm;
+      if (e && (best === null || e.load_kg > best.load_kg)) best = { exercise_id: id, load_kg: e.load_kg };
+    }
+    if (best) parts.push(best);
+    else missing.push(group[0] as string); // a slot names its first Exercise when none has an e1RM
   }
   if (parts.length === 0) return null;
   return { total_kg: parts.reduce((sum, p) => sum + p.load_kg, 0), parts, missing };
@@ -375,13 +383,13 @@ export function estimatedTotal(
 export type RealTotal = { competition_id: string; date: string; total_kg: number };
 
 /**
- * The best real Total: within one Competition, the best Good Lift per lift added up. With the
- * federation's lifts, a Competition counts only with a Good Lift on each of them.
+ * The best real Total: within one Competition, the best Good Lift per lift slot added up. A
+ * Competition counts only with a Good Lift in each of its Ruleset's slots (or `liftGroups`).
  */
 export function bestRealTotal(
   competitions: readonly CompetitionResult[],
   exercises: ExerciseLookup,
-  liftIds: readonly string[] | null,
+  liftGroups: LiftGroups | null,
 ): RealTotal | null {
   let best: RealTotal | null = null;
   for (const c of competitions) {
@@ -391,9 +399,10 @@ export function bestRealTotal(
       const id = exercises.get(a.exercise_id)?.id ?? a.exercise_id;
       top.set(id, Math.max(top.get(id) ?? -Infinity, a.load_kg ?? 0));
     }
-    const ids = liftIds ?? [...top.keys()];
-    if (ids.length === 0 || ids.some((id) => !top.has(id))) continue;
-    const total = ids.reduce((sum, id) => sum + (top.get(id) as number), 0);
+    const groups = c.liftGroups ?? liftGroups ?? [...top.keys()].map((id) => [id]);
+    const bestByGroup = groups.map((group) => Math.max(...group.map((id) => top.get(exercises.get(id)?.id ?? id) ?? -Infinity)));
+    if (bestByGroup.length === 0 || bestByGroup.some((kg) => !Number.isFinite(kg))) continue;
+    const total = bestByGroup.reduce((sum, kg) => sum + kg, 0);
     if (best === null || total > best.total_kg) {
       best = { competition_id: c.id, date: localDate(new Date(c.started_at)), total_kg: total };
     }

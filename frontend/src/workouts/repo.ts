@@ -15,7 +15,10 @@ import { type Side, pairSides } from "../lib/training-math";
 import { dropClipsOfSets, videoTables } from "../videos/cascade";
 import { needsBodyweight } from "./logic";
 import type { MinuteState } from "./groups";
-import type { SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet, WorkoutSetType } from "./types";
+import { ATTEMPTS, attemptPlanFor, plannedLoads } from "../competitions/logic";
+import { rulesetById } from "../competitions/rulesets";
+import type { AttemptResult, RulesetId, SyncRow, WeighIn, Workout, WorkoutBlock, WorkoutSet, WorkoutSetType } from "./types";
+import { NOT_A_COMPETITION } from "./types";
 
 /** Sets a new block (and rounds a new Superset) starts with. */
 export const DEFAULT_SET_COUNT = 3;
@@ -31,7 +34,7 @@ function stamp(now: Date): SyncRow {
 }
 
 export async function startWorkout(db: LocalDb, now: Date): Promise<Workout> {
-  const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null, session_id: null };
+  const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null, session_id: null, ...NOT_A_COMPETITION };
   await db.transaction("rw", logTables(db), () => add(db.workouts, [row], now));
   return row;
 }
@@ -268,6 +271,7 @@ export function newSets(block: WorkoutBlock, position: number, now: Date, copy: 
     bodyweight_kg: null,
     drop_step: 0,
     missed: false,
+    attempt_result: null,
   }));
 }
 
@@ -474,6 +478,130 @@ export async function lastTimeHint(
   beforeWorkoutId: string,
 ): Promise<WorkoutSet | null> {
   return (await lastTimeSets(db, exerciseId, beforeWorkoutId))[setIndex] ?? null;
+}
+
+// --- Competitions (#39) ----------------------------------------------------------------------
+
+export type CompetitionInput = {
+  name: string;
+  /** The meet day, YYYY-MM-DD. */
+  date: string;
+  ruleset: RulesetId;
+  weighInKg: number;
+  /** The Program whose Attempt Plan the Competition shows, or null. */
+  programId: string | null;
+};
+
+/**
+ * Start a Competition: the Workout with its federation, name, date and weigh-in (also recorded
+ * as a Weigh-in on the meet day), then one lone block per Competition Lift of the Ruleset, in
+ * meet order, each with its three Attempts. With a Program, each lift takes the Exercise its
+ * Attempt Plan names (a chin-up for Pull) and its Attempts start at the planned loads, which
+ * the Athlete edits before judging. Nothing judges an Attempt or applies the plan's rules.
+ */
+export async function startCompetition(db: LocalDb, input: CompetitionInput, now: Date): Promise<Workout> {
+  const ruleset = rulesetById(input.ruleset);
+  if (!ruleset) throw new Error(`Unknown federation ${input.ruleset}`);
+  return db.transaction("rw", [...logTables(db), db.attemptPlans], async () => {
+    const workout: Workout = {
+      ...stamp(now),
+      started_at: now.toISOString(),
+      finished_at: null,
+      note: null,
+      session_id: null,
+      ruleset: input.ruleset,
+      competition_name: input.name,
+      competition_date: input.date,
+      weigh_in_kg: input.weighInKg,
+      program_id: input.programId,
+    };
+    await add(db.workouts, [workout], now);
+    await add(db.weighIns, [{ ...stamp(now), measured_on: input.date, bodyweight_kg: input.weighInKg }], now);
+    const plans = input.programId ? await db.attemptPlans.where("program_id").equals(input.programId).toArray() : [];
+    for (const [position, lift] of ruleset.lifts.entries()) {
+      const plan = attemptPlanFor(plans, lift.exerciseIds);
+      const exerciseId = plan?.exercise_id ?? lift.exerciseIds[0]!;
+      const block: WorkoutBlock = {
+        ...stamp(now),
+        workout_id: workout.id,
+        position,
+        kind: "exercise",
+        exercise_id: exerciseId,
+        per_side: false,
+        prescription_id: null,
+        group_id: null,
+        emom_minutes: null,
+      };
+      await add(db.workoutBlocks, [block], now);
+      const loads = plannedLoads(plan);
+      const attempts = Array.from({ length: ATTEMPTS }, (_, n) =>
+        newSets(block, n, now, { set_type: "attempt", load_kg: loads[n] ?? null }).map((s) => ({ ...s, reps: 1 })),
+      ).flat();
+      await add(db.workoutSets, attempts, now);
+    }
+    return workout;
+  });
+}
+
+/**
+ * Judge an Attempt Good Lift or No Lift (null clears it). A judged Attempt is done; a weighted
+ * bodyweight lift takes the Competition's weigh-in as its bodyweight.
+ */
+export async function setAttemptResult(
+  db: LocalDb,
+  setId: string,
+  result: AttemptResult | null,
+  loadKind: LoadKind,
+  now: Date,
+): Promise<WorkoutSet> {
+  return db.transaction("rw", logTables(db), async () => {
+    const set = await mustGet(db.workoutSets, setId);
+    if (set.set_type !== "attempt") throw new Error(`Set ${setId} is not an Attempt`);
+    const block = await mustGet(db.workoutBlocks, set.block_id);
+    const workout = await mustGet(db.workouts, block.workout_id);
+    const at = now.toISOString();
+    const judged = result !== null;
+    return patch(
+      db.workoutSets,
+      setId,
+      {
+        attempt_result: result,
+        done_at: judged ? (set.done_at ?? at) : null,
+        bodyweight_kg: judged && needsBodyweight(loadKind) ? workout.weigh_in_kg : null,
+      },
+      at,
+    );
+  });
+}
+
+/** Fill a lift with another of its Exercises (Pull: pull-up or chin-up) before any judgement. */
+export async function switchLiftExercise(db: LocalDb, blockId: string, exerciseId: string, now: Date): Promise<void> {
+  await db.transaction("rw", logTables(db), async () => {
+    const block = await mustGet(db.workoutBlocks, blockId);
+    const sets = await liveSets(db, blockId);
+    if (sets.some((s) => s.attempt_result !== null)) throw new Error("A judged lift keeps its Exercise");
+    const at = now.toISOString();
+    await patch(db.workoutBlocks, block.id, { exercise_id: exerciseId }, at);
+    for (const s of sets) await patch(db.workoutSets, s.id, { exercise_id: exerciseId }, at);
+  });
+}
+
+/** The best Good Lift per Exercise in every other Competition held before this one. */
+export async function previousCompetitionBests(db: LocalDb, workoutId: string): Promise<Map<string, number>> {
+  const current = await db.workouts.get(workoutId);
+  const before = current?.started_at ?? "\uffff";
+  const earlier = (await db.workouts.toArray()).filter(
+    (w) => live(w) && w.ruleset !== null && w.id !== workoutId && w.started_at < before,
+  );
+  const blocks = (await db.workoutBlocks.where("workout_id").anyOf(earlier.map((w) => w.id)).toArray()).filter(live);
+  const sets = (await db.workoutSets.where("block_id").anyOf(blocks.map((b) => b.id)).toArray()).filter(live);
+  const bests = new Map<string, number>();
+  for (const s of sets) {
+    if (s.set_type !== "attempt" || s.attempt_result !== "good" || s.uncounted) continue;
+    const load = s.load_kg ?? 0;
+    if (load > (bests.get(s.exercise_id) ?? -Infinity)) bests.set(s.exercise_id, load);
+  }
+  return bests;
 }
 
 // --- helpers ---------------------------------------------------------------------------------

@@ -151,6 +151,16 @@ per-row idempotent PUT by client UUID where the latest edit wins, tombstoning DE
 - `workouts.session_id` and `workout_blocks.prescription_id` link a Workout to the Session it
   follows. Both must be the Athlete's own row (404 otherwise); a tombstoned one is accepted,
   so a Workout queued offline still syncs after its Session was deleted elsewhere.
+- **Competitions (#39, decisions C1–C4).** A Competition is a Workout with `ruleset`
+  (`"final_rep"` or `"fnsl"`, the allow-list `oritank.rulesets.RULESETS`, kept in step with
+  `shared/rulesets/rulesets.json` by a test), `competition_name` (≤ 120), `competition_date`
+  and `weigh_in_kg`: all four or none (422). `program_id` names the Program whose Attempt Plan
+  it shows, only on a Competition, and follows the `session_id` rules (own row or 404,
+  tombstoned accepted). An Attempt is a set with `set_type` "attempt", `position` 0–2, one
+  rep, no side, step or missed minute, judged by `attempt_result` "good" / "no" (null until
+  judged; only an Attempt is judged). Attempts live only in a Competition's lone Exercise
+  block. `training_math.competition_total` sums each lift slot's best Good Lift, and only
+  when every slot has one. The Ruleset criteria lists stay empty until #38 fills them.
 - A 422 lists where and why, never the input (a non-finite number cannot be encoded).
 - All six tables are in the sync pull (`PulledMixin`, `track_ddl` in `0007_programs`). They are
   appended to `SYNCED` after the logging tables, so a page cursor taken before this migration
