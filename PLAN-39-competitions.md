@@ -81,7 +81,7 @@ Migration `0010_competitions` (adds columns only; both tables are already in the
 7. [x] New Competition form, Competition view in the Workout screen, Workout list label (component tests).
 8. [x] Exercise Sheet criteria sections (component tests).
 9. [x] Playwright `e2e/competition.spec.ts` (offline): log a Competition, see the Total and PRs.
-10. [ ] Security pass (cross-athlete 404s, validation), coverage pass, READMEs, PR.
+10. [x] Security pass (cross-athlete 404s, validation), coverage pass, READMEs, PR.
 
 ## Decisions (accepted by the user, 2026-12-15, all as recommended)
 

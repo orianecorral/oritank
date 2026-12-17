@@ -25,7 +25,7 @@ for plain-HTTP development.
 | `npm run build` | Production build with the service worker and manifest |
 | `npm run e2e` | Playwright on a Pixel 7 viewport against the built app |
 
-`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import, Hevy import and sync tests also
+`npm run e2e` checks the manifest, the icons and offline start. The sign-in, offline-catalog, offline-Workout, Program, Program Import, Hevy import, Competition and sync tests also
 run (one at a time: they share the account) when a backend is up (with `oritank seed-catalog` done) on 127.0.0.1:8000 and `E2E_EMAIL` / `E2E_PASSWORD` name an account made with
 `oritank create-account`.
 
@@ -105,6 +105,18 @@ run (one at a time: they share the account) when a backend is up (with `oritank 
   allows alternatives (pull-up or chin-up), it uses the best available Exercise instead of
   counting both. Without a Competition, the Total shows every Competition Lift and explains that
   no federation is known.
+- **Competitions live in `src/competitions/` (#39).** `rulesets.ts` bundles
+  `shared/rulesets/rulesets.json` (works offline) and turns each lift's seed keys into Exercise
+  ids; a lift slot may allow alternatives (pull-up or chin-up). `logic.ts` holds the pure
+  rules: the Total (a Good Lift on every slot, else none), the Attempt Plan for a lift and its
+  planned loads, and the Competition PRs a Competition sets. `workouts/repo.ts` stays the only
+  writer: `startCompetition` creates the Workout, a Weigh-in on the meet day, one lone block
+  per lift with three Attempts pre-filled from the Attempt Plan; `setAttemptResult` judges and
+  ticks one; `switchLiftExercise` swaps the pull Exercise while no Attempt is ticked.
+  `/workout/new-competition` starts one; the Workout screen then shows `CompetitionLifts`.
+  The Exercise Sheet shows each federation's criteria with `RulesetCriteria`, or a "to come"
+  line while the list is empty (#38 writes them). Nothing applies a plan's rules or judges an
+  Attempt on its own.
 - **Program Import** (`/program/import`, #34): `importDraft.ts` uploads the .xlsx and holds the
   draft types; the server reads it and stores nothing. `ProgramImportPage` shows every issue
   by kind with its sheet and row, then `MatchReview` for the names. "Create" first adds the
