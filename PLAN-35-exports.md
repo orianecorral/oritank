@@ -71,14 +71,14 @@ ambiguous goes to the review screen as with any import.
 
 ## Steps (failing test first, then code; commit when green)
 
-1. [ ] Grammar and importer additions 1–5 (pytest, the #34 tests still green).
-2. [ ] `oritank.programs.exporter`: Program → template workbook; the round trip test
+1. [x] Grammar and importer additions 1–5 (pytest, the #34 tests still green).
+2. [x] `oritank.programs.exporter`: Program → template workbook; the round trip test
    (export → `read_workbook` → same Program, matches exact) over many Prescription forms.
-3. [ ] Blank template: same writer, `Règles` sheet, invented example Week; it imports cleanly.
-4. [ ] Training workbook: Journal and Records from stored rows.
-5. [ ] Routes: `GET /api/programs/{id}/export`, `GET /api/programs/template`,
+3. [x] Blank template: same writer, `Règles` sheet, invented example Week; it imports cleanly.
+4. [x] Training workbook: Journal and Records from stored rows.
+5. [x] Routes: `GET /api/programs/{id}/export`, `GET /api/programs/template`,
    `GET /api/exports/training`; auth, cross-athlete 404, content type and filename.
-6. [ ] Formula-injection tests (names, notes, rules, phases, Program name).
+6. [x] Formula-injection tests (names, notes, rules, phases, Program name).
 7. [ ] Phone: download helper (sync first, then fetch the blob), buttons on the Program editor,
    the Program list (blank template + copy the Claude instruction) and Settings (training data);
    fr/en text; component tests with MSW.
