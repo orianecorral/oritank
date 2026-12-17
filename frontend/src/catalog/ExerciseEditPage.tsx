@@ -240,7 +240,7 @@ export function ExerciseEditPage() {
 
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <h1 className="text-2xl font-bold">{id ? t("exerciseEdit.editTitle") : t("exerciseEdit.newTitle")}</h1>
+      <h1 className="title">{id ? t("exerciseEdit.editTitle") : t("exerciseEdit.newTitle")}</h1>
       {body}
     </section>
   );

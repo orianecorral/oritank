@@ -303,6 +303,7 @@
     "finished": "Program finished: every Session is logged.",
     "emptySession": "No Exercises in this Session.",
     "week": "Week {{n}}",
+    "weekWord": "Week",
     "day": "Day {{n}}",
     "competitionOn": "Target: {{name}} ({{date}})",
     "notFound": "This Program doesn't exist or was deleted.",

@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CATALOG, CURL, SQUAT, WEIGHTED_PULL } from "../catalog/fixtures";
@@ -80,6 +80,23 @@ describe("Supersets", () => {
     await waitFor(() => expect(screen.queryByTestId("superset-rail")).not.toBeInTheDocument());
     expect(await setsOf(workout.id)).toHaveLength(0);
   }, 20_000); // eight ticks through the UI: slow under coverage
+
+  it("closes a Superset whose last sets are ticked faster than the screen refreshes", async () => {
+    const workout = await startWorkout(localDb, new Date());
+    await addGroup(localDb, workout.id, "superset", [SQUAT.id, CURL.id], new Date());
+    renderApp(`/workout/${workout.id}`);
+    // Opened by hand, so it no longer just follows the first item not done.
+    await table("A · Squat");
+    fireEvent.click(screen.getByRole("button", { name: /^Superset/ }));
+    await screen.findByRole("list", { name: "Séries de A · Squat" });
+    fireEvent.click(screen.getByRole("button", { name: /^Superset/ }));
+    const ticks = [await table("A · Squat"), await table("B · dumbbell curl")].flatMap((t) =>
+      [1, 2, 3].map((n) => within(t).getByLabelText(`Série ${n} faite`)),
+    );
+    for (const tick of ticks) fireEvent.click(tick);
+    await waitFor(() => expect(screen.queryByRole("table")).not.toBeInTheDocument());
+    expect(screen.getByRole("list", { name: "Séries de A · Squat" })).toHaveTextContent("A1");
+  });
 
   it("cancels the builder without adding anything", async () => {
     const user = userEvent.setup();

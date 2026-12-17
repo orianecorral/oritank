@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useCatalog } from "../catalog/useCatalog";
 import { formatNumber } from "../workouts/format";
 import { useExerciseLookup } from "../workouts/hooks";
+import { PageTitle } from "../shell/PageTitle";
 import { Bars, LineChart } from "./charts";
 import { dayOf, showDate, showLoad, showRelative } from "./format";
 import { useProgress } from "./hooks";
@@ -20,11 +21,11 @@ import {
 } from "./logic";
 import { RangePicker } from "./RangePicker";
 
-export function Card({ title, children }: { title: ReactNode; children: ReactNode }) {
+export function Card({ title, children, tone = "panel scroll-in" }: { title: ReactNode; children: ReactNode; tone?: string }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
-      <h2 id={id} className="font-semibold first-letter:uppercase">
+    <section aria-labelledby={id} className={`flex flex-col gap-2 p-4 ${tone}`}>
+      <h2 id={id} className="lift-name first-letter:uppercase">
         {title}
       </h2>
       {children}
@@ -36,7 +37,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <dt className="text-muted">{label}</dt>
-      <dd className="text-right font-medium">{children}</dd>
+      <dd className="figure text-right text-xl leading-6">{children}</dd>
     </>
   );
 }
@@ -72,7 +73,7 @@ export function ProgressTab() {
 
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <h1 className="text-2xl font-bold">{t("nav.progress")}</h1>
+      <PageTitle>{t("nav.progress")}</PageTitle>
 
       {view.cards.length === 0 ? (
         <p className="text-muted">{t("progress.noLifts")}</p>
@@ -80,8 +81,8 @@ export function ProgressTab() {
         view.cards.map((card) => <LiftCard key={card.exercise.id} card={card} />)
       )}
 
-      <Card title={t("progress.total.title")}>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+      <Card tone="panel-invert scroll-in" title={t("progress.total.title")}>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 items-baseline gap-y-1 text-sm">
           <Row label={t("progress.total.real")}>
             {view.real ? t("progress.kg", { value: formatNumber(view.real.total_kg, language) }) : "—"}
           </Row>
@@ -149,12 +150,12 @@ function LiftCard({ card }: { card: ExerciseCard }) {
         </Link>
       }
     >
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-3 items-baseline gap-y-1 text-sm">
         <Row label={t("progress.card.trainingPr")}>
           {trainingPr ? (
             <>
               {t("progress.repMax", { load: showLoad(kind, trainingPr.load_kg, t, language), reps: trainingPr.reps })}
-              {card.relative !== null && <span className="ml-1 text-muted">{showRelative(card.relative, t, language)}</span>}
+              {card.relative !== null && <span className="ml-1.5 text-base font-medium text-muted">{showRelative(card.relative, t, language)}</span>}
             </>
           ) : (
             "—"

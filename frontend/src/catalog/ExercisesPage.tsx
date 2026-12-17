@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { buildIndex, searchCatalog } from "./search";
+import { PageTitle } from "../shell/PageTitle";
 import { useCatalog, useCatalogSync } from "./useCatalog";
 
 /** The order chips appear in; a Tag only shows when some Exercise carries it. */
@@ -29,12 +30,10 @@ export function ExercisesPage() {
 
   return (
     <section className="flex flex-col gap-3 pt-2">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t("nav.exercises")}</h1>
-        <Link to="/exercises/new" className="btn-secondary text-sm">
-          {t("exercises.new")}
-        </Link>
-      </div>
+      <PageTitle>{t("nav.exercises")}</PageTitle>
+      <Link to="/exercises/new" className="btn-secondary">
+        {t("exercises.new")}
+      </Link>
       <input
         type="search"
         className="field"
@@ -53,8 +52,8 @@ export function ExercisesPage() {
               type="button"
               aria-pressed={tag === name}
               onClick={() => setTag(tag === name ? null : name)}
-              className={`min-h-9 rounded-full border px-3 text-sm font-medium ${
-                tag === name ? "border-accent bg-accent text-accent-text" : "border-border text-muted"
+              className={`min-h-9 border px-3 text-sm font-medium ${
+                tag === name ? "border-hot bg-hot-fill text-accent-text" : "border-border text-muted"
               }`}
             >
               {t(`tags.${name}`, { defaultValue: name })}

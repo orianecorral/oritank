@@ -63,7 +63,7 @@ export function ProgramEditor() {
       <Link to="/program" className="text-sm text-muted">
         {t("program.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{t("program.editor.title")}</h1>
+      <h1 className="title">{t("program.editor.title")}</h1>
       <label className="flex flex-col gap-1">
         <span className="font-semibold">{t("program.editor.name")}</span>
         <TextField
@@ -108,7 +108,7 @@ function WeekCard({ loadedWeek, write }: { loadedWeek: repo.LoadedWeek; write: W
   const { week, sessions } = loadedWeek;
   const title = t("program.week", { n: week.position + 1 });
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3">
+    <section aria-label={title} className="flex flex-col gap-3 panel p-3">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-bold">{title}</h2>
         <TextField
@@ -336,7 +336,7 @@ function ReferenceMaxes({ exerciseIds, maxes, write }: { exerciseIds: string[]; 
   });
 
   return (
-    <section aria-labelledby="reference-maxes" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+    <section aria-labelledby="reference-maxes" className="flex flex-col gap-2 panel p-3">
       <h2 id="reference-maxes" className="text-lg font-bold">
         {t("program.maxes.title")}
       </h2>
@@ -386,7 +386,7 @@ function Competition({ programId, loaded, write }: { programId: string; loaded: 
   const [picking, setPicking] = useState(false);
   const { program, attemptPlans } = loaded;
   return (
-    <section aria-labelledby="competition" className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-3">
+    <section aria-labelledby="competition" className="flex flex-col gap-2 panel p-3">
       <h2 id="competition" className="text-lg font-bold">
         {t("program.competition.title")}
       </h2>

@@ -12,7 +12,7 @@ export function RangePicker({ value, onChange }: { value: Range; onChange: (rang
           type="button"
           aria-pressed={value === range}
           onClick={() => onChange(range)}
-          className={`min-h-9 flex-1 rounded-md px-2 font-medium ${value === range ? "bg-accent text-accent-text" : "text-muted"}`}
+          className={`min-h-9 flex-1 rounded-md px-2 font-medium ${value === range ? "bg-hot-fill text-accent-text" : "text-muted"}`}
         >
           {t(`progress.range.${range}`)}
         </button>

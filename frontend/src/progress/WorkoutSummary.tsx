@@ -43,7 +43,7 @@ export function WorkoutSummary({ workout }: { workout: Workout }) {
 
   const prCount = summary.exercises.reduce((n, e) => n + e.newPrs.length, 0);
   return (
-    <Card title={t("progress.summary.title")}>
+    <Card tone="panel-hot" title={t("progress.summary.title")}>
       <p className="text-sm">{prCount === 0 ? t("progress.summary.prNone") : t("progress.summary.prCount", { count: prCount })}</p>
       <ul className="flex flex-col gap-2 text-sm">
         {summary.exercises.map(({ exercise, newPrs, e1rm }) => {
@@ -53,7 +53,7 @@ export function WorkoutSummary({ workout }: { workout: Workout }) {
             <li key={exercise.id} className="flex flex-col gap-0.5">
               <span className="font-medium first-letter:uppercase">{exercise.name}</span>
               {newPrs.map((pr, i) => (
-                <span key={i} className="text-accent">
+                <span key={i} className="stamp origin-left figure text-2xl leading-tight text-accent">
                   {prText(kind, pr)}
                 </span>
               ))}
@@ -75,7 +75,7 @@ export function WorkoutSummary({ workout }: { workout: Workout }) {
           <h3 className="text-sm font-semibold">{t("progress.summary.prescribed")}</h3>
           <ul className="flex flex-col gap-0.5 text-sm">
             {summary.prescribed.map((rx, i) => (
-              <li key={i} className={rx.asWritten ? "text-ok" : undefined}>
+              <li key={i} className={rx.asWritten ? "font-semibold text-text" : undefined}>
                 {t("progress.summary.setsDone", {
                   name: lookup.get(rx.exercise_id)?.name ?? t("workout.unknownExercise"),
                   done: rx.done,

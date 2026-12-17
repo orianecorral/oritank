@@ -32,7 +32,7 @@ export function GroupBuilder({ onCreate }: Props) {
   };
 
   return (
-    <section aria-label={t("workout.builder.title")} className="flex flex-col gap-3 rounded-xl border border-accent bg-surface p-4">
+    <section aria-label={t("workout.builder.title")} className="flex flex-col gap-3 panel unfold p-4">
       <h2 className="font-semibold">{t("workout.builder.title")}</h2>
       <div role="radiogroup" aria-label={t("workout.builder.kind")} className="flex gap-2">
         {(["superset", "emom"] as const).map((k) => (
@@ -41,7 +41,7 @@ export function GroupBuilder({ onCreate }: Props) {
             type="button"
             role="radio"
             aria-checked={kind === k}
-            className={`min-h-10 flex-1 rounded-lg border-2 font-semibold ${kind === k ? "border-accent bg-accent text-accent-text" : "border-border"}`}
+            className={`min-h-10 flex-1 rounded-lg border-2 font-semibold ${kind === k ? "border-hot bg-hot-fill text-accent-text" : "border-border"}`}
             onClick={() => setKind(k)}
           >
             {t(`workout.builder.${k}`)}

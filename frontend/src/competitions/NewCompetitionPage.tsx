@@ -46,7 +46,7 @@ export function NewCompetitionPage() {
       <Link to="/workout" className="text-sm text-muted">
         {t("workout.back")}
       </Link>
-      <h1 className="text-2xl font-bold">{t("competition.title")}</h1>
+      <h1 className="title">{t("competition.title")}</h1>
       <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)} noValidate>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-semibold">{t("competition.name")}</span>

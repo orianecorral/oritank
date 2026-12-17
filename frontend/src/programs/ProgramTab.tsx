@@ -5,12 +5,13 @@ import { describePrescription, sessionTitle } from "./format";
 import { useExerciseLookup, useProgramView, useProgramWrite } from "./hooks";
 import type { SessionStatus } from "./logic";
 import { type PlacedSession, startSession } from "./repo";
+import { PageTitle, RowArrow } from "../shell/PageTitle";
 import { useWarmSchemas } from "./warmSchemas";
 
 const STATUS_STYLE: Record<SessionStatus, string> = {
-  done: "border-ok bg-ok text-accent-text",
+  done: "border-text bg-text text-bg",
   modified: "border-accent text-accent",
-  inProgress: "border-accent bg-accent text-accent-text",
+  inProgress: "border-hot bg-hot-fill text-accent-text",
   missed: "border-danger text-danger",
   upcoming: "border-border text-muted",
 };
@@ -18,7 +19,7 @@ const STATUS_STYLE: Record<SessionStatus, string> = {
 export function StatusBadge({ status }: { status: SessionStatus }) {
   const { t } = useTranslation();
   return (
-    <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>
+    <span className={`shrink-0 border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>
       {t(`program.status.${status}`)}
     </span>
   );
@@ -41,7 +42,7 @@ export function ProgramTab() {
   if (!view) {
     return (
       <section className="flex flex-col gap-3 pt-2">
-        <h1 className="text-2xl font-bold">{t("nav.program")}</h1>
+        <PageTitle>{t("nav.program")}</PageTitle>
         <p className="text-muted">{t("program.noActive")}</p>
         <Link to="/program/list" className="btn-primary text-center">
           {t("program.list.title")}
@@ -66,7 +67,8 @@ export function ProgramTab() {
   return (
     <section className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{program.name}</h1>
+        <PageTitle as="p">{t("nav.program")}</PageTitle>
+        <h1 className="title">{program.name}</h1>
         {program.competition_name && (
           <p className="text-sm text-muted">
             {t("program.competitionOn", {
@@ -85,13 +87,13 @@ export function ProgramTab() {
         </div>
       </div>
 
-      <section aria-labelledby="today" className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-4">
-        <h2 id="today" className="font-semibold">
+      <section aria-labelledby="today" className="panel-hot flex flex-col gap-3 p-4">
+        <h2 id="today" className="text-sm font-semibold">
           {t("program.today")}
         </h2>
         {today ? (
           <>
-            <p className="font-bold">
+            <p className="title pr-16">
               {sessionTitle(t, today.week.position, today.session.position, today.session.name)}
             </p>
             {today.prescriptions.length === 0 ? (
@@ -124,10 +126,18 @@ export function ProgramTab() {
 
       {loaded.weeks.map(({ week, sessions }) => (
         <section key={week.id} aria-label={t("program.week", { n: week.position + 1 })} className="flex flex-col gap-1">
-          <h2 className="font-semibold">
+          <h2 className="sr-only">
             {t("program.week", { n: week.position + 1 })}
-            {week.phase && <span className="text-muted">{` · ${week.phase}`}</span>}
+            {week.phase && ` · ${week.phase}`}
           </h2>
+          <div aria-hidden="true" className="scroll-in flex items-center gap-3 pt-3 pb-2">
+            <span className="chapter-number">{String(week.position + 1).padStart(2, "0")}</span>
+            <span className="chapter-bar" />
+            <span className="flex flex-col">
+              <span className="lift-name">{t("program.weekWord")}</span>
+              {week.phase && <span className="text-sm text-muted">{week.phase}</span>}
+            </span>
+          </div>
           <ul className="flex flex-col divide-y divide-border">
             {sessions.map(({ session }) => {
               return (
@@ -136,11 +146,14 @@ export function ProgramTab() {
                     to={`/program/${program.id}/sessions/${session.id}`}
                     className="flex min-h-12 items-center justify-between gap-2 py-2"
                   >
-                    <span>
+                    <span className="font-semibold">
                       {t("program.day", { n: session.position + 1 })}
                       {session.name && ` · ${session.name}`}
                     </span>
-                    <StatusBadge status={statusOf(session.id)} />
+                    <span className="flex items-center gap-3">
+                      <StatusBadge status={statusOf(session.id)} />
+                      <RowArrow />
+                    </span>
                   </Link>
                 </li>
               );

@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router";
 import { ApiError, api } from "../api/client";
+import { PageTitle } from "../shell/PageTitle";
 import { ME_KEY, useMe } from "./useMe";
 
 function errorKey(error: unknown): string {
@@ -35,8 +36,8 @@ export function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
-      <p className="text-center text-3xl font-black tracking-tight text-accent">{t("app.name")}</p>
-      <h1 className="text-xl font-semibold">{t("login.title")}</h1>
+      <PageTitle as="p">{t("app.name")}</PageTitle>
+      <h1 className="lift-name">{t("login.title")}</h1>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("login.email")}

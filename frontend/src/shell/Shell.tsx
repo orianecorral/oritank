@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useCatalogSync } from "../catalog/useCatalog";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
@@ -28,16 +28,18 @@ function CatalogSyncRunner() {
 
 export function Shell() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const active = TABS.findIndex((tab) => pathname.startsWith(tab.to));
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
-        <span className="text-lg font-black tracking-tight text-accent">{t("app.name")}</span>
+        <span className="border-l-4 border-hot pl-2 text-lg leading-none font-black [font-stretch:125%]">{t("app.name")}</span>
         <SyncRunner />
         <CatalogSyncRunner />
         <VideoQueueRunner />
         <span className="flex items-center gap-1">
           <SyncBadge />
-          <Link to="/settings" className="rounded-full p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
+          <Link to="/settings" className="p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
           <Icon path="M12 15a3 3 0 100-6 3 3 0 000 6zM19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" />
         </Link>
         </span>
@@ -46,14 +48,19 @@ export function Shell() {
       <main className="flex-1 px-4 pb-24">
         <Outlet />
       </main>
-      <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
-        <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/90 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
+        <ul className="relative mx-auto grid max-w-xl grid-cols-4">
+          <li
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/4 border-t-[3px] border-hot bg-linear-to-b from-hot/40 to-transparent transition-[translate,opacity] duration-500 ease-(--ease-heavy)"
+            style={{ translate: `${Math.max(active, 0) * 100}% 0`, opacity: active < 0 ? 0 : 1 }}
+          />
           {TABS.map((tab) => (
             <li key={tab.to}>
               <NavLink
                 to={tab.to}
                 className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${isActive ? "text-accent" : "text-muted"}`
+                  `flex min-h-14 flex-col items-center justify-center gap-0.5 relative pt-[3px] text-xs font-medium transition-colors ${isActive ? "text-text" : "text-muted"}`
                 }
               >
                 <Icon path={tab.icon} />

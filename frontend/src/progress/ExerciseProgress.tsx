@@ -54,7 +54,7 @@ export function ExerciseProgress({ exercise }: { exercise: CatalogExercise }) {
                     type="button"
                     aria-pressed={scale === s}
                     onClick={() => setScale(s)}
-                    className={`min-h-8 rounded-md border border-border px-2 ${scale === s ? "bg-accent text-accent-text" : "text-muted"}`}
+                    className={`min-h-8 rounded-md border border-border px-2 ${scale === s ? "bg-hot-fill text-accent-text" : "text-muted"}`}
                   >
                     {scaleName(s)}
                   </button>

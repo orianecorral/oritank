@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { federationName } from "../competitions/rulesets";
 import { localDb } from "../db/local";
+import { PageTitle, RowArrow } from "../shell/PageTitle";
 import { useExerciseLookup, useLogWrite, useWorkoutList } from "./hooks";
 import { startWorkout } from "./repo";
 import { WeighInCard } from "./WeighInCard";
@@ -25,7 +26,7 @@ export function WorkoutTab() {
 
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <h1 className="text-2xl font-bold">{t("nav.workout")}</h1>
+      <PageTitle>{t("nav.workout")}</PageTitle>
       <WeighInCard />
       <button type="button" className="btn-primary" onClick={() => void start()}>
         {t("workout.start")}
@@ -36,13 +37,14 @@ export function WorkoutTab() {
       <Link to="/workout/import-hevy" className="text-sm text-accent underline">
         {t("workout.importHevy")}
       </Link>
-      <h2 className="pt-2 font-semibold">{t("workout.history")}</h2>
+      <h2 className="lift-name pt-4">{t("workout.history")}</h2>
       {list.data && list.data.length === 0 && <p className="text-muted">{t("workout.noWorkouts")}</p>}
       {list.data && list.data.length > 0 && (
-        <ul aria-label={t("workout.history")} className="flex flex-col divide-y divide-border">
+        <ul aria-label={t("workout.history")} className="stagger flex flex-col divide-y divide-border border-y border-border">
           {list.data.map(({ workout, exerciseIds, doneSets }) => (
             <li key={workout.id}>
-              <Link to={`/workout/${workout.id}`} className="flex flex-col gap-0.5 py-3">
+              <Link to={`/workout/${workout.id}`} className="flex items-center justify-between gap-3 py-3">
+                <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="font-semibold first-letter:uppercase">
                   {workout.ruleset !== null
                     ? t("competition.listed", { name: workout.competition_name, federation: federationName(workout.ruleset) })
@@ -57,6 +59,8 @@ export function WorkoutTab() {
                   {t("workout.doneSets", { count: doneSets })}
                   {workout.finished_at === null && ` · ${t("workout.inProgress")}`}
                 </span>
+                </span>
+                <RowArrow />
               </Link>
             </li>
           ))}

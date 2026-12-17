@@ -34,7 +34,7 @@ export function NumberField({ value, parse, onSave, label, inputMode = "decimal"
 
   return (
     <input
-      className={`h-10 w-12 rounded-md border bg-surface px-1 text-center text-base font-semibold text-text outline-none placeholder:font-normal placeholder:text-muted/60 focus:border-accent ${
+      className={`h-10 w-12 rounded-md border bg-surface px-0 text-center figure text-lg text-text outline-none placeholder:font-medium placeholder:text-muted/70 focus:border-accent ${
         invalid ? "border-danger" : "border-border"
       } ${className}`}
       inputMode={inputMode}

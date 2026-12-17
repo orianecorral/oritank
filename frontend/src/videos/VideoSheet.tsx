@@ -59,13 +59,13 @@ export function VideoSheet({ setId, options, clips, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[92dvh] w-full max-w-xl flex-col gap-3 overflow-y-auto rounded-t-2xl bg-surface p-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
+        className="flex max-h-[92dvh] w-full max-w-xl flex-col gap-3 overflow-y-auto border-t-2 border-hot bg-surface p-4 pb-[max(env(safe-area-inset-bottom),1rem)]"
       >
         <header className="flex items-center justify-between gap-2">
           <h2 id={titleId} className="text-lg font-bold">
             {t("videos.sheet.title", { label })}
           </h2>
-          <button type="button" className="rounded-full px-3 py-1 text-sm text-muted" onClick={onClose}>
+          <button type="button" className="px-3 py-1 text-sm text-muted" onClick={onClose}>
             {t("videos.sheet.close")}
           </button>
         </header>
@@ -142,7 +142,7 @@ function AngleChips({ value, name, onChange }: { value: Angle; name: string; onC
           key={angle}
           type="button"
           aria-pressed={value === angle}
-          className={`min-h-9 rounded-full border px-3 text-sm ${value === angle ? "border-accent bg-accent text-accent-text" : "border-border"}`}
+          className={`min-h-9 border px-3 text-sm ${value === angle ? "border-hot bg-hot-fill text-accent-text" : "border-border"}`}
           onClick={() => onChange(angle)}
         >
           {t(`videos.angle.${angle}`)}
@@ -450,7 +450,7 @@ function RepCalls({ calls, onChange }: { calls: RepCall[]; onChange: (calls: Rep
             type="button"
             aria-pressed={call.call === "no_rep"}
             aria-label={t("videos.calls.toggle", { rep: call.rep })}
-            className={`min-h-9 rounded-full border px-3 ${call.call === "no_rep" ? "border-danger text-danger" : "border-ok text-ok"}`}
+            className={`min-h-9 border px-3 ${call.call === "no_rep" ? "border-danger text-danger" : "border-text text-text"}`}
             onClick={() => set(i, { call: call.call === "rep" ? "no_rep" : "rep" })}
           >
             {t(`videos.calls.${call.call}`)}

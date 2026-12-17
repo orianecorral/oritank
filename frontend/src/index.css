@@ -1,53 +1,389 @@
 @import "tailwindcss";
 
-/* Design tokens: defined once, light by default, redefined for dark below. */
+/* Archivo (SIL OFL 1.1), one variable file: width 62-125 % and weight 100-900. Only the Latin
+   file is bundled (it has the French œ); it is precached with the app shell. */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
+}
+
+/*
+ * Design tokens: defined once, light by default, redefined for dark below.
+ * Black, paper and red. Red means something: the main action, a set done, a record, an alert.
+ * `accent` is the red for text and lines (readable on the page); `hot`/`hot-deep` are the two
+ * ends of the red fill, dark enough for white text.
+ */
 @theme {
-  --color-bg: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-text: #14161a;
-  --color-muted: #5b6270;
-  --color-border: #dde1e7;
-  --color-accent: #c2410c;
+  --color-bg: #f2f0eb;
+  --color-surface: #faf9f6;
+  --color-surface-deep: #e9e6df;
+  --color-text: #0b0a0a;
+  --color-muted: #625e57;
+  --color-border: #cbc6bc;
+  --color-accent: #c00a04;
   --color-accent-text: #ffffff;
-  --color-danger: #b91c1c;
-  --color-ok: #15803d;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-danger: #c00a04;
+  --color-ok: #d60a02;
+  --color-hot: #e10600;
+  --color-hot-deep: #9c0300;
+  --font-sans: "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Square corners everywhere. */
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+}
+
+:root {
+  --glow: rgb(225 6 0 / 0.1);
+  --grain: 0.05;
+  --ease-heavy: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f1115;
-    --color-surface: #181b21;
-    --color-text: #eef0f3;
-    --color-muted: #9aa3b2;
-    --color-border: #2a2f38;
-    --color-accent: #ff7a3d;
-    --color-accent-text: #14161a;
-    --color-danger: #ff6b6b;
-    --color-ok: #69db7c;
+    --color-bg: #000000;
+    --color-surface: #1a1616;
+    --color-surface-deep: #0b0909;
+    --color-text: #f2f0eb;
+    --color-muted: #a09a92;
+    --color-border: #37302f;
+    --color-accent: #ff3b2f;
+    --color-danger: #ff3b2f;
+    --glow: rgb(225 6 0 / 0.34);
+    --grain: 0.1;
   }
 }
 
 html {
   color-scheme: light dark;
+  background: var(--color-bg);
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* The backdrop: a red light from the top corner falling into black, then film grain over it. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background:
+    radial-gradient(90% 46% at 100% 0%, var(--glow), transparent 72%),
+    radial-gradient(70% 30% at 0% 100%, color-mix(in srgb, var(--glow) 45%, transparent), transparent 75%);
+}
+body::after {
+  opacity: var(--grain);
+  background-image: url("./assets/grain.png");
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 @layer components {
   .field {
-    @apply min-h-12 rounded-lg border border-border bg-surface px-3 text-base text-text outline-none focus:border-accent;
+    @apply min-h-12 border border-border bg-surface px-3 text-base text-text outline-none focus:border-accent;
   }
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-4 text-center font-semibold text-accent-text disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 px-4 text-center font-bold text-accent-text transition-[filter,scale] active:scale-[0.98] active:brightness-85 disabled:opacity-60;
+    font-stretch: 112%;
+    background: linear-gradient(100deg, var(--color-hot-deep), var(--color-hot) 62%, #ff3a22);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 10px 28px -14px var(--color-hot);
   }
   .btn-secondary {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border px-4 text-center font-semibold text-text;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 border border-text/45 px-4 text-center font-semibold text-text transition-[background-color,scale] active:scale-[0.98] active:bg-text/10;
   }
+
+  /* Page titles: wide and heavy. */
+  .title {
+    @apply text-3xl leading-[0.95] font-black tracking-tight text-balance uppercase;
+    font-stretch: 112%;
+  }
+  /* Exercise names: the heading of each block. */
+  .lift-name {
+    @apply text-lg leading-none font-black tracking-tight uppercase;
+    font-stretch: 108%;
+  }
+  /* Loads, reps, clocks: narrow and heavy, like a scoreboard. */
+  .figure {
+    @apply font-extrabold;
+    font-stretch: 66%;
+  }
+
+  .panel {
+    @apply border border-border;
+    background: linear-gradient(160deg, var(--color-surface), var(--color-surface-deep));
+  }
+  /* A block in the opposite theme: paper on black, ink on paper. */
+  .panel-invert {
+    --color-bg: #f2f0eb;
+    --color-surface: #ffffff;
+    --color-text: #0b0a0a;
+    --color-muted: #625e57;
+    --color-border: #b9b3a8;
+    --color-accent: #c00a04;
+    --color-danger: #c00a04;
+    color-scheme: light;
+    color: var(--color-text);
+    background: linear-gradient(160deg, #ffffff, #e4e0d8);
+  }
+  @media (prefers-color-scheme: light) {
+    .panel-invert {
+      --color-bg: #000000;
+      --color-surface: #1a1616;
+      --color-text: #f2f0eb;
+      --color-muted: #a09a92;
+      --color-border: #4a4240;
+      --color-accent: #ff3b2f;
+      --color-danger: #ff3b2f;
+      color-scheme: dark;
+      background: linear-gradient(160deg, #221c1c, #000000);
+    }
+  }
+  /*
+   * The one panel that matters now (today's Session, the summary of a finished Workout): a
+   * grainy red field burning out to black, with a loaded barbell in silhouette.
+   */
+  .panel-hot {
+    --color-bg: #3a0603;
+    --color-text: #ffffff;
+    --color-muted: #ffd9d3;
+    --color-accent: #ffffff;
+    --color-border: rgb(255 255 255 / 0.3);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--color-text);
+    background: linear-gradient(195deg, #c4200f, #a5140a 42%, #4a0805 88%);
+  }
+  .panel-hot::before,
+  .panel-hot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .panel-hot::before {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='62 0 138 120'%3E%3Cpath d='M0 57h84v6H0zM84 52h6v16h-6zM90 6h15v108H90zM107 6h15v108h-15zM124 22h11v76h-11zM137 36h8v48h-8zM145 55h55v10h-55z'/%3E%3C/svg%3E") no-repeat right -3rem top -1rem / 10rem;
+    opacity: 0.5;
+    animation: bar-in 900ms var(--ease-heavy) both;
+  }
+  .panel-hot::after {
+    background: url("./assets/grain.png");
+    mix-blend-mode: overlay;
+    opacity: 0.55;
+  }
+  .panel-hot .btn-primary {
+    color: #0b0a0a;
+    background: linear-gradient(100deg, #ffffff, #e4e0d8);
+    box-shadow: 0 12px 28px -14px #000;
+  }
+
+  /* A chapter: a tall number, a red bar, and what it numbers. */
+  .chapter-number {
+    @apply bg-clip-text text-6xl leading-[0.8] font-black text-transparent;
+    font-stretch: 62%;
+    background-image: linear-gradient(180deg, var(--color-text) 35%, color-mix(in srgb, var(--color-text) 38%, var(--color-bg)));
+  }
+  .chapter-bar {
+    @apply w-1.5 shrink-0 self-stretch;
+    background: linear-gradient(180deg, #ff3a22, var(--color-hot-deep));
+  }
+
+  /* A done set's row: red light from the number, fading out before the buttons. */
+  .set-row {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-hot) 42%, transparent), transparent 88%) no-repeat;
+    background-size: 0% 100%;
+    transition: background-size 420ms var(--ease-heavy);
+  }
+  .row-done {
+    background-size: 100% 100%;
+  }
+
+  /* The poster title of a tab. */
+  .hero {
+    position: relative;
+    container-type: inline-size;
+    margin-bottom: 0.75rem;
+    padding-top: 1.25rem;
+  }
+  .hero-title {
+    position: relative;
+    margin-inline: -0.03em;
+    font-size: min(calc(132cqw / var(--chars)), 7rem);
+    line-height: 0.86;
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    animation: rise 620ms var(--ease-heavy) both;
+  }
+  .hero::after {
+    content: "";
+    display: block;
+    height: 3px;
+    margin-top: 0.9rem;
+    background: linear-gradient(90deg, var(--color-hot), transparent);
+    animation: draw 900ms 180ms var(--ease-heavy) both;
+  }
+
+  .row-arrow {
+    @apply h-8 w-8 shrink-0 text-muted;
+    transition: translate 200ms var(--ease-heavy), color 200ms;
+  }
+  :is(a, button):is(:hover, :active) .row-arrow {
+    translate: 4px 0;
+    color: var(--color-accent);
+  }
+
+  /* A picture pinned on a tilted red block. */
+  .pinned {
+    position: relative;
+    isolation: isolate;
+  }
+  .pinned::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(135deg, var(--color-hot), var(--color-hot-deep));
+    rotate: -9deg;
+    animation: tilt-in 520ms var(--ease-heavy) both;
+  }
+
+  /* Motion helpers. */
+  .unfold {
+    animation: unfold 360ms var(--ease-heavy) both;
+  }
+  .stamp {
+    animation: stamp 320ms var(--ease-heavy) both;
+  }
+  .stagger > * {
+    animation: slide-in 420ms var(--ease-heavy) both;
+    animation-delay: calc(min(sibling-index(), 10) * 45ms);
+  }
+  .draw {
+    animation: draw 1000ms var(--ease-heavy) both;
+  }
+  .grow {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: grow 600ms var(--ease-heavy) both;
+  }
+
+  /* Where the browser can, the scroll drives the motion: cards rise and charts draw themselves. */
+  @supports (animation-timeline: view()) {
+    .scroll-in {
+      animation: scroll-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .draw,
+    .grow {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-timeline: view();
+      animation-range: entry 30% cover 35%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    clip-path: inset(-20% -5% 100% -5%);
+    translate: 0 45%;
+  }
+  to {
+    clip-path: inset(-20% -5% -10% -5%);
+  }
+}
+@keyframes bar-in {
+  from {
+    translate: 45% 0;
+    opacity: 0;
+  }
+}
+@keyframes tilt-in {
+  from {
+    rotate: 0deg;
+  }
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -8px;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes stamp {
+  from {
+    scale: 1.45;
+    filter: brightness(1.9);
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+}
+@keyframes scroll-in {
+  from {
+    opacity: 0.15;
+    translate: 0 44px;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The red fill of anything selected or done. */
+@utility bg-hot-fill {
+  background-image: linear-gradient(135deg, var(--color-hot), var(--color-hot-deep));
+}
+
+/* Rows and cards slide in from the side: never let that widen the page. */
+html,
+body {
+  overflow-x: clip;
 }
