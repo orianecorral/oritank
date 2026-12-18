@@ -23,6 +23,19 @@ frontend. Only `main` deploys; other branches do not create previews, so they ca
 
 Leave `ORITANK_COOKIE_SECURE` unset: secure cookies are the default.
 
+## Password reset e-mails
+
+Add these in Vercel for **Production** only, then redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `ORITANK_PUBLIC_URL` | the app's address, such as `https://example.vercel.app` |
+| `ORITANK_SMTP_HOST`, `ORITANK_SMTP_PORT` | the provider's server; port `465` (TLS) or `587` (STARTTLS) |
+| `ORITANK_SMTP_USER`, `ORITANK_SMTP_PASSWORD` | its credentials |
+| `ORITANK_MAIL_FROM` | the sender, such as `oritank <app@example.com>` |
+
+Any SMTP provider works. Until they are set, "Mot de passe oublié ?" says that e-mail isn't configured.
+
 ## Later changes
 
 - A merge to `main` deploys by itself. **Migrations do not:** run `uv run alembic upgrade head` from a PC

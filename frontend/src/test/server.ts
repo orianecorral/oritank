@@ -21,6 +21,9 @@ export const backend = {
   password: "correct horse battery",
   settings: { language: "fr", units: "kg", timezone: "Europe/Paris" } as Settings,
   failLoginWith: null as number | null,
+  /** Every password request, as [path, body]; refused with this code or status when set. */
+  passwordRequests: [] as [string, unknown][],
+  passwordRefusal: null as { status: number; code?: string } | null,
   catalog: null as CatalogBody | null,
   catalogOffline: false,
   catalogRequests: [] as (string | null)[],
@@ -61,6 +64,8 @@ export const backend = {
     this.failExercisesWith = null;
     this.signedIn = false;
     this.failLoginWith = null;
+    this.passwordRequests = [];
+    this.passwordRefusal = null;
     this.catalog = null;
     this.catalogOffline = false;
     this.catalogRequests = [];
@@ -102,6 +107,15 @@ export const server = setupServer(
     backend.signedIn = true;
     return new HttpResponse(null, { status: 204 });
   }),
+  ...["forgot-password", "reset-password", "password"].map((path) =>
+    http.post(`*/api/auth/${path}`, async ({ request }) => {
+      backend.passwordRequests.push([path, await request.json()]);
+      const refusal = backend.passwordRefusal;
+      if (refusal) return HttpResponse.json({ detail: { code: refusal.code } }, { status: refusal.status });
+      if (path === "reset-password") backend.signedIn = false;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
   http.post("*/api/auth/logout", () => {
     backend.signedIn = false;
     return new HttpResponse(null, { status: 204 });

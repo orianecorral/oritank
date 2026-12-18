@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError, api } from "../api/client";
-import { PageTitle } from "../shell/PageTitle";
+import { AuthPage } from "./AuthPage";
+import { PasswordField } from "./PasswordField";
 import { ME_KEY, useMe } from "./useMe";
 
 function errorKey(error: unknown): string {
@@ -17,6 +18,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = useMe();
+  const passwordChanged = (useLocation().state as { passwordChanged?: boolean } | null)?.passwordChanged;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const login = useMutation({
@@ -35,9 +37,12 @@ export function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
-      <PageTitle as="p">{t("app.name")}</PageTitle>
-      <h1 className="lift-name">{t("login.title")}</h1>
+    <AuthPage title={t("login.title")}>
+      {passwordChanged && (
+        <p role="status" className="text-sm font-semibold">
+          {t("password.resetDone")}
+        </p>
+      )}
       <form onSubmit={submit} className="flex flex-col gap-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("login.email")}
@@ -50,17 +55,7 @@ export function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("login.password")}
-          <input
-            className="field"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+        <PasswordField label={t("login.password")} value={password} onChange={setPassword} autoComplete="current-password" />
         {login.isError && (
           <p role="alert" className="text-sm text-danger">
             {t(errorKey(login.error))}
@@ -70,6 +65,9 @@ export function LoginPage() {
           {login.isPending ? t("login.submitting") : t("login.submit")}
         </button>
       </form>
-    </main>
+      <Link to="/forgot-password" state={{ email }} className="text-sm text-accent underline">
+        {t("password.forgot")}
+      </Link>
+    </AuthPage>
   );
 }

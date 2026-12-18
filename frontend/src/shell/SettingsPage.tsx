@@ -6,7 +6,8 @@ import { api } from "../api/client";
 import { type AthleteSettings, useSaveSettings, useSettings } from "../auth/settings";
 import { LANGUAGES, setLanguage } from "../i18n";
 import { storageStatus } from "../storage/persist";
-import { forgetAccount } from "../auth/useMe";
+import { ChangePassword } from "../auth/ChangePassword";
+import { forgetAccount, useMe } from "../auth/useMe";
 import { localDb } from "../db/local";
 import { ExportButton } from "../exports/ExportButton";
 import { outboxStatus } from "../sync/outbox";
@@ -71,6 +72,7 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const settings = useSettings();
+  const me = useMe();
   const storage = useQuery({ queryKey: ["storage-status"], queryFn: storageStatus });
 
   /** Rows the server has not confirmed; set when signing out would erase them. */
@@ -99,6 +101,7 @@ export function SettingsPage() {
       ) : (
         <p className="text-muted">{t("common.loading")}</p>
       )}
+      <ChangePassword email={me.data?.email ?? ""} />
       <div className="flex flex-col gap-2">
         <ExportButton path="/exports/training" fallbackName="oritank-journal.xlsx" label={t("settings.export")} />
         <p className="text-sm text-muted">{t("settings.exportHint")}</p>

@@ -36,6 +36,9 @@ Environment variables, prefixed `ORITANK_` (or a `.env` file):
 | `SESSION_DAYS` | `90` | sliding expiry of a signed-in device |
 | `COOKIE_SECURE` | `true` | set `false` only for plain-HTTP local development |
 | `LOGIN_MAX_FAILURES` / `LOGIN_WINDOW_MINUTES` | `10` / `15` | per-email sign-in lockout |
+| `PUBLIC_URL` | empty | the app's address, used in reset links |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | empty, `465` | where password reset e-mails go out; without them (or `PUBLIC_URL`) resets answer 503 |
+| `RESET_MINUTES` / `RESET_MAX_PER_HOUR` | `30` / `3` | lifetime of a reset link, and how many an Account may ask for |
 | `VIDEO_STORAGE` | `local` | `local` (disk, dev and tests) or `s3` (private S3-compatible bucket, R2 in production) |
 | `VIDEO_LOCAL_DIR` | `.videos` | where the local store keeps Lift Videos |
 | `VIDEO_SIGNING_KEY` | empty | signs the local store's links; empty means a random key per process |

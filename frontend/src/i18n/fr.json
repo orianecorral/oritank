@@ -19,6 +19,33 @@
     "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
     "failed": "Connexion impossible. Vérifie ta connexion internet."
   },
+  "password": {
+    "show": "Afficher",
+    "hide": "Masquer",
+    "forgot": "Mot de passe oublié ?",
+    "forgotTitle": "Mot de passe oublié",
+    "forgotHint": "Entre l'e-mail de ton compte : tu recevras un lien pour choisir un nouveau mot de passe.",
+    "send": "Envoyer le lien",
+    "sending": "Envoi…",
+    "sent": "Si un compte existe pour {{email}}, un lien vient de partir. Il marche une fois, pendant 30 minutes. Regarde aussi dans les spams.",
+    "back": "Retour à la connexion",
+    "resetTitle": "Nouveau mot de passe",
+    "new": "Nouveau mot de passe",
+    "current": "Mot de passe actuel",
+    "rule": "Au moins {{count}} caractères.",
+    "save": "Valider le mot de passe",
+    "askAgain": "Demander un nouveau lien",
+    "resetDone": "Mot de passe changé. Connecte-toi avec le nouveau.",
+    "change": "Changer le mot de passe",
+    "changed": "Mot de passe changé. Les autres appareils sont déconnectés.",
+    "errors": {
+      "weak_password": "Mot de passe trop court : il faut au moins 12 caractères.",
+      "wrong_password": "Le mot de passe actuel est incorrect.",
+      "invalid_link": "Ce lien n'est plus valable.",
+      "mail_not_configured": "L'envoi d'e-mails n'est pas encore configuré.",
+      "failed": "Ça n'a pas marché. Vérifie ta connexion internet et réessaie."
+    }
+  },
   "settings": {
     "title": "Réglages",
     "language": "Langue",

@@ -19,6 +19,33 @@
     "tooMany": "Too many attempts. Try again in a few minutes.",
     "failed": "Can't sign in. Check your internet connection."
   },
+  "password": {
+    "show": "Show",
+    "hide": "Hide",
+    "forgot": "Forgot password?",
+    "forgotTitle": "Forgot password",
+    "forgotHint": "Enter your account's email: you'll get a link to choose a new password.",
+    "send": "Send the link",
+    "sending": "Sending…",
+    "sent": "If an account exists for {{email}}, a link is on its way. It works once, for 30 minutes. Check your spam folder too.",
+    "back": "Back to sign in",
+    "resetTitle": "New password",
+    "new": "New password",
+    "current": "Current password",
+    "rule": "At least {{count}} characters.",
+    "save": "Save password",
+    "askAgain": "Ask for a new link",
+    "resetDone": "Password changed. Sign in with the new one.",
+    "change": "Change password",
+    "changed": "Password changed. Other devices are signed out.",
+    "errors": {
+      "weak_password": "Password too short: it needs at least 12 characters.",
+      "wrong_password": "The current password is wrong.",
+      "invalid_link": "This link no longer works.",
+      "mail_not_configured": "Sending email isn't set up yet.",
+      "failed": "That didn't work. Check your internet connection and try again."
+    }
+  },
   "settings": {
     "title": "Settings",
     "language": "Language",
