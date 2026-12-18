@@ -15,6 +15,20 @@ class Settings(BaseSettings):
     login_max_failures: int = 10
     login_window_minutes: int = 15
 
+    # Password reset e-mails, over any SMTP provider. Without a host, a sender and the app's
+    # public address, resets answer 503. The address is a setting because the Host header of
+    # a request can be forged, and the link carries the token.
+    public_url: str = ""
+    smtp_host: str = ""
+    smtp_port: int = 465
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    reset_minutes: int = 30
+    reset_max_per_hour: int = 3
+    # Every reset request takes at least this long, so sending an e-mail can't be noticed.
+    reset_min_seconds: float = 3.0
+
     # Lift Videos (#40). "local" keeps files on disk behind /api/video-blobs (dev and tests);
     # "s3" is any S3-compatible private bucket (Cloudflare R2 in production). Keys and secrets
     # come only from the environment.

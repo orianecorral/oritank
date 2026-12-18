@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
+import { ForgotPasswordPage } from "./auth/ForgotPasswordPage";
 import { RequireAuth } from "./auth/RequireAuth";
+import { ResetPasswordPage } from "./auth/ResetPasswordPage";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
 import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
@@ -21,6 +23,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<Shell />}>
           <Route index element={<Navigate to="/workout" replace />} />
