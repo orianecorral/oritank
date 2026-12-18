@@ -2,7 +2,8 @@
 
 One header-driven reader covers the standard oritank template (``Programme``, ``Semaine N``,
 ``Compète``, ``Règles``) and the Athlete's two gym-split layouts (one long sheet with every Week
-stacked; one sheet per Week with a title row). Each sheet is classified by its header row,
+stacked; one sheet per Week with a title row). A coach's block sheet has its own reader
+(``coach_sheet``). Each sheet is classified by its header row,
 found in the first rows by header text (French or English), never by position.
 
 The result is a draft for the review screen: nothing is written, and nothing the reader could
@@ -28,6 +29,7 @@ from itertools import islice
 from openpyxl import load_workbook
 
 from oritank.catalog.text import normalise_name
+from oritank.programs import coach_sheet
 from oritank.programs.grammar import (
     Unreadable,
     day_label,
@@ -256,6 +258,10 @@ def _as_date(value) -> date | None:
         return None
 
 
+def _is_count(value) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
 def _map_header(row: list[Cell], names: dict[str, set[str]]) -> dict[str, int]:
     found: dict[str, int] = {}
     for col, (value, _) in enumerate(row):
@@ -329,6 +335,8 @@ class _Reader:
         return self.draft
 
     def sheet(self, title: str, rows: list[list[Cell]]) -> None:
+        if any(coach_sheet.is_header(_map_header(row, coach_sheet.HEADERS)) for row in rows):
+            return self.coach_sheet(title, rows)
         for i, row in enumerate(rows[:HEADER_ROWS]):
             week_cols = _map_header(row, _HEADERS)
             if "exercise" in week_cols and "prescription" in week_cols:
@@ -506,6 +514,128 @@ class _Reader:
             if all(r.emom_minutes for r in group):
                 for row in group:
                     row.sets = max(1, math.ceil(row.emom_minutes / len(group)))  # type: ignore[operator]
+
+    # --- a coach's block sheet -------------------------------------------------------------------
+
+    def coach_sheet(self, title, rows) -> None:
+        """Weeks, Sessions and rows are told apart by their text. Anything around the tables
+        (bests, the weekly questions) is flagged once per stretch of rows."""
+        week_title = title
+        week: DraftWeek | None = None
+        session: DraftSession | None = None
+        columns: dict[str, int] = {}
+        names: dict[str, str] = {}
+        outside: list[str] = []  # the texts of the current stretch
+        outside_from = 0
+
+        def close_stretch() -> None:
+            if outside:
+                self.flag("ignored_cell", title, outside_from, None, " · ".join(outside))
+                outside.clear()
+
+        for number, row in enumerate(rows, start=1):
+            texts = [_flat(v) for v, formula in row if not _blank(v) and not formula]
+            for value, formula in row:
+                if formula:
+                    self.flag("formula", title, number, None, value)
+            if not texts:
+                continue
+            if found := next(filter(None, map(coach_sheet.week_title, texts)), None):
+                # Under a header, "Semaine 1" in the margin only repeats the title.
+                if session is None or not columns or len(texts) == 1:
+                    close_stretch()
+                    week_title, week, session, columns = found, None, None, {}
+                    continue
+            starts, name = next(
+                (s for s in map(coach_sheet.session_title, texts) if s[0]), (False, None)
+            )
+            if starts:
+                close_stretch()
+                if week is None:
+                    place = len(self.weeks) + 1
+                    week = self.weeks[place] = DraftWeek(place)
+                    written = coach_sheet.phase(week_title, place)
+                    if written:
+                        self.phases[place] = written
+                session = DraftSession(name[:80] if name else None, None)
+                week.sessions.append(session)
+                columns = {}
+                continue
+            header = _map_header(row, coach_sheet.HEADERS)
+            if coach_sheet.is_header(header):
+                columns, names = header, {f: _flat(row[c][0]) for f, c in header.items()}
+                continue
+            cells = {
+                f: row[c][0] for f, c in columns.items() if not _blank(row[c][0]) and not row[c][1]
+            }
+            if session is not None and ("exercise" in cells or _is_count(cells.get("sets"))):
+                close_stretch()
+                self.coach_row(title, number, cells, names, session)
+            elif [_key(t) for t in texts] != ["repos"]:  # a rest day between two Sessions
+                if not outside:
+                    outside_from = number
+                outside.extend(texts)
+        close_stretch()
+
+    def coach_row(self, title, number, cells, names, session: DraftSession) -> None:
+        parts = split_name(cells.get("exercise"))
+        if not parts.name:
+            text = " · ".join(_flat(v) for v in cells.values())
+            self.flag("missing_exercise", title, number, names["exercise"], text)
+            return
+        notes = list(parts.notes)
+        unread: list[str] = []
+
+        def unreadable(code: str, *fields: str) -> None:
+            written = " x ".join(_flat(cells[f]) for f in fields if f in cells)
+            self.flag(code, title, number, names[fields[0]], written)
+            unread.append(f"{names[fields[0]]}: {written}")
+
+        prescribed = None
+        if "sets" not in cells:
+            self.flag("missing_prescription", title, number, names["sets"])
+        else:
+            try:
+                prescribed, hold = coach_sheet.read_sets(cells["sets"], cells.get("reps"))
+                if hold:
+                    notes.append(hold)
+            except Unreadable:
+                unreadable("unparsed_prescription", "sets", "reps")
+        intensity = None
+        try:
+            intensity = coach_sheet.read_intensity(cells.get("intensity"))
+        except Unreadable:
+            unreadable("unparsed_rpe", "intensity")
+        load = None
+        try:
+            load = coach_sheet.read_load(cells.get("load"), intensity)
+        except Unreadable:
+            unreadable("unparsed_load", "load")
+        if "notes" in cells:
+            notes.append(str(cells["notes"]).strip())
+        if not coach_sheet.blank(cells.get("rest")):
+            notes.append(f"{names['rest'].capitalize()}: {_flat(cells['rest'])}")
+        if not coach_sheet.to_fill_in(cells.get("felt")):
+            notes.append(f"RPE ressenti: {_flat(cells['felt'])}")
+
+        row = DraftRow(
+            sheet=title,
+            row=number,
+            exercise=parts.name[:MAX_NAME],
+            tag=None,
+            sets=prescribed.sets if prescribed else 1,
+            superset=parts.superset,
+            superset_group=parts.superset_label,
+            load_kg=load,
+            note=(" · ".join(unread + notes))[:MAX_NOTE] or None,
+        )
+        if prescribed is not None:
+            row.reps_min, row.reps_max = prescribed.reps_min, prescribed.reps_max
+            row.amrap, row.per_side = prescribed.amrap, prescribed.per_side
+        if intensity is not None:
+            row.rpe_min, row.rpe_max = intensity.rpe_min, intensity.rpe_max
+            row.percent_min, row.percent_max = intensity.percent_min, intensity.percent_max
+        session.rows.append(row)
 
     # --- the attempt sheet -----------------------------------------------------------------------
 
