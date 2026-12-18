@@ -115,7 +115,7 @@ test("imports a Hevy export, reviewed, and a second run adds nothing", async ({ 
     const item = pending.getByRole("group").first();
     const name = await item.locator("legend").textContent();
     const radios = item.getByRole("radio");
-    if (name === weighted || (await radios.count()) <= 2) await item.getByRole("radio", { name: "Nouvel exercice" }).check();
+    if (name === weighted || (await radios.count()) <= 3) await item.getByRole("radio", { name: "Nouvel exercice" }).check();
     else await radios.first().check();
     await pending.getByRole("button", { name: "Confirmer" }).first().click();
     await expect(page.getByRole("group", { name: name! })).toHaveCount(0);

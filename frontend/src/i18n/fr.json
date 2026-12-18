@@ -439,6 +439,10 @@
       "log": "Noter cette séance"
     },
     "import": {
+      "accept": "C'est le bon fichier, continuer",
+      "previewFile": "Contenu du fichier",
+      "wholeSession": "Voir toute la séance",
+      "unknown": "à vérifier",
       "usedIn": "Dans le fichier : {{where}} : {{what}}",
       "title": "Importer un programme",
       "intro": "Choisis un fichier .xlsx. Il est lu tel quel, sans IA, et rien n'est créé avant ta validation.",

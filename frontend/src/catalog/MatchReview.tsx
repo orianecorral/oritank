@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExercisePicker } from "./ExercisePicker";
 import { ExercisePreview, VideoSearchLink } from "./ExercisePreview";
@@ -30,7 +30,7 @@ function ReviewItem({
   onResolved,
 }: {
   result: MatchResult;
-  context: string | null;
+  context: ReactNode;
   onResolved: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -50,7 +50,7 @@ function ReviewItem({
     <li className="flex flex-col gap-2 py-3">
       <fieldset className="flex flex-col gap-2">
         <legend className="font-semibold">{result.name}</legend>
-        {context && <p className="line-clamp-4 text-sm text-muted">{context}</p>}
+        {context}
         <VideoSearchLink name={result.name} />
         {result.candidates.length === 0 && <p className="text-sm text-muted">{t("matchReview.noCandidates")}</p>}
         {result.candidates.map((candidate) => (
@@ -177,7 +177,7 @@ function ReviewItem({
  * It takes the `POST /api/exercises/match` result. Exact matches are applied as they are;
  * each other name needs the Athlete to pick a match or search the catalog, create a New Exercise or a
  * Variation of…, and confirming records an Alias. `onDone` gets every name's Exercise id.
- * `contextOf` says where the file uses a name, to help recognise it.
+ * `contextOf` shows where the file uses a name, to help recognise it.
  */
 export function MatchReview({
   results,
@@ -185,7 +185,7 @@ export function MatchReview({
   onDone,
 }: {
   results: MatchResult[];
-  contextOf?: (name: string) => string | null;
+  contextOf?: (name: string) => ReactNode;
   onDone: (resolved: Resolutions) => void;
 }) {
   const { t } = useTranslation();
@@ -205,7 +205,7 @@ export function MatchReview({
             <ReviewItem
               key={result.name}
               result={result}
-              context={contextOf?.(result.name) ?? null}
+              context={contextOf?.(result.name)}
               onResolved={(id) => setResolved((current) => ({ ...current, [result.name]: id }))}
             />
           ))}
