@@ -107,6 +107,14 @@
     "timed": "Chronométré"
   },
   "workout": {
+    "clock": {
+      "label": "Durée de la séance",
+      "running": "Séance en cours",
+      "finish": "Terminer",
+      "sets": "{{done}}/{{total}} séries",
+      "minutes": "{{m}} min",
+      "hours": "{{h}} h {{m}}"
+    },
     "start": "Commencer une séance vide",
     "history": "Séances passées",
     "noWorkouts": "Aucune séance pour l'instant.",
@@ -333,6 +341,10 @@
     "stale_other": "{{count}} modifications non synchronisées depuis plus de 24 h"
   },
   "program": {
+    "planned": {
+      "all": "Tout le programme",
+      "next": "Prochaine séance"
+    },
     "noActive": "Aucun programme actif. Crée un programme ou active-en un.",
     "back": "← Programme",
     "edit": "Modifier",
@@ -440,7 +452,7 @@
       "differs": "modifié",
       "extra": "En plus : {{names}}",
       "openWorkout": "Ouvrir la séance notée",
-      "log": "Noter cette séance"
+      "start": "Commencer la séance"
     },
     "import": {
       "accept": "C'est le bon fichier, continuer",

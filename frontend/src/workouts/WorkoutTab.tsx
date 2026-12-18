@@ -2,13 +2,16 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { federationName } from "../competitions/rulesets";
 import { localDb } from "../db/local";
+import { useProgramView } from "../programs/hooks";
+import { PlannedSessions } from "../programs/PlannedSessions";
 import { PageTitle, RowArrow } from "../shell/PageTitle";
+import { durationText } from "./elapsed";
 import { useExerciseLookup, useLogWrite, useWorkoutList } from "./hooks";
 import { startWorkout } from "./repo";
 import { WeighInCard } from "./WeighInCard";
 
 /**
- * The Workout tab: the Weigh-in, buttons to start an empty Workout or a Competition, and past
+ * The Workout tab: the Week's planned Sessions, the Weigh-in, buttons to start an empty Workout or a Competition, and past
  * Workouts (a Competition shows its name and federation).
  */
 export function WorkoutTab() {
@@ -17,6 +20,7 @@ export function WorkoutTab() {
   const write = useLogWrite();
   const list = useWorkoutList();
   const exercises = useExerciseLookup();
+  const program = useProgramView("active").view;
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "full", timeStyle: "short" });
 
   async function start() {
@@ -27,8 +31,9 @@ export function WorkoutTab() {
   return (
     <section className="flex flex-col gap-4 pt-2">
       <PageTitle>{t("nav.workout")}</PageTitle>
+      <PlannedSessions />
       <WeighInCard />
-      <button type="button" className="btn-primary" onClick={() => void start()}>
+      <button type="button" className={program ? "btn-secondary" : "btn-primary"} onClick={() => void start()}>
         {t("workout.start")}
       </button>
       <Link to="/workout/new-competition" className="btn-secondary flex items-center justify-center">
@@ -57,6 +62,7 @@ export function WorkoutTab() {
                 </span>
                 <span className="text-xs text-muted">
                   {t("workout.doneSets", { count: doneSets })}
+                  {durationText(workout, t) && ` · ${durationText(workout, t)}`}
                   {workout.finished_at === null && ` · ${t("workout.inProgress")}`}
                 </span>
                 </span>

@@ -8,6 +8,7 @@ import { referenceMaxes } from "../programs/repo";
 import type { Prescription, ReferenceMax } from "../programs/types";
 import { clipsBySet } from "../videos/repo";
 import type { LiftVideo } from "../videos/types";
+import { isRunning } from "./elapsed";
 import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
@@ -38,7 +39,19 @@ export function useWorkoutList() {
   });
 }
 
+/** The training Workout being done now, the latest if several are open; null when none is. */
+export function useRunningWorkout() {
+  return useQuery({
+    queryKey: [...LOG_KEY, "running"],
+    queryFn: async (): Promise<Workout | null> =>
+      (await listWorkouts(localDb)).find((w) => isRunning(w, Date.now())) ?? null,
+    networkMode: "always",
+  });
+}
+
 export type WorkoutView = LoadedWorkout & {
+  /** Being done now, so its clock shows. */
+  running: boolean;
   /** Per Exercise id: the last time's sets, in order, pairs folded to their weaker side. */
   lastTime: Map<string, WorkoutSet[]>;
   /** The Prescriptions the blocks were started from (#33), by id, for target vs actual. */
@@ -61,6 +74,7 @@ export function useWorkout(workoutId: string) {
       const rxs = (await localDb.prescriptions.bulkGet(rxIds)).filter((p) => p !== undefined);
       return {
         ...loaded,
+        running: isRunning(loaded.workout, Date.now()),
         lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])),
         prescriptions: new Map(rxs.map((p) => [p.id, p])),
         maxes: rxIds.length > 0 ? await referenceMaxes(localDb) : new Map(),

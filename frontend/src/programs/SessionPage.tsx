@@ -1,19 +1,21 @@
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
+import { SchemaThumb } from "../catalog/SchemaThumb";
 import { localDb } from "../db/local";
 import { formatLoad } from "../workouts/format";
 import type { WorkoutSet } from "../workouts/types";
 import { describePrescription, sessionTitle } from "./format";
 import { useExerciseLookup, useProgramView, useProgramWrite } from "./hooks";
 import { compare } from "./logic";
-import { StatusBadge } from "./ProgramTab";
+import { StatusBadge } from "./StatusBadge";
 import { startSession } from "./repo";
 
 /**
- * One Session: each Prescription as written next to what was done. A Session not logged yet,
- * missed ones included, can be started from here.
+ * One Session: its Exercises as prescribed, next to what was done once it is logged. A Session
+ * not logged yet, missed ones included, starts from the button pinned at the bottom. Opened from
+ * the Workout tab or the Program tab, it leads back to the one it came from.
  */
-export function SessionPage() {
+export function SessionPage({ from = "program" }: { from?: "program" | "workout" }) {
   const { programId = "", sessionId = "" } = useParams();
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -21,6 +23,7 @@ export function SessionPage() {
   const exercises = useExerciseLookup();
   const { isPending, view } = useProgramView(programId);
   const lang = i18n.language;
+  const back = from === "workout" ? { to: "/workout", label: t("workout.back") } : { to: "/program", label: t("program.back") };
 
   if (isPending) return <p className="pt-4 text-muted">{t("common.loading")}</p>;
   const week = view?.loaded.weeks.find((w) => w.sessions.some((s) => s.session.id === sessionId));
@@ -29,8 +32,8 @@ export function SessionPage() {
     return (
       <section className="flex flex-col gap-3 pt-4">
         <p>{t("program.sessionNotFound")}</p>
-        <Link to="/program" className="text-accent underline">
-          {t("program.back")}
+        <Link to={back.to} className="text-accent underline">
+          {back.label}
         </Link>
       </section>
     );
@@ -54,8 +57,8 @@ export function SessionPage() {
 
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <Link to="/program" className="text-sm text-muted">
-        {t("program.back")}
+      <Link to={back.to} className="text-sm text-muted">
+        {back.label}
       </Link>
       <div className="flex items-start justify-between gap-2">
         <h1 className="title">{sessionTitle(t, week.week.position, session.position, session.name)}</h1>
@@ -68,10 +71,12 @@ export function SessionPage() {
           const target = view.targetOf(rx);
           const result = compare(rx, target, setsByRx.get(rx.id) ?? []);
           return (
-            <li key={rx.id} className="flex flex-col gap-0.5 rounded-lg border border-border p-3">
+            <li key={rx.id} className="flex items-center justify-between gap-3 border border-border p-3">
+              <span className="flex min-w-0 flex-col gap-0.5">
               <span className="font-semibold first-letter:uppercase">{exercise?.name ?? t("workout.unknownExercise")}</span>
               <span className="text-sm">
-                {t("program.session.prescribed")} {describePrescription(rx, kind, target, t, lang)}
+                {log && `${t("program.session.prescribed")} `}
+                {describePrescription(rx, kind, target, t, lang)}
               </span>
               {rx.note && <span className="text-sm text-muted">{rx.note}</span>}
               {log && (
@@ -83,10 +88,13 @@ export function SessionPage() {
                   {` · ${result.asWritten ? t("program.session.asWritten") : t("program.session.differs")}`}
                 </span>
               )}
+              </span>
+              <SchemaThumb exerciseId={rx.exercise_id} />
             </li>
           );
         })}
       </ul>
+      {prescriptions.length === 0 && <p className="text-muted">{t("program.emptySession")}</p>}
       {extra.length > 0 && (
         <p className="text-sm text-accent">
           {t("program.session.extra", {
@@ -94,15 +102,21 @@ export function SessionPage() {
           })}
         </p>
       )}
-      {log ? (
-        <Link to={`/workout/${log.workout.id}`} className="btn-secondary text-center">
-          {t("program.session.openWorkout")}
-        </Link>
-      ) : (
-        <button type="button" className="btn-primary" onClick={() => void start()}>
-          {t("program.session.log")}
-        </button>
-      )}
+      {/* Pinned above the tab bar, and above the running Workout's bar when there is one. */}
+      <div className="sticky bottom-[calc(var(--bottom-bar)+env(safe-area-inset-bottom)+0.75rem)] flex flex-col">
+        {log ? (
+          <Link
+            to={`/workout/${log.workout.id}`}
+            className={status === "inProgress" ? "btn-primary" : "btn-secondary bg-bg"}
+          >
+            {t(status === "inProgress" ? "program.resume" : "program.session.openWorkout")}
+          </Link>
+        ) : (
+          <button type="button" className="btn-primary min-h-14 text-lg" onClick={() => void start()}>
+            {t("program.session.start")}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

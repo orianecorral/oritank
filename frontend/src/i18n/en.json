@@ -107,6 +107,14 @@
     "timed": "Timed"
   },
   "workout": {
+    "clock": {
+      "label": "Workout duration",
+      "running": "Workout in progress",
+      "finish": "Finish",
+      "sets": "{{done}}/{{total}} sets",
+      "minutes": "{{m}} min",
+      "hours": "{{h}} h {{m}}"
+    },
     "start": "Start an empty workout",
     "history": "Past workouts",
     "noWorkouts": "No workouts yet.",
@@ -333,6 +341,10 @@
     "stale_other": "{{count}} changes not synced for over 24 h"
   },
   "program": {
+    "planned": {
+      "all": "Whole Program",
+      "next": "Next Session"
+    },
     "noActive": "No active Program. Create one or activate one.",
     "back": "← Program",
     "edit": "Edit",
@@ -440,7 +452,7 @@
       "differs": "modified",
       "extra": "Extra: {{names}}",
       "openWorkout": "Open the logged Workout",
-      "log": "Log this Session"
+      "start": "Start the Session"
     },
     "import": {
       "accept": "This is the right file, continue",
