@@ -302,6 +302,8 @@
     "toReview": "À vérifier",
     "matched": "Reconnus",
     "noCandidates": "Aucun exercice proche.",
+    "other": "Chercher dans le catalogue",
+    "search": "Chercher un exercice",
     "newExercise": "Nouvel exercice",
     "variationOf": "Variante de…",
     "parent": "Exercice parent",

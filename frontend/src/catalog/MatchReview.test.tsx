@@ -71,6 +71,26 @@ describe("MatchReview", () => {
     expect(onDone).toHaveBeenCalledWith({ Squats: "sq", "Tractions lestés pause": "wp" });
   });
 
+  it("finds an Exercise the suggestions missed", async () => {
+    const { onDone, user } = show([CLOSE]);
+    await user.click(screen.getByLabelText("Chercher dans le catalogue"));
+    expect(screen.getByRole("button", { name: "Confirmer" })).toBeDisabled();
+    const search = { name: "Chercher un exercice" };
+    await user.type(screen.getByRole("searchbox", search), "weighted");
+    await user.click(await screen.findByRole("button", { name: /Weighted pull-up/ }));
+    await user.click(screen.getByRole("button", { name: "Changer" }));
+    await user.type(screen.getByRole("searchbox", search), "squat");
+    await user.click(await screen.findByRole("button", { name: /^Squat/ }));
+    expect(screen.queryByLabelText("Nom")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Confirmer" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continuer" })).toBeEnabled());
+    expect(backend.exerciseRequests).toEqual([
+      { method: "POST", path: "/exercises/aliases", body: { exercise_id: "sq", alias: CLOSE.name } },
+    ]);
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+    expect(onDone).toHaveBeenCalledWith({ [CLOSE.name]: "sq" });
+  });
+
   it("creates a New Exercise, keeping the written spelling as an Alias", async () => {
     const { onDone, user } = show([NOTHING]);
     expect(screen.getByText("Aucun exercice proche.")).toBeInTheDocument();

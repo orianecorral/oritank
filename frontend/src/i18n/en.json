@@ -302,6 +302,8 @@
     "toReview": "To review",
     "matched": "Recognised",
     "noCandidates": "No close Exercise.",
+    "other": "Search the catalog",
+    "search": "Search for an Exercise",
     "newExercise": "New Exercise",
     "variationOf": "Variation of…",
     "parent": "Parent Exercise",

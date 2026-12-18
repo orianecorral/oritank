@@ -3,10 +3,11 @@
 from sqlalchemy import func, select
 
 from oritank.catalog.models import ExerciseAlias
+from oritank.catalog.seeding import seed_catalog
 from oritank.programs import importer
 from oritank.programs.models import Prescription, Program
 from tests.import_fixtures import WEEK_HEADER, layout_b_workbook, template_workbook, workbook
-from tests.test_catalog_db import SQUAT
+from tests.test_catalog_db import SQUAT, entry, make_seed
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
@@ -113,3 +114,35 @@ def test_another_athletes_alias_never_matches(me, other):
     assert mine["exact"] is None
     [theirs] = post(other, data).json()["matches"]
     assert theirs["exact"]["exercise_id"] == SQUAT["id"]
+
+
+CHIN = entry("chin", "chin-up", load_kind="bodyweight")
+WEIGHTED_CHIN = entry("wchin", "Weighted chin-up", load_kind="weighted_bodyweight")
+PUSH = entry("push", "push-up", load_kind="bodyweight")
+
+
+def matched(client, name, load):
+    data = workbook(("Semaine 1", [WEEK_HEADER, [1, "Jour 1", None, name, "3 x 5", load]]))
+    body = client.post("/api/programs/import", content=data, headers={"content-type": XLSX}).json()
+    return body["matches"][0], body["weeks"][0]["sessions"][0]["rows"][0]["load_kg"]
+
+
+def test_a_loaded_bodyweight_name_goes_to_review_until_confirmed(me, db):
+    seed_catalog(db, make_seed(SQUAT, CHIN, WEIGHTED_CHIN, PUSH, version="loads"))
+    match, load = matched(me, "CHIN-UP", 12)
+    assert load == 12
+    assert match["exact"] is None
+    ids = [c["exercise_id"] for c in match["candidates"]]
+    assert ids == [WEIGHTED_CHIN["id"], CHIN["id"]]
+    for chosen in (WEIGHTED_CHIN, CHIN):  # either answer is kept for the next import
+        me.post("/api/exercises/aliases", json={"exercise_id": chosen["id"], "alias": "CHIN-UP"})
+        match, _ = matched(me, "CHIN-UP", 12)
+        assert match["exact"]["exercise_id"] == chosen["id"]
+
+
+def test_a_bodyweight_name_stays_exact_without_a_load_or_a_weighted_lift(me, db):
+    seed_catalog(db, make_seed(SQUAT, CHIN, WEIGHTED_CHIN, PUSH, version="loads"))
+    match, load = matched(me, "Chin-up", None)
+    assert (load, match["exact"]["exercise_id"]) == (None, CHIN["id"])
+    match, load = matched(me, "Push-up", 12)
+    assert (load, match["exact"]["exercise_id"]) == (12, PUSH["id"])
