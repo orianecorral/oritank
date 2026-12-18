@@ -9,12 +9,14 @@ export type Resolutions = Record<string, string>;
 
 type Choice =
   | { kind: "pick"; exerciseId: string }
+  | { kind: "other"; exercise: CatalogExercise | null }
   | { kind: "new" }
   | { kind: "variation"; parent: CatalogExercise | null };
 
 /** Turn a choice into an Exercise id. Every path leaves an Alias, so the next import is exact. */
 async function resolveChoice(written: string, name: string, choice: Choice): Promise<string> {
   if (choice.kind === "pick") return confirmAlias(choice.exerciseId, written);
+  if (choice.kind === "other") return confirmAlias(choice.exercise!.id, written);
   const parentId = choice.kind === "variation" ? choice.parent!.id : null;
   const created = await createExercise({ name, parent_id: parentId });
   if (name !== written) await confirmAlias(created.id, written);
@@ -30,7 +32,8 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
   const write = usePersonalWrite((c: Choice) => resolveChoice(result.name, name.trim(), c));
   const ready =
     choice !== null &&
-    (choice.kind === "pick" || name.trim() !== "") &&
+    (choice.kind === "pick" || choice.kind === "other" || name.trim() !== "") &&
+    (choice.kind !== "other" || choice.exercise !== null) &&
     (choice.kind !== "variation" || choice.parent !== null);
 
   return (
@@ -53,6 +56,15 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
           <input
             type="radio"
             name={group}
+            checked={choice?.kind === "other"}
+            onChange={() => setChoice({ kind: "other", exercise: null })}
+          />
+          {t("matchReview.other")}
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name={group}
             checked={choice?.kind === "new"}
             onChange={() => setChoice({ kind: "new" })}
           />
@@ -68,7 +80,25 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
           {t("matchReview.variationOf")}
         </label>
       </fieldset>
-      {choice && choice.kind !== "pick" && (
+      {choice?.kind === "other" &&
+        (choice.exercise ? (
+          <p className="text-sm">
+            <span className="inline-block font-medium first-letter:uppercase">{choice.exercise.name}</span>{" "}
+            <button
+              type="button"
+              className="text-accent underline"
+              onClick={() => setChoice({ kind: "other", exercise: null })}
+            >
+              {t("matchReview.change")}
+            </button>
+          </p>
+        ) : (
+          <ExercisePicker
+            label={t("matchReview.search")}
+            onPick={(exercise) => setChoice({ kind: "other", exercise })}
+          />
+        ))}
+      {(choice?.kind === "new" || choice?.kind === "variation") && (
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("matchReview.name")}
           <input className="field" maxLength={200} value={name} onChange={(e) => setName(e.target.value)} />
@@ -112,7 +142,7 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
 /**
  * The review screen every import shows for names the matcher could not settle.
  * It takes the `POST /api/exercises/match` result. Exact matches are applied as they are;
- * each other name needs the Athlete to pick a match, create a New Exercise or a
+ * each other name needs the Athlete to pick a match or search the catalog, create a New Exercise or a
  * Variation of…, and confirming records an Alias. `onDone` gets every name's Exercise id.
  */
 export function MatchReview({ results, onDone }: { results: MatchResult[]; onDone: (resolved: Resolutions) => void }) {

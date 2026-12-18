@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from oritank.api.deps import CurrentAthlete, Db
 from oritank.api.exercises import _result
 from oritank.catalog import personal
-from oritank.catalog.matcher import MatchIndex
+from oritank.catalog.matcher import MatchIndex, MatchResult, match_key
 from oritank.programs import importer
 
 router = APIRouter(tags=["programs"])
@@ -63,7 +63,7 @@ def _draft(data: bytes, filename: str, athlete, db) -> dict[str, Any]:
         draft = importer.read_workbook(data, filename)
     except importer.ImportRefused as exc:
         raise _refused(status.HTTP_422_UNPROCESSABLE_CONTENT, exc.code) from None
-    index = MatchIndex(personal.match_entries(db, athlete))
+    catalog = personal.effective_catalog(db, athlete)
     return {
         "program": {
             "name": draft.name,
@@ -74,5 +74,34 @@ def _draft(data: bytes, filename: str, athlete, db) -> dict[str, Any]:
         "weeks": [asdict(w) for w in draft.weeks],
         "attempts": [asdict(a) for a in draft.attempts],
         "issues": [asdict(i) for i in draft.issues],
-        "matches": [_result(index.match(n)) for n in draft.exercise_names()],
+        "matches": [_result(r) for r in _matches(draft, catalog)],
     }
+
+
+def _matches(draft: importer.Draft, catalog: list[personal.Effective]) -> list[MatchResult]:
+    """The matcher's result per written name, looking at the loads as well.
+
+    Coaches write "Chin-up" for the weighted lift. When the rows carry a load but the name is
+    exactly a bodyweight Exercise with a "Weighted …" counterpart, the name goes to review with
+    both as candidates. A spelling the Athlete has already confirmed stays exact.
+    """
+    index = MatchIndex([e.as_entry() for e in catalog])
+    by_id = {str(e.id): e for e in catalog}
+    loaded = {
+        r.exercise for w in draft.weeks for s in w.sessions for r in s.rows if (r.load_kg or 0) > 0
+    }
+
+    def one(name: str) -> MatchResult:
+        result = index.match(name)
+        if result.exact is None or name not in loaded:
+            return result
+        found = by_id[result.exact.exercise_id]
+        confirmed = {match_key(a) for a in found.athlete_aliases}
+        if found.load_kind != "bodyweight" or match_key(name) in confirmed:
+            return result
+        weighted = index.match(f"Weighted {found.name}").exact
+        if weighted is None or by_id[weighted.exercise_id].load_kind != "weighted_bodyweight":
+            return result
+        return MatchResult(name, candidates=[weighted, result.exact])
+
+    return [one(n) for n in draft.exercise_names()]
