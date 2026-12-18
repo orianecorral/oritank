@@ -6,17 +6,9 @@ import { RulesetCriteria } from "../competitions/RulesetCriteria";
 import { rulesetsJudging } from "../competitions/rulesets";
 import { schemaFor } from "./media";
 import { SchemaMediaItem } from "./SchemaMediaItem";
+import { inLanguage } from "./texts";
 import type { CatalogExercise } from "./types";
 import { useCatalog, useCatalogSync } from "./useCatalog";
-
-type Texts = { en?: string[]; fr?: string[] } | undefined;
-
-/** The lines in the interface language, else in the other one. */
-function inLanguage(texts: Texts, language: string): string[] {
-  const own = language === "en" ? texts?.en : texts?.fr;
-  const other = language === "en" ? texts?.fr : texts?.en;
-  return own && own.length > 0 ? own : (other ?? []);
-}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();

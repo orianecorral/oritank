@@ -13,12 +13,28 @@ export function formatTarget(kind: LoadKind, target: TargetLoad, t: TFunction, l
   return target.max === null ? min : `${min}–${formatNumber(target.max, lang)}`;
 }
 
+/** What the one-line description reads: a stored Prescription or an imported draft row. */
+type Described = Pick<
+  Prescription,
+  | "sets"
+  | "reps_min"
+  | "reps_max"
+  | "amrap"
+  | "per_side"
+  | "percent_min"
+  | "percent_max"
+  | "rpe_min"
+  | "rpe_max"
+  | "emom_minutes"
+  | "superset_group"
+>;
+
 /**
  * One Prescription in a line: "4 × 5 @ 105 kg · 70–75 % · RPE 7–8 · par côté". The target
  * load comes first when it can be worked out; the % stays visible either way.
  */
 export function describePrescription(
-  rx: Prescription,
+  rx: Described,
   kind: LoadKind,
   target: TargetLoad | null,
   t: TFunction,

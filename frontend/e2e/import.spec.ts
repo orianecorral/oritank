@@ -58,13 +58,17 @@ test("imports an .xlsx, reviews it, and syncs the new Program to the server", as
   );
   await expect(issues.getByRole("list", { name: "Feuilles ignorées" })).toHaveText("Notes");
 
+  // The file's content is shown before anything else is asked.
+  await expect(page.getByText("Contenu du fichier")).toBeVisible();
+  await page.getByRole("button", { name: "C'est le bon fichier, continuer" }).click();
+
   // Settle every unknown name: the closest match for a known lift, a New Exercise otherwise.
   const pending = page.getByRole("list", { name: "À vérifier" });
   while (await pending.isVisible()) {
     const item = pending.getByRole("group").first();
     const name = await item.locator("legend").textContent();
     const radios = item.getByRole("radio");
-    if (name === invented || (await radios.count()) <= 2) await item.getByRole("radio", { name: "Nouvel exercice" }).check();
+    if (name === invented || (await radios.count()) <= 3) await item.getByRole("radio", { name: "Nouvel exercice" }).check();
     else await radios.first().check();
     await pending.getByRole("button", { name: "Confirmer" }).first().click();
     await expect(page.getByRole("group", { name: name! })).toHaveCount(0);

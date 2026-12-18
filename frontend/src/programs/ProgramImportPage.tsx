@@ -9,6 +9,7 @@ import { syncCatalog } from "../catalog/sync";
 import { FilePicker } from "../lib/FilePicker";
 import { localDb } from "../db/local";
 import { useExerciseLookup } from "../workouts/hooks";
+import { DraftPreview, NameInFile } from "./DraftPreview";
 import { useProgramWrite } from "./hooks";
 import { type ImportDraft, type ImportIssue, type IssueCode, type RefusalCode, XLSX_TYPE, tagsToAdd, uploadWorkbook } from "./importDraft";
 import { importProgram } from "./repo";
@@ -57,7 +58,8 @@ function Issues({ issues }: { issues: ImportIssue[] }) {
 }
 
 /**
- * Program Import (#34): pick an .xlsx, the server reads it into a draft, the Athlete reviews
+ * Program Import (#34): pick an .xlsx, the server reads it into a draft, the Athlete looks
+ * through what was read and accepts it (nothing is saved before that), then reviews
  * every issue and every unknown Exercise name, and only then is the Program created (new and
  * inactive, decision I3) and opened in the editor. Missing Exercise Tags from the file are
  * added first; a failure there creates nothing, so a retry never duplicates the Program.
@@ -69,6 +71,8 @@ export function ProgramImportPage() {
   const write = useProgramWrite();
   const exercises = useExerciseLookup();
   const [draft, setDraft] = useState<ImportDraft | null>(null);
+  // The Athlete has looked through the file and wants this one.
+  const [accepted, setAccepted] = useState(false);
   const [resolutions, setResolutions] = useState<Resolutions | null>(null);
 
   const upload = useMutation({
@@ -76,6 +80,7 @@ export function ProgramImportPage() {
     networkMode: "always",
     onSuccess: (result) => {
       setResolutions(null);
+      setAccepted(false);
       setDraft(result);
     },
   });
@@ -96,6 +101,7 @@ export function ProgramImportPage() {
 
   function reset() {
     setDraft(null);
+    setAccepted(false);
     setResolutions(null);
     upload.reset();
     create.reset();
@@ -139,11 +145,22 @@ export function ProgramImportPage() {
               attempts: draft.attempts.length,
             })}
           </p>
+          {draft.weeks.length > 0 && !accepted && (
+            <button type="button" className="btn-primary" onClick={() => setAccepted(true)}>
+              {t("program.import.accept")}
+            </button>
+          )}
+          {/* Open to check the file first, then folded but still there during the review. */}
+          {draft.weeks.length > 0 && <DraftPreview key={String(accepted)} draft={draft} open={!accepted} />}
           <Issues issues={draft.issues} />
           {draft.weeks.length === 0 ? (
             <p className="text-muted">{t("program.import.noWeeks")}</p>
-          ) : resolutions === null ? (
-            <MatchReview results={draft.matches} onDone={setResolutions} />
+          ) : !accepted ? null : resolutions === null ? (
+            <MatchReview
+              results={draft.matches}
+              contextOf={(name) => <NameInFile draft={draft} name={name} />}
+              onDone={setResolutions}
+            />
           ) : (
             <div className="flex flex-col gap-2 panel p-4">
               <p>{t("program.import.resolved")}</p>

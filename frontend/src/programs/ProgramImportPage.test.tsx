@@ -29,6 +29,9 @@ async function upload() {
   return user;
 }
 
+const accept = async (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(await screen.findByRole("button", { name: "C'est le bon fichier, continuer" }));
+
 describe("Program Import", () => {
   it("is reached from the Program list", async () => {
     renderApp("/program/list");
@@ -37,7 +40,7 @@ describe("Program Import", () => {
 
   it("uploads the file, shows every issue with its sheet and row, then reviews the names", async () => {
     backend.importDraft = importDraft();
-    await upload();
+    const user = await upload();
     expect(await screen.findByText(/Bloc test : 2 semaine\(s\), 3 séance\(s\), 5 exercice\(s\) prescrit\(s\), 1 plan/)).toBeInTheDocument();
     expect(backend.importRequests).toEqual([{ filename: "bloc test.xlsx", type: XLSX_TYPE, size: 13 }]);
 
@@ -48,13 +51,42 @@ describe("Program Import", () => {
 
     // Nothing is created before the review is done.
     expect(screen.queryByRole("button", { name: "Créer le programme" })).not.toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Tractions pause" })).toBeInTheDocument();
+    await accept(user);
+    const item = screen.getByRole("group", { name: "Tractions pause" });
+    expect(item).toHaveTextContent("Dans le fichier : Semaine 1 · Jour 1 : 4 × 3 · RPE 7–8 · pause 2s");
     expect(await localDb.programs.count()).toBe(0);
+  });
+
+  it("shows the whole file before going on, then the Session around an unknown name", async () => {
+    backend.importDraft = importDraft();
+    const user = await upload();
+    const preview = async () => (await screen.findByText("Contenu du fichier")).closest("details")!;
+    const file = await preview();
+    expect(file).toHaveAttribute("open");
+    expect(screen.queryByRole("group", { name: "Tractions pause" })).not.toBeInTheDocument();
+    expect(within(file).getByRole("heading", { name: "Semaine 1 · Volume" })).toBeInTheDocument();
+    expect(within(file).getByRole("heading", { name: "mercredi" })).toBeInTheDocument();
+    expect(within(file).getByText("Repos")).toBeInTheDocument();
+    const lines = within(file).getAllByRole("listitem").map((li) => li.textContent);
+    expect(lines).toHaveLength(5);
+    expect(lines[0]).toBe("Squats3 × 5 · 70–75 %");
+    expect(lines[1]).toBe("Tractions pause · à vérifier4 × 3 · RPE 7–8 · pause 2s");
+    expect(lines[3]).toContain("3 × 5 @ 10 kg");
+
+    await accept(user);
+    expect(await preview()).not.toHaveAttribute("open"); // folded, still there
+    const item = screen.getByRole("group", { name: "Tractions pause" });
+    await user.click(within(item).getByText("Voir toute la séance"));
+    const session = within(item).getAllByRole("listitem");
+    expect(session).toHaveLength(2);
+    expect(session[0]).toHaveTextContent("Squats");
+    expect(session[1]).toHaveAttribute("aria-current", "true");
   });
 
   it("creates the reviewed Program inactive, adds missing tags, and opens it in the editor", async () => {
     backend.importDraft = importDraft();
     const user = await upload();
+    await accept(user);
     const item = await screen.findByRole("group", { name: "Tractions pause" });
     await user.click(within(item).getByRole("radio", { name: "Weighted pull-up" }));
     await user.click(screen.getByRole("button", { name: "Confirmer" }));
@@ -89,6 +121,7 @@ describe("Program Import", () => {
       matches: importDraft().matches.map((m) => (m.exact ? m : { ...m, exact: { exercise_id: "wp", name: "Weighted pull-up", score: 1 } })),
     });
     const user = await upload();
+    await accept(user);
     await user.click(await screen.findByRole("button", { name: "Continuer" }));
     backend.failExercisesWith = 500;
     await user.click(await screen.findByRole("button", { name: "Créer le programme" }));
@@ -107,6 +140,7 @@ describe("Program Import", () => {
       matches: importDraft().matches.map((m) => (m.exact ? m : { ...m, exact: { exercise_id: "wp", name: "Weighted pull-up", score: 1 } })),
     });
     const user = await upload();
+    await accept(user);
     // The app shell fetches the catalog once on sign-in; the import itself must not fetch it again.
     await waitFor(() => expect(backend.catalogRequests).toHaveLength(1));
     await user.click(await screen.findByRole("button", { name: "Continuer" }));
