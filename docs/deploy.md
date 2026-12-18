@@ -1,0 +1,40 @@
+# Deploying oritank
+
+One Vercel project serves the PWA and the API on one domain, in Frankfurt; Postgres is on Neon, also in
+Frankfurt. The choice and its limits are explained in [research/free-hosting.md](research/free-hosting.md).
+
+[vercel.json](../vercel.json) holds the setup: `/api/*` goes to FastAPI, everything else to the built
+frontend. Only `main` deploys; other branches do not create previews, so they can never reach real data.
+
+## First deployment
+
+1. From `backend/`, with `ORITANK_DATABASE_URL` set in the shell to Neon's **direct** link (no `-pooler`
+   in the host name; a `postgresql://` link works as is):
+
+   ```sh
+   uv run alembic upgrade head
+   uv run oritank seed-catalog
+   uv run oritank create-account --email you@example.com
+   ```
+
+2. In Vercel, import the GitHub repository, keep the root directory at the repository root, and add
+   `ORITANK_DATABASE_URL` for **Production** only.
+3. Deploy, then open `/api/health` and a deep link such as `/progress`, and sign in.
+
+Leave `ORITANK_COOKIE_SECURE` unset: secure cookies are the default.
+
+## Later changes
+
+- A merge to `main` deploys by itself. **Migrations do not:** run `uv run alembic upgrade head` from a PC
+  before merging code that needs it.
+- The same goes for the Exercise Catalog: `uv run oritank seed-catalog`.
+
+## Limits to know
+
+- **Lift Videos** need an S3-compatible bucket (`ORITANK_VIDEO_STORAGE=s3` and the `ORITANK_S3_*` values).
+  Without one they cannot be uploaded: Vercel keeps no files.
+- **Request bodies over 4.5 MB** are refused by Vercel. Import a larger Hevy file once from a PC, running
+  the app locally against the Neon database.
+- **Backups:** Neon Free keeps 6 hours of history only. Dump the database regularly and test a restore.
+- After a restore or a move to another database, sign out and back in on every device, once everything
+  on it has synced.
