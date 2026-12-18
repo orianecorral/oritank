@@ -341,7 +341,11 @@
     "stale_other": "{{count}} changes not synced for over 24 h"
   },
   "program": {
+    "startRow": "Start",
+    "startOf": "Start {{title}}",
     "planned": {
+      "previousWeek": "Previous Week",
+      "nextWeek": "Next Week",
       "all": "Whole Program",
       "next": "Next Session"
     },
