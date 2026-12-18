@@ -35,7 +35,7 @@ test("logs a Superset and an EMOM with the network off", async ({ page, context 
   });
 
   await context.setOffline(true);
-  await page.getByRole("link", { name: "Séance" }).click();
+  await page.getByRole("link", { name: "Séance", exact: true }).click();
   await page.getByRole("button", { name: "Commencer une séance vide" }).click();
 
   // A Superset of two Exercises: A and B tables on one rail, a round added.

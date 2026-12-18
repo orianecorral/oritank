@@ -23,7 +23,7 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   });
 
   await context.setOffline(true);
-  await page.getByRole("link", { name: "Séance" }).click();
+  await page.getByRole("link", { name: "Séance", exact: true }).click();
 
   // Weigh-in (invented value).
   await page.getByLabel("Poids du corps (kg)").fill("72,5");

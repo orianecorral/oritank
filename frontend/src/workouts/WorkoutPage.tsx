@@ -14,12 +14,14 @@ import { type BlockActions, type BlockTarget, BlockNode } from "./BlockNode";
 import { ConfirmButton } from "./ConfirmButton";
 import { EmomNode } from "./EmomNode";
 import { ExercisePicker } from "./ExercisePicker";
+import { durationText } from "./elapsed";
 import { formatNumber } from "./format";
 import { GroupBuilder } from "./GroupBuilder";
 import { type EmomMinute, type MinuteState, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
 import { setRows } from "./logic";
 import { type SetOption, VideoSheet } from "../videos/VideoSheet";
+import { WorkoutClockBar } from "./WorkoutClock";
 import * as repo from "./repo";
 import { SupersetNode } from "./SupersetNode";
 import type { WorkoutBlock, WorkoutSet } from "./types";
@@ -152,6 +154,7 @@ export function WorkoutPage() {
     new Date(workout.started_at),
   );
   const competition = isCompetition(workout);
+  const duration = durationText(workout, t);
   const meetDate = workout.competition_date
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${workout.competition_date}T00:00:00Z`))
     : "";
@@ -172,8 +175,17 @@ export function WorkoutPage() {
                 kg: formatNumber(workout.weigh_in_kg ?? 0, i18n.language),
               })}`
             : bodyweight !== null && ` · ${t("workout.bodyweightNow", { kg: formatNumber(bodyweight, i18n.language) })}`}
+          {duration && ` · ${duration}`}
         </p>
       </div>
+
+      {view.data.running && (
+        <WorkoutClockBar
+          since={workout.started_at}
+          sets={blocks.flatMap((b) => b.sets)}
+          onFinish={() => void finish()}
+        />
+      )}
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
 

@@ -1,9 +1,11 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { useCatalogSync } from "../catalog/useCatalog";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
 import { VideoQueueBar } from "../videos/QueueBar";
+import { RunningWorkoutBar } from "../workouts/WorkoutClock";
 
 const TABS = [
   { to: "/workout", key: "nav.workout", icon: "M4 12h4m8 0h4M8 8v8m8-8v8M8 12h8" },
@@ -29,9 +31,14 @@ function CatalogSyncRunner() {
 export function Shell() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  // A page opened by a tap starts at its top; going back keeps the browser's own scroll position.
+  useEffect(() => {
+    if (navigation !== "POP") window.scrollTo?.({ top: 0 });
+  }, [pathname, navigation]);
   const active = TABS.findIndex((tab) => pathname.startsWith(tab.to));
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col [--bottom-bar:3.5rem] has-[[data-running]]:[--bottom-bar:7rem]">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <span className="border-l-4 border-hot pl-2 text-lg leading-none font-black [font-stretch:125%]">{t("app.name")}</span>
         <SyncRunner />
@@ -45,10 +52,11 @@ export function Shell() {
         </span>
       </header>
       <VideoQueueBar />
-      <main className="flex-1 px-4 pb-24">
+      <main className="flex-1 px-4 pb-[calc(var(--bottom-bar)+env(safe-area-inset-bottom)+2.5rem)]">
         <Outlet />
       </main>
       <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/90 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
+        <RunningWorkoutBar />
         <ul className="relative mx-auto grid max-w-xl grid-cols-4">
           <li
             aria-hidden="true"

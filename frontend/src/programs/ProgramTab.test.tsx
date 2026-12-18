@@ -185,7 +185,7 @@ describe("Session view", () => {
     await finishWorkout(localDb, later.id, new Date());
     renderApp(`/program/${program.id}/sessions/${s1.id}`);
     expect(await screen.findByText("Manquée")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Noter cette séance" }));
+    await user.click(screen.getByRole("button", { name: "Commencer la séance" }));
     expect(await screen.findByText(/^Cible : 2 × 5/)).toBeInTheDocument();
     expect(await localDb.workouts.where("session_id").equals(s1.id).count()).toBe(1);
   });
@@ -241,5 +241,53 @@ describe("Program tab details", () => {
     expect(screen.getByText("Fait : — · modifié")).toBeInTheDocument(); // the squat: nothing done yet
     expect(screen.getByText("En cours")).toBeInTheDocument();
     expect(w.session_id).toBe(session.id);
+  });
+});
+
+describe("Planned Sessions on the Workout tab", () => {
+  it("lists the Week's Sessions, opens one on its own page and starts it with its clock", async () => {
+    const user = userEvent.setup();
+    const { s1 } = await activeProgram();
+    renderApp("/workout");
+    const planned = await screen.findByRole("region", { name: "Semaine 1" });
+    const cards = within(planned).getAllByRole("listitem");
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent("Jour 1 · LourdSquatProchaine séance");
+    await user.click(within(cards[0]!).getByRole("link"));
+
+    // Its own page: the Exercises as prescribed, nothing logged yet.
+    expect(await screen.findByRole("heading", { name: "Semaine 1 · Jour 1 · Lourd" })).toBeInTheDocument();
+    expect(screen.getByText("2 × 5 @ 105 kg · 70 %")).toBeInTheDocument();
+    expect(await localDb.workouts.count()).toBe(0);
+    expect(screen.getByRole("link", { name: "← Séances" })).toHaveAttribute("href", "/workout");
+    await user.click(screen.getByRole("button", { name: "Commencer la séance" }));
+
+    // The Workout runs: clock, sets out of the planned ones.
+    expect(await screen.findByLabelText("Durée de la séance")).toHaveTextContent(/^0:0\d$/);
+    expect(await screen.findByText("0/2 séries")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Série 1 faite"));
+    expect(await screen.findByText("1/2 séries")).toBeInTheDocument();
+
+    // Elsewhere, a bar leads back to it, and the card's page resumes it.
+    await user.click(screen.getByRole("link", { name: "← Séances" }));
+    expect(await screen.findByRole("link", { name: /Séance en cours/ })).toBeInTheDocument();
+    await user.click(await screen.findByRole("link", { name: /Jour 1 · Lourd/ }));
+    await user.click(await screen.findByRole("link", { name: "Reprendre la séance" }));
+    await user.click(await screen.findByRole("button", { name: "Terminer" }));
+    expect(await screen.findByText(/^Terminée/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Durée de la séance")).not.toBeInTheDocument();
+    expect(await localDb.workouts.where("session_id").equals(s1.id).count()).toBe(1);
+  });
+
+  it("says when every Session is logged, and shows nothing without an active Program", async () => {
+    const first = renderApp("/workout");
+    await screen.findByRole("button", { name: "Commencer une séance vide" });
+    expect(screen.queryByRole("link", { name: "Tout le programme" })).not.toBeInTheDocument();
+    first.unmount();
+    const { s3 } = await activeProgram();
+    const w = await repo.startSession(localDb, s3.id, KINDS, new Date());
+    await finishWorkout(localDb, w.id, new Date());
+    renderApp("/workout");
+    expect(await screen.findByText(/Programme terminé/)).toBeInTheDocument();
   });
 });

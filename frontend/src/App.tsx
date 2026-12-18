@@ -31,6 +31,7 @@ export function AppRoutes() {
           <Route path="/workout" element={<WorkoutTab />} />
           <Route path="/workout/new-competition" element={<NewCompetitionPage />} />
           <Route path="/workout/import-hevy" element={<HevyImportPage />} />
+          <Route path="/workout/planned/:programId/:sessionId" element={<SessionPage from="workout" />} />
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/program" element={<ProgramTab />} />
           <Route path="/program/list" element={<ProgramListPage />} />
