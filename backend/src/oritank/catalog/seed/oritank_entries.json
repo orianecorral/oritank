@@ -5,19 +5,55 @@
     "competition_lift": true,
     "load_kind": "weighted_bodyweight",
     "load_step": 1.25,
-    "tags": ["Upper", "Back", "MU"],
+    "tags": [
+      "Upper",
+      "Back",
+      "MU"
+    ],
     "body_part": "back",
     "equipment": "weighted",
-    "muscles": {"target": "lats", "group": "lats", "secondary": ["triceps", "pectorals", "delts"]},
-    "aliases": ["mu", "muscle up", "muscle-up lesté"],
-    "absorbs": ["muscle up"],
+    "muscles": {
+      "target": "lats",
+      "group": "lats",
+      "secondary": [
+        "triceps",
+        "pectorals",
+        "delts"
+      ]
+    },
+    "aliases": [
+      "mu",
+      "muscle up",
+      "muscle-up lesté"
+    ],
+    "absorbs": [
+      "muscle up"
+    ],
     "steps": {
-      "en": ["Hang from the bar with a false grip if you use one, arms straight.", "Pull explosively until the bar reaches your lower chest, then turn the wrists over the bar.", "Press out to straight arms above the bar and hold the lockout."],
-      "fr": ["Suspends-toi à la barre, bras tendus, en prise fausse si tu l'utilises.", "Tire de façon explosive jusqu'à amener la barre au bas de la poitrine, puis bascule les poignets au-dessus.", "Pousse jusqu'aux bras tendus au-dessus de la barre et marque le verrouillage."]
+      "en": [
+        "Hang from the bar with a false grip if you use one, arms straight.",
+        "Pull explosively until the bar reaches your lower chest, then turn the wrists over the bar.",
+        "Press out to straight arms above the bar and hold the lockout."
+      ],
+      "fr": [
+        "Suspends-toi à la barre, bras tendus, en prise fausse si tu l'utilises.",
+        "Tire de façon explosive jusqu'à amener la barre au bas de la poitrine, puis bascule les poignets au-dessus.",
+        "Pousse jusqu'aux bras tendus au-dessus de la barre et marque le verrouillage."
+      ]
     },
     "mistakes": {
-      "en": ["Kipping or swinging the legs to get over the bar.", "Pulling too low, so the transition stalls at the bar.", "Turning one arm over before the other (chicken wing).", "Finishing with bent arms instead of a full lockout above the bar."],
-      "fr": ["Donner un kip ou balancer les jambes pour passer la barre.", "Tirer trop bas, si bien que la transition bloque à la barre.", "Passer un bras avant l'autre au-dessus de la barre (chicken wing).", "Finir bras fléchis au lieu de verrouiller bras tendus au-dessus de la barre."]
+      "en": [
+        "Kipping or swinging the legs to get over the bar.",
+        "Pulling too low, so the transition stalls at the bar.",
+        "Turning one arm over before the other (chicken wing).",
+        "Finishing with bent arms instead of a full lockout above the bar."
+      ],
+      "fr": [
+        "Donner un kip ou balancer les jambes pour passer la barre.",
+        "Tirer trop bas, si bien que la transition bloque à la barre.",
+        "Passer un bras avant l'autre au-dessus de la barre (chicken wing).",
+        "Finir bras fléchis au lieu de verrouiller bras tendus au-dessus de la barre."
+      ]
     }
   },
   {
@@ -26,19 +62,56 @@
     "competition_lift": true,
     "load_kind": "weighted_bodyweight",
     "load_step": 1.25,
-    "tags": ["Upper", "Back", "Pull ups"],
+    "tags": [
+      "Upper",
+      "Back",
+      "Pull ups"
+    ],
     "body_part": "back",
     "equipment": "weighted",
-    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps", "rhomboids", "forearms"]},
-    "aliases": ["traction lestée", "tractions lestées", "traction pronation lestée", "pull-up lesté"],
-    "absorbs": ["weighted pull-up"],
+    "muscles": {
+      "target": "lats",
+      "group": "lats",
+      "secondary": [
+        "biceps",
+        "rhomboids",
+        "forearms"
+      ]
+    },
+    "aliases": [
+      "traction lestée",
+      "tractions lestées",
+      "traction pronation lestée",
+      "pull-up lesté"
+    ],
+    "absorbs": [
+      "weighted pull-up"
+    ],
     "steps": {
-      "en": ["Hang with an overhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
-      "fr": ["Suspends-toi en pronation, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+      "en": [
+        "Hang with an overhand grip, arms fully straight, load on a belt.",
+        "Pull until your chin is clearly above the bar.",
+        "Lower under control back to straight arms."
+      ],
+      "fr": [
+        "Suspends-toi en pronation, bras complètement tendus, la charge à la ceinture.",
+        "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.",
+        "Redescends sous contrôle jusqu'aux bras tendus."
+      ]
     },
     "mistakes": {
-      "en": ["Starting from bent arms instead of a full dead hang.", "Kicking or swinging the legs to finish the rep.", "Craning the neck so the chin only just touches the bar.", "Dropping on the way down instead of lowering under control."],
-      "fr": ["Partir bras fléchis au lieu d'une suspension bras complètement tendus.", "Donner un coup de jambes ou se balancer pour finir la répétition.", "Tendre le cou pour que le menton effleure à peine la barre.", "Se laisser tomber au lieu de redescendre sous contrôle."]
+      "en": [
+        "Starting from bent arms instead of a full dead hang.",
+        "Kicking or swinging the legs to finish the rep.",
+        "Craning the neck so the chin only just touches the bar.",
+        "Dropping on the way down instead of lowering under control."
+      ],
+      "fr": [
+        "Partir bras fléchis au lieu d'une suspension bras complètement tendus.",
+        "Donner un coup de jambes ou se balancer pour finir la répétition.",
+        "Tendre le cou pour que le menton effleure à peine la barre.",
+        "Se laisser tomber au lieu de redescendre sous contrôle."
+      ]
     }
   },
   {
@@ -47,19 +120,53 @@
     "competition_lift": true,
     "load_kind": "weighted_bodyweight",
     "load_step": 1.25,
-    "tags": ["Upper", "Back", "Pull ups"],
+    "tags": [
+      "Upper",
+      "Back",
+      "Pull ups"
+    ],
     "body_part": "back",
     "equipment": "weighted",
-    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps", "forearms"]},
-    "aliases": ["cu", "chin-up lesté", "traction supination lestée", "tractions supination lestées"],
+    "muscles": {
+      "target": "lats",
+      "group": "lats",
+      "secondary": [
+        "biceps",
+        "forearms"
+      ]
+    },
+    "aliases": [
+      "cu",
+      "chin-up lesté",
+      "traction supination lestée",
+      "tractions supination lestées"
+    ],
     "absorbs": [],
     "steps": {
-      "en": ["Hang with an underhand grip, arms fully straight, load on a belt.", "Pull until your chin is clearly above the bar.", "Lower under control back to straight arms."],
-      "fr": ["Suspends-toi en supination, bras complètement tendus, la charge à la ceinture.", "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.", "Redescends sous contrôle jusqu'aux bras tendus."]
+      "en": [
+        "Hang with an underhand grip, arms fully straight, load on a belt.",
+        "Pull until your chin is clearly above the bar.",
+        "Lower under control back to straight arms."
+      ],
+      "fr": [
+        "Suspends-toi en supination, bras complètement tendus, la charge à la ceinture.",
+        "Tire jusqu'à ce que le menton passe nettement au-dessus de la barre.",
+        "Redescends sous contrôle jusqu'aux bras tendus."
+      ]
     },
     "mistakes": {
-      "en": ["Starting from bent arms instead of a full dead hang.", "Kicking or swinging the legs to finish the rep.", "Craning the neck so the chin only just touches the bar.", "Letting the load swing the body, then pulling out of the swing."],
-      "fr": ["Partir bras fléchis au lieu d'une suspension bras complètement tendus.", "Donner un coup de jambes ou se balancer pour finir la répétition.", "Tendre le cou pour que le menton effleure à peine la barre.", "Laisser la charge balancer le corps, puis tirer dans l'élan."]
+      "en": [
+        "Starting from bent arms instead of a full dead hang.",
+        "Kicking or swinging the legs to finish the rep.",
+        "Craning the neck so the chin only just touches the bar.",
+        "Letting the load swing the body, then pulling out of the swing."
+      ],
+      "fr": [
+        "Partir bras fléchis au lieu d'une suspension bras complètement tendus.",
+        "Donner un coup de jambes ou se balancer pour finir la répétition.",
+        "Tendre le cou pour que le menton effleure à peine la barre.",
+        "Laisser la charge balancer le corps, puis tirer dans l'élan."
+      ]
     }
   },
   {
@@ -68,19 +175,52 @@
     "competition_lift": true,
     "load_kind": "weighted_bodyweight",
     "load_step": 1.25,
-    "tags": ["Upper"],
+    "tags": [
+      "Upper"
+    ],
     "body_part": "upper arms",
     "equipment": "weighted",
-    "muscles": {"target": "triceps", "group": "triceps", "secondary": ["pectorals", "delts"]},
-    "aliases": ["dips lestés", "dip lesté", "weighted dips"],
-    "absorbs": ["weighted tricep dips"],
+    "muscles": {
+      "target": "triceps",
+      "group": "triceps",
+      "secondary": [
+        "pectorals",
+        "delts"
+      ]
+    },
+    "aliases": [
+      "dips lestés",
+      "dip lesté",
+      "weighted dips"
+    ],
+    "absorbs": [
+      "weighted tricep dips"
+    ],
     "steps": {
-      "en": ["Support yourself on the parallel bars, arms locked, load on a belt.", "Lower until your shoulders pass below your elbows.", "Press back up to locked arms."],
-      "fr": ["En appui sur les barres parallèles, bras verrouillés, la charge à la ceinture.", "Descends jusqu'à ce que les épaules passent sous les coudes.", "Remonte jusqu'aux bras verrouillés."]
+      "en": [
+        "Support yourself on the parallel bars, arms locked, load on a belt.",
+        "Lower until your shoulders pass below your elbows.",
+        "Press back up to locked arms."
+      ],
+      "fr": [
+        "En appui sur les barres parallèles, bras verrouillés, la charge à la ceinture.",
+        "Descends jusqu'à ce que les épaules passent sous les coudes.",
+        "Remonte jusqu'aux bras verrouillés."
+      ]
     },
     "mistakes": {
-      "en": ["Stopping short: the shoulders never pass below the elbows.", "Bouncing out of the bottom instead of pressing.", "Not locking the elbows at the top.", "Kicking the legs to start the press."],
-      "fr": ["Descendre trop peu : les épaules ne passent jamais sous les coudes.", "Rebondir en bas au lieu de pousser.", "Ne pas verrouiller les coudes en haut.", "Donner un coup de jambes pour lancer la poussée."]
+      "en": [
+        "Stopping short: the shoulders never pass below the elbows.",
+        "Bouncing out of the bottom instead of pressing.",
+        "Not locking the elbows at the top.",
+        "Kicking the legs to start the press."
+      ],
+      "fr": [
+        "Descendre trop peu : les épaules ne passent jamais sous les coudes.",
+        "Rebondir en bas au lieu de pousser.",
+        "Ne pas verrouiller les coudes en haut.",
+        "Donner un coup de jambes pour lancer la poussée."
+      ]
     }
   },
   {
@@ -89,19 +229,53 @@
     "competition_lift": true,
     "load_kind": "external",
     "load_step": 2.5,
-    "tags": ["Lower"],
+    "tags": [
+      "Lower"
+    ],
     "body_part": "upper legs",
     "equipment": "barbell",
-    "muscles": {"target": "quads", "group": "quads", "secondary": ["glutes", "adductors", "lower back"]},
-    "aliases": ["back squat", "squat barre", "squat arrière"],
-    "absorbs": ["barbell full squat"],
+    "muscles": {
+      "target": "quads",
+      "group": "quads",
+      "secondary": [
+        "glutes",
+        "adductors",
+        "lower back"
+      ]
+    },
+    "aliases": [
+      "back squat",
+      "squat barre",
+      "squat arrière"
+    ],
+    "absorbs": [
+      "barbell full squat"
+    ],
     "steps": {
-      "en": ["Unrack the bar on your upper back and step back to a stable stance.", "Sit down until the hip crease is below the top of the knee.", "Stand back up to full knee and hip lockout."],
-      "fr": ["Sors la barre sur le haut du dos et recule en position stable.", "Descends jusqu'à ce que le pli de la hanche passe sous le haut du genou.", "Remonte jusqu'au verrouillage complet des genoux et des hanches."]
+      "en": [
+        "Unrack the bar on your upper back and step back to a stable stance.",
+        "Sit down until the hip crease is below the top of the knee.",
+        "Stand back up to full knee and hip lockout."
+      ],
+      "fr": [
+        "Sors la barre sur le haut du dos et recule en position stable.",
+        "Descends jusqu'à ce que le pli de la hanche passe sous le haut du genou.",
+        "Remonte jusqu'au verrouillage complet des genoux et des hanches."
+      ]
     },
     "mistakes": {
-      "en": ["Cutting depth: the hip crease stays above the top of the knee.", "Letting the knees cave in on the way up.", "Hips shooting up first, so the chest drops and the bar drifts forward.", "Racking before the knees and hips are fully locked out."],
-      "fr": ["Descendre trop haut : le pli de la hanche reste au-dessus du haut du genou.", "Laisser les genoux rentrer vers l'intérieur à la remontée.", "Monter les hanches en premier, si bien que le buste plonge et la barre part en avant.", "Reposer la barre avant le verrouillage complet des genoux et des hanches."]
+      "en": [
+        "Cutting depth: the hip crease stays above the top of the knee.",
+        "Letting the knees cave in on the way up.",
+        "Hips shooting up first, so the chest drops and the bar drifts forward.",
+        "Racking before the knees and hips are fully locked out."
+      ],
+      "fr": [
+        "Descendre trop haut : le pli de la hanche reste au-dessus du haut du genou.",
+        "Laisser les genoux rentrer vers l'intérieur à la remontée.",
+        "Monter les hanches en premier, si bien que le buste plonge et la barre part en avant.",
+        "Reposer la barre avant le verrouillage complet des genoux et des hanches."
+      ]
     }
   },
   {
@@ -110,14 +284,35 @@
     "parent": "squat",
     "load_kind": "external",
     "load_step": 2.5,
-    "tags": ["Lower"],
+    "tags": [
+      "Lower"
+    ],
     "body_part": "upper legs",
     "equipment": "barbell",
-    "muscles": {"target": "quads", "group": "quads", "secondary": ["glutes", "adductors"]},
-    "aliases": ["squat pause", "squat pausé", "paused squat"],
+    "muscles": {
+      "target": "quads",
+      "group": "quads",
+      "secondary": [
+        "glutes",
+        "adductors"
+      ]
+    },
+    "aliases": [
+      "squat pause",
+      "squat pausé",
+      "paused squat"
+    ],
     "steps": {
-      "en": ["Squat to full depth as in the Squat.", "Hold the bottom position still for the planned pause.", "Drive up without bouncing."],
-      "fr": ["Descends en squat complet comme au Squat.", "Reste immobile en bas pendant la pause prévue.", "Remonte sans rebond."]
+      "en": [
+        "Squat to full depth as in the Squat.",
+        "Hold the bottom position still for the planned pause.",
+        "Drive up without bouncing."
+      ],
+      "fr": [
+        "Descends en squat complet comme au Squat.",
+        "Reste immobile en bas pendant la pause prévue.",
+        "Remonte sans rebond."
+      ]
     }
   },
   {
@@ -126,14 +321,34 @@
     "parent": "squat",
     "load_kind": "external",
     "load_step": 2.5,
-    "tags": ["Lower"],
+    "tags": [
+      "Lower"
+    ],
     "body_part": "upper legs",
     "equipment": "barbell",
-    "muscles": {"target": "glutes", "group": "glutes", "secondary": ["quads", "hamstrings"]},
-    "aliases": ["squat sur box", "squat box"],
+    "muscles": {
+      "target": "glutes",
+      "group": "glutes",
+      "secondary": [
+        "quads",
+        "hamstrings"
+      ]
+    },
+    "aliases": [
+      "squat sur box",
+      "squat box"
+    ],
     "steps": {
-      "en": ["Set a box at the target depth behind you.", "Sit back onto the box under control and settle briefly.", "Drive up from the box to lockout."],
-      "fr": ["Place une box derrière toi à la profondeur visée.", "Assieds-toi sur la box sous contrôle et marque un court temps.", "Remonte depuis la box jusqu'au verrouillage."]
+      "en": [
+        "Set a box at the target depth behind you.",
+        "Sit back onto the box under control and settle briefly.",
+        "Drive up from the box to lockout."
+      ],
+      "fr": [
+        "Place une box derrière toi à la profondeur visée.",
+        "Assieds-toi sur la box sous contrôle et marque un court temps.",
+        "Remonte depuis la box jusqu'au verrouillage."
+      ]
     }
   },
   {
@@ -141,14 +356,33 @@
     "name": "Hip thrust",
     "load_kind": "external",
     "load_step": 2.5,
-    "tags": ["Lower"],
+    "tags": [
+      "Lower"
+    ],
     "body_part": "upper legs",
     "equipment": "barbell",
-    "muscles": {"target": "glutes", "group": "glutes", "secondary": ["hamstrings"]},
-    "aliases": ["hip thrust barre", "barbell hip thrust"],
+    "muscles": {
+      "target": "glutes",
+      "group": "glutes",
+      "secondary": [
+        "hamstrings"
+      ]
+    },
+    "aliases": [
+      "hip thrust barre",
+      "barbell hip thrust"
+    ],
     "steps": {
-      "en": ["Upper back on a bench, bar over the hips, feet flat.", "Drive the hips up until the torso is level with the thighs.", "Lower the hips under control."],
-      "fr": ["Le haut du dos sur un banc, la barre sur les hanches, pieds à plat.", "Monte les hanches jusqu'à aligner le buste et les cuisses.", "Redescends les hanches sous contrôle."]
+      "en": [
+        "Upper back on a bench, bar over the hips, feet flat.",
+        "Drive the hips up until the torso is level with the thighs.",
+        "Lower the hips under control."
+      ],
+      "fr": [
+        "Le haut du dos sur un banc, la barre sur les hanches, pieds à plat.",
+        "Monte les hanches jusqu'à aligner le buste et les cuisses.",
+        "Redescends les hanches sous contrôle."
+      ]
     }
   },
   {
@@ -156,14 +390,33 @@
     "name": "Push press",
     "load_kind": "external",
     "load_step": 2.5,
-    "tags": ["Upper"],
+    "tags": [
+      "Upper"
+    ],
     "body_part": "shoulders",
     "equipment": "barbell",
-    "muscles": {"target": "delts", "group": "shoulders", "secondary": ["triceps", "quads"]},
-    "aliases": ["barbell push press"],
+    "muscles": {
+      "target": "delts",
+      "group": "shoulders",
+      "secondary": [
+        "triceps",
+        "quads"
+      ]
+    },
+    "aliases": [
+      "barbell push press"
+    ],
     "steps": {
-      "en": ["Bar in the front rack, feet hip-width.", "Dip the knees briefly, then drive up through the legs.", "Press the bar overhead to locked arms."],
-      "fr": ["Barre en appui sur l'avant des épaules, pieds largeur de hanches.", "Fléchis brièvement les genoux, puis pousse avec les jambes.", "Pousse la barre au-dessus de la tête jusqu'aux bras verrouillés."]
+      "en": [
+        "Bar in the front rack, feet hip-width.",
+        "Dip the knees briefly, then drive up through the legs.",
+        "Press the bar overhead to locked arms."
+      ],
+      "fr": [
+        "Barre en appui sur l'avant des épaules, pieds largeur de hanches.",
+        "Fléchis brièvement les genoux, puis pousse avec les jambes.",
+        "Pousse la barre au-dessus de la tête jusqu'aux bras verrouillés."
+      ]
     }
   },
   {
@@ -171,14 +424,36 @@
     "name": "Negative pull-up",
     "load_kind": "bodyweight",
     "load_step": 1.25,
-    "tags": ["Upper", "Back", "Pull ups"],
+    "tags": [
+      "Upper",
+      "Back",
+      "Pull ups"
+    ],
     "body_part": "back",
     "equipment": "body weight",
-    "muscles": {"target": "lats", "group": "lats", "secondary": ["biceps"]},
-    "aliases": ["traction négative", "tractions négatives", "negative pullup"],
+    "muscles": {
+      "target": "lats",
+      "group": "lats",
+      "secondary": [
+        "biceps"
+      ]
+    },
+    "aliases": [
+      "traction négative",
+      "tractions négatives",
+      "negative pullup"
+    ],
     "steps": {
-      "en": ["Start with the chin above the bar (jump or step up).", "Lower yourself as slowly as planned.", "Reach straight arms, then reset."],
-      "fr": ["Commence menton au-dessus de la barre (saut ou marche).", "Descends aussi lentement que prévu.", "Arrive bras tendus, puis recommence."]
+      "en": [
+        "Start with the chin above the bar (jump or step up).",
+        "Lower yourself as slowly as planned.",
+        "Reach straight arms, then reset."
+      ],
+      "fr": [
+        "Commence menton au-dessus de la barre (saut ou marche).",
+        "Descends aussi lentement que prévu.",
+        "Arrive bras tendus, puis recommence."
+      ]
     }
   },
   {
@@ -186,14 +461,34 @@
     "name": "Dead hang",
     "load_kind": "timed",
     "load_step": 1.25,
-    "tags": ["Upper", "Back"],
+    "tags": [
+      "Upper",
+      "Back"
+    ],
     "body_part": "back",
     "equipment": "body weight",
-    "muscles": {"target": "forearms", "group": "grip", "secondary": ["lats"]},
-    "aliases": ["suspension", "suspension passive"],
+    "muscles": {
+      "target": "forearms",
+      "group": "grip",
+      "secondary": [
+        "lats"
+      ]
+    },
+    "aliases": [
+      "suspension",
+      "suspension passive"
+    ],
     "steps": {
-      "en": ["Grip the bar and hang with straight arms.", "Keep the shoulders active, not shrugged to the ears.", "Hold for the planned time."],
-      "fr": ["Saisis la barre et suspends-toi bras tendus.", "Garde les épaules actives, pas remontées aux oreilles.", "Tiens le temps prévu."]
+      "en": [
+        "Grip the bar and hang with straight arms.",
+        "Keep the shoulders active, not shrugged to the ears.",
+        "Hold for the planned time."
+      ],
+      "fr": [
+        "Saisis la barre et suspends-toi bras tendus.",
+        "Garde les épaules actives, pas remontées aux oreilles.",
+        "Tiens le temps prévu."
+      ]
     }
   },
   {
@@ -201,14 +496,32 @@
     "name": "Hollow rock",
     "load_kind": "bodyweight",
     "load_step": 1.0,
-    "tags": ["Core"],
+    "tags": [
+      "Core"
+    ],
     "body_part": "waist",
     "equipment": "body weight",
-    "muscles": {"target": "abs", "group": "abs", "secondary": ["hip flexors"]},
-    "aliases": ["hollow body rock"],
+    "muscles": {
+      "target": "abs",
+      "group": "abs",
+      "secondary": [
+        "hip flexors"
+      ]
+    },
+    "aliases": [
+      "hollow body rock"
+    ],
     "steps": {
-      "en": ["Lie on your back, lower back pressed to the floor.", "Lift arms and legs into the hollow position.", "Rock back and forth without losing the shape."],
-      "fr": ["Allonge-toi sur le dos, le bas du dos plaqué au sol.", "Décolle bras et jambes en position creuse.", "Bascule d'avant en arrière sans perdre la position."]
+      "en": [
+        "Lie on your back, lower back pressed to the floor.",
+        "Lift arms and legs into the hollow position.",
+        "Rock back and forth without losing the shape."
+      ],
+      "fr": [
+        "Allonge-toi sur le dos, le bas du dos plaqué au sol.",
+        "Décolle bras et jambes en position creuse.",
+        "Bascule d'avant en arrière sans perdre la position."
+      ]
     }
   },
   {
@@ -216,14 +529,31 @@
     "name": "Dragon flag",
     "load_kind": "bodyweight",
     "load_step": 1.0,
-    "tags": ["Core"],
+    "tags": [
+      "Core"
+    ],
     "body_part": "waist",
     "equipment": "body weight",
-    "muscles": {"target": "abs", "group": "abs", "secondary": ["lats", "hip flexors"]},
+    "muscles": {
+      "target": "abs",
+      "group": "abs",
+      "secondary": [
+        "lats",
+        "hip flexors"
+      ]
+    },
     "aliases": [],
     "steps": {
-      "en": ["Lie on a bench and grip it behind your head.", "Raise your body in a straight line onto your upper back.", "Lower the straight body slowly without bending at the hips."],
-      "fr": ["Allonge-toi sur un banc et agrippe-le derrière la tête.", "Monte le corps aligné jusqu'à reposer sur le haut du dos.", "Redescends lentement le corps gainé sans casser aux hanches."]
+      "en": [
+        "Lie on a bench and grip it behind your head.",
+        "Raise your body in a straight line onto your upper back.",
+        "Lower the straight body slowly without bending at the hips."
+      ],
+      "fr": [
+        "Allonge-toi sur un banc et agrippe-le derrière la tête.",
+        "Monte le corps aligné jusqu'à reposer sur le haut du dos.",
+        "Redescends lentement le corps gainé sans casser aux hanches."
+      ]
     }
   },
   {
@@ -231,14 +561,252 @@
     "name": "Nordic curl",
     "load_kind": "bodyweight",
     "load_step": 1.0,
-    "tags": ["Lower"],
+    "tags": [
+      "Lower"
+    ],
     "body_part": "upper legs",
     "equipment": "body weight",
-    "muscles": {"target": "hamstrings", "group": "hamstrings", "secondary": ["glutes"]},
-    "aliases": ["nordic", "nordic hamstring curl", "leg curl nordique"],
+    "muscles": {
+      "target": "hamstrings",
+      "group": "hamstrings",
+      "secondary": [
+        "glutes"
+      ]
+    },
+    "aliases": [
+      "nordic",
+      "nordic hamstring curl",
+      "leg curl nordique"
+    ],
     "steps": {
-      "en": ["Kneel with the ankles anchored.", "Lean forward slowly, keeping hips and torso in line.", "Catch yourself with your hands, then return."],
-      "fr": ["À genoux, chevilles bloquées.", "Penche-toi lentement vers l'avant, hanches et buste alignés.", "Rattrape-toi avec les mains, puis reviens."]
+      "en": [
+        "Kneel with the ankles anchored.",
+        "Lean forward slowly, keeping hips and torso in line.",
+        "Catch yourself with your hands, then return."
+      ],
+      "fr": [
+        "À genoux, chevilles bloquées.",
+        "Penche-toi lentement vers l'avant, hanches et buste alignés.",
+        "Rattrape-toi avec les mains, puis reviens."
+      ]
+    }
+  },
+  {
+    "slug": "overhead-press",
+    "name": "Overhead press",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": [
+      "Upper"
+    ],
+    "body_part": "shoulders",
+    "equipment": "barbell",
+    "muscles": {
+      "target": "delts",
+      "group": "delts",
+      "secondary": [
+        "triceps",
+        "upper chest"
+      ]
+    },
+    "aliases": [
+      "military press",
+      "barbell overhead press",
+      "strict press",
+      "ohp"
+    ],
+    "steps": {
+      "en": [
+        "Stand with the bar on the front of your shoulders, hands just outside them.",
+        "Brace your trunk and glutes, then press the bar overhead without using your legs.",
+        "Lock the elbows with the bar over mid-foot, then lower it under control."
+      ],
+      "fr": [
+        "Debout, barre sur l'avant des épaules, mains juste à l'extérieur.",
+        "Gaine le tronc et les fessiers, puis pousse la barre au-dessus de la tête sans l'aide des jambes.",
+        "Verrouille les coudes, barre au-dessus du milieu du pied, puis redescends sous contrôle."
+      ]
+    }
+  },
+  {
+    "slug": "pause-bench-press",
+    "name": "Pause bench press",
+    "load_kind": "external",
+    "load_step": 2.5,
+    "tags": [
+      "Upper"
+    ],
+    "body_part": "chest",
+    "equipment": "barbell",
+    "muscles": {
+      "target": "pectorals",
+      "group": "chest",
+      "secondary": [
+        "triceps",
+        "shoulders"
+      ]
+    },
+    "aliases": [
+      "paused bench press",
+      "bench press 2ct",
+      "2ct bench press",
+      "bench press pause"
+    ],
+    "steps": {
+      "en": [
+        "Lower the bar to your chest as in a normal bench press.",
+        "Hold it still on the chest for the prescribed time, staying tight.",
+        "Press to full elbow lockout without bouncing."
+      ],
+      "fr": [
+        "Descends la barre sur la poitrine comme au développé couché.",
+        "Garde-la immobile sur la poitrine le temps prescrit, en restant gainé.",
+        "Pousse jusqu'au verrouillage des coudes, sans rebond."
+      ]
+    }
+  },
+  {
+    "slug": "muscle-up-deadstop",
+    "name": "Dead-stop muscle-up",
+    "parent": "muscle-up",
+    "load_kind": "weighted_bodyweight",
+    "load_step": 1.25,
+    "tags": [
+      "Upper",
+      "Back",
+      "MU"
+    ],
+    "body_part": "back",
+    "equipment": "weighted",
+    "muscles": {
+      "target": "lats",
+      "group": "lats",
+      "secondary": [
+        "triceps",
+        "pectorals",
+        "delts"
+      ]
+    },
+    "aliases": [
+      "muscle-up deadstop",
+      "deadstop muscle-up"
+    ],
+    "steps": {
+      "en": [
+        "Start from a still dead hang, arms straight.",
+        "Pull explosively and turn over the bar, then press to lockout.",
+        "Come back to a complete stop in the hang before the next rep."
+      ],
+      "fr": [
+        "Pars d'une suspension immobile, bras tendus.",
+        "Tire de façon explosive et passe au-dessus de la barre, puis pousse jusqu'au verrouillage.",
+        "Reviens à l'arrêt complet en suspension avant la répétition suivante."
+      ]
+    }
+  },
+  {
+    "slug": "hollow-hold",
+    "name": "Hollow hold",
+    "load_kind": "timed",
+    "load_step": 1.0,
+    "tags": [
+      "Core"
+    ],
+    "body_part": "waist",
+    "equipment": "body weight",
+    "muscles": {
+      "target": "abs",
+      "group": "abs",
+      "secondary": [
+        "hip flexors"
+      ]
+    },
+    "aliases": [
+      "hollow",
+      "hollow body hold",
+      "hollow body"
+    ],
+    "steps": {
+      "en": [
+        "Lie on your back and press your lower back into the floor.",
+        "Lift your shoulders and straight legs, arms by your ears.",
+        "Hold the position without letting the lower back lift."
+      ],
+      "fr": [
+        "Allongé sur le dos, plaque le bas du dos au sol.",
+        "Décolle les épaules et les jambes tendues, bras près des oreilles.",
+        "Tiens la position sans laisser le bas du dos se décoller."
+      ]
+    }
+  },
+  {
+    "slug": "plank",
+    "name": "Plank",
+    "load_kind": "timed",
+    "load_step": 1.0,
+    "tags": [
+      "Core"
+    ],
+    "body_part": "waist",
+    "equipment": "body weight",
+    "muscles": {
+      "target": "abs",
+      "group": "abs",
+      "secondary": [
+        "shoulders",
+        "glutes"
+      ]
+    },
+    "aliases": [
+      "front plank",
+      "forearm plank"
+    ],
+    "steps": {
+      "en": [
+        "Rest on your forearms and toes, elbows under your shoulders.",
+        "Keep a straight line from head to heels, abs and glutes tight.",
+        "Hold without letting the hips sag or rise."
+      ],
+      "fr": [
+        "En appui sur les avant-bras et les orteils, coudes sous les épaules.",
+        "Garde une ligne droite de la tête aux talons, abdos et fessiers serrés.",
+        "Tiens sans laisser le bassin descendre ou monter."
+      ]
+    }
+  },
+  {
+    "slug": "weighted-hyperextension",
+    "name": "Weighted hyperextension",
+    "load_kind": "weighted_bodyweight",
+    "load_step": 2.5,
+    "tags": [
+      "Upper",
+      "Back"
+    ],
+    "body_part": "back",
+    "equipment": "weighted",
+    "muscles": {
+      "target": "spine",
+      "group": "lower back",
+      "secondary": [
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    "aliases": [
+      "weighted back extension"
+    ],
+    "steps": {
+      "en": [
+        "Set the bench so your hips can bend freely, and hold a plate against your chest.",
+        "Lower your torso with a flat back.",
+        "Come back up until your body is in a straight line, without overextending."
+      ],
+      "fr": [
+        "Règle le banc pour que les hanches plient librement et tiens un disque contre la poitrine.",
+        "Descends le buste en gardant le dos plat.",
+        "Remonte jusqu'à aligner le corps, sans cambrer en haut."
+      ]
     }
   }
 ]

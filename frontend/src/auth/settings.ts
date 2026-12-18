@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
+import { syncCatalog } from "../catalog/sync";
+import { localDb } from "../db/local";
 
 export type AthleteSettings = { language: string; units: string; timezone: string };
 
@@ -18,6 +20,12 @@ export function useSaveSettings() {
   return useMutation({
     mutationFn: (patch: Partial<AthleteSettings>) =>
       api.patch<AthleteSettings>("/athlete/settings", patch),
-    onSuccess: (saved) => queryClient.setQueryData(SETTINGS_KEY, saved),
+    onSuccess: (saved, patch) => {
+      queryClient.setQueryData(SETTINGS_KEY, saved);
+      // Exercise names come from the server in the Athlete's language.
+      if (patch.language) {
+        void syncCatalog(localDb).then(() => queryClient.invalidateQueries({ queryKey: ["catalog"] }));
+      }
+    },
   });
 }

@@ -25,6 +25,7 @@ _FIELDS = (
     "steps",
     "is_competition_lift",
     "mistakes",
+    "name_fr",
 )
 _MEDIA_FIELDS = (
     "kind",
@@ -50,8 +51,11 @@ def load_packaged_media() -> dict:
     return _packaged("media.json")
 
 
+_OPTIONAL = {"mistakes": {}, "name_fr": None}
+
+
 def _value(e: dict, field: str):
-    return e.get("mistakes", {}) if field == "mistakes" else e[field]
+    return e.get(field, _OPTIONAL[field]) if field in _OPTIONAL else e[field]
 
 
 def _set_meta(db: Session, key: str, value) -> None:

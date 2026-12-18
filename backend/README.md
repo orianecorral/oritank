@@ -277,7 +277,9 @@ rule allowing `PUT` and `GET` (with the `Content-Type` header) from the app's or
 `src/oritank/catalog/seed/catalog.json` is generated and committed. It combines the text of
 [exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT, pinned to one
 commit in `scripts/build_catalog.py`) with oritank's own entries in `oritank_entries.json` and
-`generic_aliases.json`. To rebuild after editing those files or moving the pinned commit:
+`generic_aliases.json`. `names_fr.json` gives every Exercise its French name (the first one, shown
+to an Athlete whose language is French) and other French spellings, kept as Aliases so imports
+recognise them. To rebuild after editing those files or moving the pinned commit:
 
 ```sh
 uv run python scripts/build_catalog.py

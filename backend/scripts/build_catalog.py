@@ -27,7 +27,8 @@ def main() -> int:
     raw = json.loads(payload)
     own = json.loads((SEED_DIR / "oritank_entries.json").read_text(encoding="utf-8"))
     generic = json.loads((SEED_DIR / "generic_aliases.json").read_text(encoding="utf-8"))
-    seed = build_seed(raw, own, generic, source=Source(REPOSITORY, COMMIT))
+    names_fr = json.loads((SEED_DIR / "names_fr.json").read_text(encoding="utf-8"))
+    seed = build_seed(raw, own, generic, source=Source(REPOSITORY, COMMIT), names_fr=names_fr)
     out = SEED_DIR / "catalog.json"
     out.write_text(json.dumps(seed, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {len(seed['exercises'])} exercises, version {seed['version']}, to {out}")

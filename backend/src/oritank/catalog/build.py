@@ -152,9 +152,12 @@ def _check_aliases(exercises: list[dict]) -> None:
     for e in exercises:
         owner[normalise_name(e["name"])] = e["id"]
     for e in exercises:
+        if e["name_fr"] and owner.setdefault(normalise_name(e["name_fr"]), e["id"]) != e["id"]:
+            raise SeedError(f"French name {e['name_fr']!r} already names another exercise")
+    for e in exercises:
         own_name = normalise_name(e["name"])
         kept = []
-        seen = {own_name}
+        seen = {own_name, normalise_name(e["name_fr"] or e["name"])}
         for alias in e["aliases"]:
             key = normalise_name(alias)
             if key in seen:
@@ -184,12 +187,31 @@ def _mistakes(entry: dict) -> dict[str, list[str]]:
     return {lang: list(mistakes[lang]) for lang in LANGUAGES}
 
 
-def build_seed(raw: list[dict], own: list[dict], generic: dict, *, source: Source) -> dict:
+def _add_french(exercises: list[dict], names: dict[str, list[str]]) -> None:
+    """Give each Exercise its French display name; the other French names become Aliases."""
+    left = dict(names)
+    for e in exercises:
+        name_fr, *aliases = left.pop(f"{e['source']}:{e['source_ref']}", [None])
+        e["name_fr"] = name_fr
+        e["aliases"] = _unique([*e["aliases"], *aliases])
+    if left:
+        raise SeedError(f"French names for unknown exercises: {sorted(left)[:5]}")
+
+
+def build_seed(
+    raw: list[dict],
+    own: list[dict],
+    generic: dict,
+    *,
+    source: Source,
+    names_fr: dict[str, list[str]] | None = None,
+) -> dict:
     """Build the seed.
 
     `own` holds oritank's hand-written entries. Each can name dataset exercises it `absorbs`
     (they become Aliases and are not emitted separately) and a `parent` slug for Variations.
     `generic` maps "oritank:<slug>" / "<slug>" or "exds:<id>" to extra Aliases.
+    `names_fr` maps "<source>:<ref>" to the French name followed by other French spellings.
     """
     groups: dict[str, list[dict]] = defaultdict(list)
     for record in raw:
@@ -244,6 +266,7 @@ def build_seed(raw: list[dict], own: list[dict], generic: dict, *, source: Sourc
             continue
         exercises.append(_dataset_entry(records[0], [r["id"] for r in records[1:]], generic))
 
+    _add_french(exercises, names_fr or {})
     _check_aliases(exercises)
 
     attribution = {

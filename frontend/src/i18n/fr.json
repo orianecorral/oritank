@@ -298,6 +298,10 @@
     "mergeSubmit": "Fusionner"
   },
   "matchReview": {
+    "keepHint": "Tu les connais déjà ? Garde-les tels qu'ils sont écrits : ils seront créés dans ton catalogue.",
+    "keepAll_one": "Garder le nom restant tel quel",
+    "keepAll_other": "Garder les {{count}} noms tels quels",
+    "keeping": "Création…",
     "preview": "Aperçu",
     "previewOf": "Aperçu de {{name}}",
     "hide": "Masquer",

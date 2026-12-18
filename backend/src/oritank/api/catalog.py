@@ -37,6 +37,7 @@ def _fingerprint(db, athlete, seed_version: str | None, media_version: str | Non
     ).one()
     parts = [
         FORMAT,
+        athlete.language,
         seed_version or "",
         media_version or "",
         str(count),

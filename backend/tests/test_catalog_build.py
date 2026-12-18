@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from oritank.catalog import build
+from oritank.catalog.seeding import load_packaged_seed
 from oritank.catalog.text import normalise_name
 
 FIXTURE = Path(__file__).parent / "fixtures" / "dataset_sample.json"
@@ -293,3 +294,34 @@ def test_every_committed_competition_lift_has_english_and_french_mistakes():
     assert len(lifts) == 5
     for lift in lifts:
         assert lift["mistakes"]["en"] and lift["mistakes"]["fr"], lift["name"]
+
+
+def french(names):
+    raw = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    return build.build_seed(raw, OWN, GENERIC, source=build.Source("x/y", "abc"), names_fr=names)
+
+
+def test_french_names_are_shown_and_their_other_spellings_become_aliases():
+    seed = french({"oritank:pause-squat": ["Squat avec pause", "squat tempo", "SQUAT AVEC PAUSE"]})
+    pause = by_name(seed, "Pause squat")
+    assert pause["name_fr"] == "Squat avec pause"
+    assert pause["aliases"] == ["squat pause", "squat tempo"]
+    assert by_name(seed, "Squat")["name_fr"] is None
+
+
+@pytest.mark.parametrize(
+    "names,message",
+    [
+        ({"oritank:nope": ["Rien"]}, "unknown exercises"),
+        ({"oritank:pause-squat": ["Squat"]}, "French name 'Squat'"),
+        ({"oritank:pause-squat": ["Pause", "back squat"]}, "back squat"),
+    ],
+)
+def test_bad_french_names_are_refused(names, message):
+    with pytest.raises(build.SeedError, match=message):
+        french(names)
+
+
+def test_every_packaged_exercise_has_a_french_name():
+    seed = load_packaged_seed()
+    assert [e["name"] for e in seed["exercises"] if not e["name_fr"]] == []

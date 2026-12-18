@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from oritank.api.deps import CurrentAthlete, Db
 from oritank.api.exercises import _result
 from oritank.catalog import personal
-from oritank.catalog.matcher import MatchIndex, MatchResult, match_key
+from oritank.catalog.matcher import Candidate, MatchIndex, MatchResult, match_key
 from oritank.programs import importer
 
 router = APIRouter(tags=["programs"])
@@ -82,11 +82,14 @@ def _matches(draft: importer.Draft, catalog: list[personal.Effective]) -> list[M
     """The matcher's result per written name, looking at the loads as well.
 
     Coaches write "Chin-up" for the weighted lift. When the rows carry a load but the name is
-    exactly a bodyweight Exercise with a "Weighted …" counterpart, the name goes to review with
-    both as candidates. A spelling the Athlete has already confirmed stays exact.
+    exactly a bodyweight Exercise with a "Weighted …" counterpart, that counterpart is the
+    match, since a bodyweight Exercise could not hold the load. A spelling the Athlete has
+    confirmed keeps the Exercise they chose.
     """
     index = MatchIndex([e.as_entry() for e in catalog])
     by_id = {str(e.id): e for e in catalog}
+    # By full name: "Weighted hyperextension (on stability ball)" is not a hyperextension's twin.
+    weighted = {e.row.name.casefold(): e for e in catalog if e.load_kind == "weighted_bodyweight"}
     loaded = {
         r.exercise for w in draft.weeks for s in w.sessions for r in s.rows if (r.load_kg or 0) > 0
     }
@@ -99,9 +102,9 @@ def _matches(draft: importer.Draft, catalog: list[personal.Effective]) -> list[M
         confirmed = {match_key(a) for a in found.athlete_aliases}
         if found.load_kind != "bodyweight" or match_key(name) in confirmed:
             return result
-        weighted = index.match(f"Weighted {found.name}").exact
-        if weighted is None or by_id[weighted.exercise_id].load_kind != "weighted_bodyweight":
+        twin = weighted.get(f"weighted {found.row.name}".casefold())
+        if twin is None:
             return result
-        return MatchResult(name, candidates=[weighted, result.exact])
+        return MatchResult(name, exact=Candidate(str(twin.id), twin.name, 1.0))
 
     return [one(n) for n in draft.exercise_names()]

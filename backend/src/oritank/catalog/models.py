@@ -32,6 +32,8 @@ class Exercise(Base):
     source: Mapped[str] = mapped_column(String(16))  # exds | oritank | custom
     source_ref: Mapped[str | None] = mapped_column(String(64))
     name: Mapped[str] = mapped_column(String(200))
+    # Shown instead of `name` to an Athlete whose language is French.
+    name_fr: Mapped[str | None] = mapped_column(String(200))
     parent_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("exercises.id"), index=True)
     load_kind: Mapped[str] = mapped_column(String(24))
     load_step: Mapped[float] = mapped_column(Float)
@@ -54,6 +56,10 @@ class Exercise(Base):
     tags: Mapped[list["ExerciseTag"]] = relationship(
         cascade="all, delete-orphan", order_by="ExerciseTag.tag", lazy="selectin"
     )
+
+    def name_in(self, language: str) -> str:
+        return self.name_fr if language == "fr" and self.name_fr else self.name
+
     aliases: Mapped[list["ExerciseAlias"]] = relationship(
         cascade="all, delete-orphan", order_by="ExerciseAlias.alias", lazy="selectin"
     )

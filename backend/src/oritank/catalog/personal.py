@@ -115,9 +115,9 @@ class Effective:
         }
 
     def _shared_names(self) -> list[str]:
-        if self.row.name != self.name:  # search still finds a renamed Exercise by its old name
-            return [*self.shared_aliases, self.row.name]
-        return list(self.shared_aliases)
+        # Search and imports still find a renamed Exercise, and the other language's name.
+        stored = [n for n in (self.row.name, self.row.name_fr) if n and n != self.name]
+        return [*self.shared_aliases, *stored]
 
     def as_entry(self) -> Entry:
         names = self._shared_names()
@@ -176,7 +176,8 @@ def effective_catalog(db: Session, athlete: Athlete) -> list[Effective]:
     own: dict[uuid.UUID, Effective] = {}
     for ex in rows.values():
         o = overrides.get(ex.id) if ex.athlete_id is None else None
-        values = {f: getattr(ex, f) for f in ("name", "load_kind", "load_step", "unilateral")}
+        values = {f: getattr(ex, f) for f in ("load_kind", "load_step", "unilateral")}
+        values["name"] = ex.name_in(athlete.language)
         values["tags"] = tags.get(ex.id, [])
         overridden: list[str] = []
         if o is not None:

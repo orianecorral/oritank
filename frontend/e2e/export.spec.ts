@@ -120,6 +120,7 @@ test("exports a Program and imports it back as the same Program", async ({ page 
   });
   await expect(page.getByText(/Bloc export e2e : 2 semaine\(s\), \d séance\(s\), 2 exercice\(s\) prescrit\(s\)/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Points à vérifier dans le fichier" })).toContainText("Tout a été lu.");
+  await page.getByRole("button", { name: "C'est le bon fichier, continuer" }).click();
   await expect(page.getByRole("list", { name: "Reconnus" })).toHaveText("« Squat » → Squat");
   await expect(page.getByRole("list", { name: "À vérifier" })).toHaveCount(0);
   await page.getByRole("button", { name: "Continuer" }).click();

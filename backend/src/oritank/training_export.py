@@ -133,7 +133,7 @@ def _kept(db: Session, athlete: Athlete, ids: set[uuid.UUID]) -> dict[uuid.UUID,
             out[uuid.UUID(merged)] = kept
     for missing in ids - out.keys():  # gone from the catalog since: its stored row
         ex = db.get_one(Exercise, missing)
-        out[missing] = _Kept(ex.id, ex.name, ex.load_kind)
+        out[missing] = _Kept(ex.id, ex.name_in(athlete.language), ex.load_kind)
     return out
 
 
