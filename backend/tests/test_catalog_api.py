@@ -158,3 +158,27 @@ def test_a_new_response_format_changes_the_etag(client, athlete, monkeypatch):
     before = client.get("/api/catalog").headers["etag"]
     monkeypatch.setattr(catalog_api, "FORMAT", "next")
     assert client.get("/api/catalog", headers={"If-None-Match": before}).status_code == 200
+
+
+def test_names_follow_the_athletes_language(client, athlete, db):
+    bench = {**BENCH, "name_fr": "Développé couché barre"}
+    seed_catalog(db, make_seed(bench, SQUAT, PAUSE, version="fr"))
+    db.commit()
+
+    def shown():
+        response = client.get("/api/catalog")
+        [row] = [e for e in response.json()["exercises"] if e["id"] == BENCH["id"]]
+        return row["name"], row["aliases"], response.headers["etag"]
+
+    name, aliases, french_etag = shown()
+    assert name == "Développé couché barre"
+    assert aliases == ["barbell bench press", "développé couché"]  # still found in English
+    client.patch("/api/athlete/settings", json={"language": "en"})
+    name, aliases, english_etag = shown()
+    assert name == "barbell bench press"
+    assert aliases == ["Développé couché barre", "développé couché"]
+    assert english_etag != french_etag
+
+    # The Athlete's own name wins in either language.
+    client.patch(f"/api/exercises/{BENCH['id']}", json={"name": "Bench"})
+    assert shown()[0] == "Bench"

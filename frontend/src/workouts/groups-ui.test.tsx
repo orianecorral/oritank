@@ -270,7 +270,9 @@ describe("EMOM", () => {
   });
 
   it("marks the current minute done, and cycles any minute done → missed → blank", async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    // `delay` moves the clock at each key: the sync tells edits of one set apart by their time,
+    // so two edits at the same frozen instant could lose the second one.
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: 5 });
     const { workout } = await openEmom(3, [WEIGHTED_PULL.id, CURL.id]);
     await user.click(screen.getByRole("button", { name: "Démarrer" }));
     await advance(1_000);

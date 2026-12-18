@@ -420,7 +420,7 @@ def _exercises(db: Session, athlete: Athlete, ids: set[uuid.UUID]) -> dict[uuid.
             shown[uuid.UUID(merged)] = one
     for missing in ids - shown.keys():  # hidden from the catalog since: its stored name
         ex = db.get_one(Exercise, missing)
-        shown[missing] = _Shown(ex.name, None, ex.load_kind == "assisted")
+        shown[missing] = _Shown(ex.name_in(athlete.language), None, ex.load_kind == "assisted")
     return shown
 
 

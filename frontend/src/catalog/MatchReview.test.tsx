@@ -71,6 +71,28 @@ describe("MatchReview", () => {
     expect(onDone).toHaveBeenCalledWith({ Squats: "sq", "Tractions lestés pause": "wp" });
   });
 
+  it("keeps every name left as written, in one tap", async () => {
+    const { onDone, user } = show([EXACT, CLOSE, NOTHING]);
+    await user.click(screen.getByRole("button", { name: "Garder les 2 noms tels quels" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continuer" })).toBeEnabled());
+    expect(backend.exerciseRequests.map((r) => [r.path, r.body])).toEqual([
+      ["/exercises", { name: CLOSE.name }],
+      ["/exercises", { name: NOTHING.name }],
+    ]);
+    await user.click(screen.getByRole("button", { name: "Continuer" }));
+    const [resolved] = onDone.mock.calls[0]!;
+    expect(Object.keys(resolved).sort()).toEqual([NOTHING.name, "Squats", CLOSE.name].sort());
+    expect(resolved["Squats"]).toBe("sq");
+  });
+
+  it("says when keeping the names fails", async () => {
+    backend.failExercisesWith = 500;
+    const { user } = show([NOTHING]);
+    await user.click(screen.getByRole("button", { name: "Garder le nom restant tel quel" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Échec. Réessaie.");
+    expect(item(NOTHING.name)).toBeInTheDocument();
+  });
+
   it("previews a suggestion without choosing it", async () => {
     const steps = { en: ["Curl it."], fr: ["Fléchis les coudes."] };
     await localDb.catalogExercises.update("cu", { steps, equipment: "dumbbell", muscles: { target: "biceps" } });
@@ -80,7 +102,7 @@ describe("MatchReview", () => {
     await user.click(open);
     const preview = screen.getByRole("region", { name: "Aperçu de dumbbell curl" });
     expect(await within(preview).findByText("Fléchis les coudes.")).toBeInTheDocument();
-    expect(within(preview).getByText("dumbbell · biceps")).toBeInTheDocument();
+    expect(within(preview).getByText("haltères · biceps")).toBeInTheDocument();
     expect(within(preview).getByRole("link")).toHaveAttribute(
       "href",
       "https://www.youtube.com/results?search_query=dumbbell+curl",

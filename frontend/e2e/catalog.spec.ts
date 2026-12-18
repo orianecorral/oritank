@@ -25,7 +25,7 @@ test("browses and searches the Exercise Catalog with the network off", async ({ 
   await page.reload();
   await expect(page.getByRole("heading", { name: "Exercices" })).toBeVisible();
   await page.getByRole("searchbox").fill("tractions lestees");
-  await expect(results.getByRole("listitem").first()).toContainText("Weighted pull-up");
+  await expect(results.getByRole("listitem").first()).toContainText("Traction lestée");
   await page.getByRole("searchbox").fill("squat");
   await expect(results.getByRole("listitem").first()).toContainText("Squat");
   await page.getByRole("button", { name: "Tractions" }).click();

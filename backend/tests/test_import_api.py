@@ -1,9 +1,9 @@
 """POST /api/programs/import (#34): a draft and the matcher's results, nothing written."""
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 
 from oritank.catalog.models import ExerciseAlias
-from oritank.catalog.seeding import seed_catalog
+from oritank.catalog.seeding import load_packaged_seed, seed_catalog
 from oritank.programs import importer
 from oritank.programs.models import Prescription, Program
 from tests.import_fixtures import WEEK_HEADER, layout_b_workbook, template_workbook, workbook
@@ -127,17 +127,47 @@ def matched(client, name, load):
     return body["matches"][0], body["weeks"][0]["sessions"][0]["rows"][0]["load_kg"]
 
 
-def test_a_loaded_bodyweight_name_goes_to_review_until_confirmed(me, db):
+def test_a_loaded_bodyweight_name_is_the_weighted_lift_unless_confirmed(me, db):
     seed_catalog(db, make_seed(SQUAT, CHIN, WEIGHTED_CHIN, PUSH, version="loads"))
     match, load = matched(me, "CHIN-UP", 12)
     assert load == 12
-    assert match["exact"] is None
-    ids = [c["exercise_id"] for c in match["candidates"]]
-    assert ids == [WEIGHTED_CHIN["id"], CHIN["id"]]
-    for chosen in (WEIGHTED_CHIN, CHIN):  # either answer is kept for the next import
-        me.post("/api/exercises/aliases", json={"exercise_id": chosen["id"], "alias": "CHIN-UP"})
-        match, _ = matched(me, "CHIN-UP", 12)
-        assert match["exact"]["exercise_id"] == chosen["id"]
+    assert match["exact"]["exercise_id"] == WEIGHTED_CHIN["id"]
+    me.post("/api/exercises/aliases", json={"exercise_id": CHIN["id"], "alias": "CHIN-UP"})
+    match, _ = matched(me, "CHIN-UP", 12)
+    assert match["exact"]["exercise_id"] == CHIN["id"]
+
+
+def test_the_packaged_catalog_reads_french_coach_names(me, db):
+    """Common French spellings match at once, and come back under their French names."""
+    db.execute(delete(ExerciseAlias))  # the tiny test catalog's, which the real one reuses
+    seed_catalog(db, load_packaged_seed())
+    names = {
+        "DIPS": "Dips lestés",
+        "BENCH PRESS 2CT": "Développé couché pause",
+        "TIRAGE HORIZONTAL UNILATERAL": "Tirage horizontal unilatéral poulie",
+        "CURL MARTEAU": "Curl marteau haltères",
+        "LEG EXTENSION": "Leg extension machine",
+        "SINGLE LEG RDL HALTÈRES": "Soulevé de terre une jambe haltères",
+        "DEVELOPPE MILITAIRE BARRE": "Développé militaire barre",
+        "TIRAGE VERTICAL": "Tirage vertical poulie",
+        "MUSCLE-UP DEADSTOP": "Muscle-up départ arrêté",
+        "RDL BARRE": "Soulevé de terre roumain barre",
+        "EXTENSIONS LOMBAIRES": "Extension lombaire",
+        "HOLLOW": "Gainage hollow",
+        "Gainage": "Gainage",
+        "barbell romanian deadlift": "Soulevé de terre roumain barre",
+    }
+    results = me.post("/api/exercises/match", json={"names": list(names)}).json()["results"]
+    assert {r["name"]: r["exact"] and r["exact"]["name"] for r in results} == names
+
+    # With a load, a bodyweight lift becomes its own weighted version, not a near namesake.
+    for written, shown in {
+        "EXTENSIONS LOMBAIRES": "Extension lombaire lestée",
+        "CHIN-UP": "Chin-up lesté",
+        "Tractions pronation": "Traction lestée",
+    }.items():
+        match, _ = matched(me, written, 12)
+        assert match["exact"]["name"] == shown
 
 
 def test_a_bodyweight_name_stays_exact_without_a_load_or_a_weighted_lift(me, db):

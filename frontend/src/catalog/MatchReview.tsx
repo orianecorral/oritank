@@ -172,6 +172,11 @@ function ReviewItem({
   );
 }
 
+/** Make each name left a New Exercise, as written. Names already done stay done if one fails. */
+async function keepAsWritten(names: string[], onResolved: (name: string, id: string) => void): Promise<void> {
+  for (const name of names) onResolved(name, (await createExercise({ name })).id);
+}
+
 /**
  * The review screen every import shows for names the matcher could not settle.
  * It takes the `POST /api/exercises/match` result. Exact matches are applied as they are;
@@ -192,6 +197,8 @@ export function MatchReview({
   const [resolved, setResolved] = useState<Resolutions>(() =>
     Object.fromEntries(results.flatMap((r) => (r.exact ? [[r.name, r.exact.exercise_id]] : []))),
   );
+  const resolve = (name: string, id: string) => setResolved((current) => ({ ...current, [name]: id }));
+  const keep = usePersonalWrite((names: string[]) => keepAsWritten(names, resolve));
   const exact = results.filter((r) => r.exact);
   const pending = results.filter((r) => !(r.name in resolved));
   const confirmed = results.filter((r) => !r.exact && r.name in resolved);
@@ -200,13 +207,31 @@ export function MatchReview({
     <section className="flex flex-col gap-4">
       <h2 className="text-lg font-semibold">{t("matchReview.title")}</h2>
       {pending.length > 0 && (
+        <div className="panel flex flex-col gap-2 p-4">
+          <p className="text-sm text-muted">{t("matchReview.keepHint")}</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={keep.isPending}
+            onClick={() => keep.mutate(pending.map((r) => r.name))}
+          >
+            {keep.isPending ? t("matchReview.keeping") : t("matchReview.keepAll", { count: pending.length })}
+          </button>
+          {keep.isError && (
+            <p role="alert" className="text-sm text-danger">
+              {t("matchReview.failed")}
+            </p>
+          )}
+        </div>
+      )}
+      {pending.length > 0 && !keep.isPending && (
         <ul aria-label={t("matchReview.toReview")} className="flex flex-col divide-y divide-border">
           {pending.map((result) => (
             <ReviewItem
               key={result.name}
               result={result}
               context={contextOf?.(result.name)}
-              onResolved={(id) => setResolved((current) => ({ ...current, [result.name]: id }))}
+              onResolved={(id) => resolve(result.name, id)}
             />
           ))}
         </ul>

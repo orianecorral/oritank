@@ -6,7 +6,7 @@ import { RulesetCriteria } from "../competitions/RulesetCriteria";
 import { rulesetsJudging } from "../competitions/rulesets";
 import { schemaFor } from "./media";
 import { SchemaMediaItem } from "./SchemaMediaItem";
-import { inLanguage } from "./texts";
+import { catalogWord, inLanguage } from "./texts";
 import type { CatalogExercise } from "./types";
 import { useCatalog, useCatalogSync } from "./useCatalog";
 
@@ -71,8 +71,8 @@ function SheetBody({
   const schema = schemaFor(exercise, byId);
   const steps = inLanguage(exercise.steps, language);
   const mistakes = inLanguage(exercise.mistakes, language);
-  const primary = exercise.muscles.target;
-  const secondary = exercise.muscles.secondary ?? [];
+  const primary = exercise.muscles.target && catalogWord(exercise.muscles.target, language);
+  const secondary = [...new Set((exercise.muscles.secondary ?? []).map((m) => catalogWord(m, language)))];
 
   return (
     <>

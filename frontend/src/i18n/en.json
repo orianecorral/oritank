@@ -298,6 +298,10 @@
     "mergeSubmit": "Merge"
   },
   "matchReview": {
+    "keepHint": "You already know them? Keep them as written: they will be created in your catalog.",
+    "keepAll_one": "Keep the remaining name as written",
+    "keepAll_other": "Keep the {{count}} names as written",
+    "keeping": "Creating…",
     "preview": "Preview",
     "previewOf": "Preview of {{name}}",
     "hide": "Hide",

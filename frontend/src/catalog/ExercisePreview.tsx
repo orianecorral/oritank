@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { schemaFor } from "./media";
 import { SchemaMediaItem } from "./SchemaMediaItem";
-import { inLanguage, videoSearchUrl } from "./texts";
+import { catalogWord, inLanguage, videoSearchUrl } from "./texts";
 import { useCatalog } from "./useCatalog";
 
 /** A link that looks an Exercise name up on YouTube, in a new tab. */
@@ -31,8 +31,11 @@ export function ExercisePreview({ exerciseId, name }: { exerciseId: string; name
   const exercises = catalog.data?.exercises;
   const byId = useMemo(() => new Map((exercises ?? []).map((e) => [e.id, e])), [exercises]);
   const exercise = byId.get(exerciseId);
-  const steps = inLanguage(exercise?.steps, i18n.resolvedLanguage ?? i18n.language);
-  const facts = [exercise?.equipment, exercise?.muscles.target].filter(Boolean).join(" · ");
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const steps = inLanguage(exercise?.steps, language);
+  const facts = [exercise?.equipment, exercise?.muscles.target]
+    .flatMap((word) => (word ? [catalogWord(word, language)] : []))
+    .join(" · ");
   const media = exercise ? schemaFor(exercise, byId).media.slice(0, 1) : [];
 
   return (

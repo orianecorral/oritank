@@ -64,9 +64,9 @@ describe("Exercise Sheet", () => {
     renderApp("/exercises/sq");
     expect(await screen.findByRole("heading", { level: 1, name: "Squat" })).toBeInTheDocument();
     const muscles = section("Muscles");
-    expect(muscles).toHaveTextContent("quads");
-    expect(muscles).toHaveTextContent("glutes");
-    expect(muscles).toHaveTextContent("adductors");
+    expect(muscles).toHaveTextContent("quadriceps");
+    expect(muscles).toHaveTextContent("fessiers");
+    expect(muscles).toHaveTextContent("adducteurs");
     expect(within(section("Étapes")).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
       "Sors la barre.",
       "Descends.",
