@@ -3,14 +3,15 @@ import { Link, useNavigate } from "react-router";
 import { localDb } from "../db/local";
 import { describePrescription, sessionTitle } from "./format";
 import { useExerciseLookup, useProgramView, useProgramWrite } from "./hooks";
-import { type PlacedSession, startSession } from "./repo";
+import { startSession } from "./repo";
 import { PageTitle, RowArrow } from "../shell/PageTitle";
 import { StatusBadge } from "./StatusBadge";
 import { useWarmSchemas } from "./warmSchemas";
 
 /**
  * The Program tab: the active Program's Session of the day, ready to start, and every
- * Week with each Session's status. Everything is read from the phone, so it works offline.
+ * Week with each Session's status. Any Session not logged yet can be started from its row;
+ * the Session of the day then follows on from it. Everything is read from the phone, so it works offline.
  */
 export function ProgramTab() {
   const { t, i18n } = useTranslation();
@@ -37,13 +38,13 @@ export function ProgramTab() {
   const { loaded, today, statusOf, logs, targetOf } = view;
   const program = loaded.program;
 
-  async function start(today: PlacedSession) {
-    const open = logs.get(today.session.id);
+  async function start(sessionId: string) {
+    const open = logs.get(sessionId);
     if (open && open.workout.finished_at === null) {
       navigate(`/workout/${open.workout.id}`);
       return;
     }
-    const workout = await write(() => startSession(localDb, today.session.id, exercises, new Date()));
+    const workout = await write(() => startSession(localDb, sessionId, exercises, new Date()));
     navigate(`/workout/${workout.id}`);
   }
 
@@ -98,7 +99,7 @@ export function ProgramTab() {
                 })}
               </ul>
             )}
-            <button type="button" className="btn-primary" onClick={() => void start(today)}>
+            <button type="button" className="btn-primary" onClick={() => void start(today.session.id)}>
               {statusOf(today.session.id) === "inProgress" ? t("program.resume") : t("program.start")}
             </button>
           </>
@@ -124,20 +125,32 @@ export function ProgramTab() {
           <ul className="flex flex-col divide-y divide-border">
             {sessions.map(({ session }) => {
               return (
-                <li key={session.id}>
+                <li key={session.id} className="flex items-center gap-3">
                   <Link
                     to={`/program/${program.id}/sessions/${session.id}`}
-                    className="flex min-h-12 items-center justify-between gap-2 py-2"
+                    className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-2 py-3"
                   >
-                    <span className="font-semibold">
-                      {t("program.day", { n: session.position + 1 })}
-                      {session.name && ` · ${session.name}`}
-                    </span>
-                    <span className="flex items-center gap-3">
+                    <span className="flex min-w-0 flex-col items-start gap-1.5">
+                      <span className="font-semibold">
+                        {t("program.day", { n: session.position + 1 })}
+                        {session.name && ` · ${session.name}`}
+                      </span>
                       <StatusBadge status={statusOf(session.id)} />
-                      <RowArrow />
                     </span>
+                    {logs.has(session.id) && <RowArrow />}
                   </Link>
+                  {!logs.has(session.id) && (
+                    <button
+                      type="button"
+                      className="btn-secondary shrink-0 text-sm"
+                      aria-label={t("program.startOf", {
+                        title: sessionTitle(t, week.position, session.position, session.name),
+                      })}
+                      onClick={() => void start(session.id)}
+                    >
+                      {t("program.startRow")}
+                    </button>
+                  )}
                 </li>
               );
             })}

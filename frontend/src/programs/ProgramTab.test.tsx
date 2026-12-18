@@ -291,3 +291,33 @@ describe("Planned Sessions on the Workout tab", () => {
     expect(await screen.findByText(/Programme terminé/)).toBeInTheDocument();
   });
 });
+
+describe("Starting any Session", () => {
+  it("starts a later Session from its row, and the Program carries on from there", async () => {
+    const user = userEvent.setup();
+    const { s2 } = await activeProgram();
+    renderApp("/program");
+    await user.click(await screen.findByRole("button", { name: "Commencer Semaine 1 · Jour 2" }));
+    expect(await screen.findByText(/^Cible : 3 × 5/)).toBeInTheDocument();
+    expect(await localDb.workouts.where("session_id").equals(s2.id).count()).toBe(1);
+    await user.click(screen.getByRole("button", { name: "Terminer" }));
+    await screen.findByText(/^Terminée/);
+    await user.click(screen.getByRole("link", { name: "Programme" }));
+    await waitFor(() =>
+      expect(screen.getByRole("region", { name: "Séance du jour" })).toHaveTextContent("Semaine 2 · Jour 1"),
+    );
+    expect(screen.queryByRole("button", { name: "Commencer Semaine 1 · Jour 2" })).not.toBeInTheDocument();
+  });
+
+  it("shows another Week on the Workout tab with the arrows", async () => {
+    const user = userEvent.setup();
+    await activeProgram();
+    renderApp("/workout");
+    await screen.findByRole("region", { name: "Semaine 1" });
+    expect(screen.getByRole("button", { name: "Semaine précédente" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Semaine suivante" }));
+    const week2 = await screen.findByRole("region", { name: "Semaine 2 · peak" });
+    expect(within(week2).getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Semaine suivante" })).toBeDisabled();
+  });
+});

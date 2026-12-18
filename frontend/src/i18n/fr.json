@@ -341,7 +341,11 @@
     "stale_other": "{{count}} modifications non synchronisées depuis plus de 24 h"
   },
   "program": {
+    "startRow": "Commencer",
+    "startOf": "Commencer {{title}}",
     "planned": {
+      "previousWeek": "Semaine précédente",
+      "nextWeek": "Semaine suivante",
       "all": "Tout le programme",
       "next": "Prochaine séance"
     },
