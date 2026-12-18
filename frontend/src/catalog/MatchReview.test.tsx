@@ -71,16 +71,47 @@ describe("MatchReview", () => {
     expect(onDone).toHaveBeenCalledWith({ Squats: "sq", "Tractions lestés pause": "wp" });
   });
 
+  it("previews a suggestion without choosing it", async () => {
+    const steps = { en: ["Curl it."], fr: ["Fléchis les coudes."] };
+    await localDb.catalogExercises.update("cu", { steps, equipment: "dumbbell", muscles: { target: "biceps" } });
+    const { user } = show([CLOSE]);
+    const open = screen.getByRole("button", { name: "Aperçu de dumbbell curl" });
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    await user.click(open);
+    const preview = screen.getByRole("region", { name: "Aperçu de dumbbell curl" });
+    expect(await within(preview).findByText("Fléchis les coudes.")).toBeInTheDocument();
+    expect(within(preview).getByText("dumbbell · biceps")).toBeInTheDocument();
+    expect(within(preview).getByRole("link")).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/results?search_query=dumbbell+curl",
+    );
+    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
+    // One preview at a time.
+    await user.click(screen.getByRole("button", { name: "Aperçu de Weighted pull-up" }));
+    expect(screen.getAllByRole("region", { name: /Aperçu/ })).toHaveLength(1);
+    expect(screen.getByText("Pas de description pour cet exercice.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Aperçu de Weighted pull-up" }));
+    expect(screen.queryByRole("region", { name: /Aperçu/ })).not.toBeInTheDocument();
+  });
+
+  it("looks a written name up on YouTube", () => {
+    show([NOTHING]);
+    const link = screen.getByRole("link", { name: "Voir des vidéos de Planche lean sur YouTube" });
+    expect(link).toHaveAttribute("href", "https://www.youtube.com/results?search_query=Planche+lean");
+    expect(link).toHaveAttribute("rel", "noreferrer noopener");
+  });
+
   it("finds an Exercise the suggestions missed", async () => {
     const { onDone, user } = show([CLOSE]);
     await user.click(screen.getByLabelText("Chercher dans le catalogue"));
     expect(screen.getByRole("button", { name: "Confirmer" })).toBeDisabled();
     const search = { name: "Chercher un exercice" };
     await user.type(screen.getByRole("searchbox", search), "weighted");
-    await user.click(await screen.findByRole("button", { name: /Weighted pull-up/ }));
+    await user.click(await screen.findByRole("button", { name: /^Weighted pull-up/ }));
     await user.click(screen.getByRole("button", { name: "Changer" }));
     await user.type(screen.getByRole("searchbox", search), "squat");
     await user.click(await screen.findByRole("button", { name: /^Squat/ }));
+    expect(screen.getByRole("region", { name: "Aperçu de Squat" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Nom")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Confirmer" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Continuer" })).toBeEnabled());

@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExercisePicker } from "./ExercisePicker";
+import { ExercisePreview, VideoSearchLink } from "./ExercisePreview";
 import { type MatchResult, confirmAlias, createExercise, usePersonalWrite } from "./personal";
 import type { CatalogExercise } from "./types";
 
@@ -23,11 +24,20 @@ async function resolveChoice(written: string, name: string, choice: Choice): Pro
   return created.id;
 }
 
-function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (id: string) => void }) {
+function ReviewItem({
+  result,
+  context,
+  onResolved,
+}: {
+  result: MatchResult;
+  context: string | null;
+  onResolved: (id: string) => void;
+}) {
   const { t } = useTranslation();
   const group = useId();
   // Nothing is preselected: a close match is only ever applied by the Athlete.
   const [choice, setChoice] = useState<Choice | null>(null);
+  const [previewed, setPreviewed] = useState<string | null>(null);
   const [name, setName] = useState(result.name);
   const write = usePersonalWrite((c: Choice) => resolveChoice(result.name, name.trim(), c));
   const ready =
@@ -40,17 +50,37 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
     <li className="flex flex-col gap-2 py-3">
       <fieldset className="flex flex-col gap-2">
         <legend className="font-semibold">{result.name}</legend>
+        {context && <p className="line-clamp-4 text-sm text-muted">{context}</p>}
+        <VideoSearchLink name={result.name} />
         {result.candidates.length === 0 && <p className="text-sm text-muted">{t("matchReview.noCandidates")}</p>}
         {result.candidates.map((candidate) => (
-          <label key={candidate.exercise_id} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name={group}
-              checked={choice?.kind === "pick" && choice.exerciseId === candidate.exercise_id}
-              onChange={() => setChoice({ kind: "pick", exerciseId: candidate.exercise_id })}
-            />
-            <span className="first-letter:uppercase">{candidate.name}</span>
-          </label>
+          <div key={candidate.exercise_id} className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex min-w-0 items-center gap-2">
+                <input
+                  type="radio"
+                  name={group}
+                  checked={choice?.kind === "pick" && choice.exerciseId === candidate.exercise_id}
+                  onChange={() => setChoice({ kind: "pick", exerciseId: candidate.exercise_id })}
+                />
+                <span className="inline-block first-letter:uppercase">{candidate.name}</span>
+              </label>
+              <button
+                type="button"
+                aria-expanded={previewed === candidate.exercise_id}
+                aria-label={t("matchReview.previewOf", { name: candidate.name })}
+                className="shrink-0 px-2 py-1 text-sm text-accent underline"
+                onClick={() =>
+                  setPreviewed((open) => (open === candidate.exercise_id ? null : candidate.exercise_id))
+                }
+              >
+                {previewed === candidate.exercise_id ? t("matchReview.hide") : t("matchReview.preview")}
+              </button>
+            </div>
+            {previewed === candidate.exercise_id && (
+              <ExercisePreview exerciseId={candidate.exercise_id} name={candidate.name} />
+            )}
+          </div>
         ))}
         <label className="flex items-center gap-2">
           <input
@@ -82,16 +112,19 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
       </fieldset>
       {choice?.kind === "other" &&
         (choice.exercise ? (
-          <p className="text-sm">
-            <span className="inline-block font-medium first-letter:uppercase">{choice.exercise.name}</span>{" "}
-            <button
-              type="button"
-              className="text-accent underline"
-              onClick={() => setChoice({ kind: "other", exercise: null })}
-            >
-              {t("matchReview.change")}
-            </button>
-          </p>
+          <>
+            <p className="text-sm">
+              <span className="inline-block font-medium first-letter:uppercase">{choice.exercise.name}</span>{" "}
+              <button
+                type="button"
+                className="text-accent underline"
+                onClick={() => setChoice({ kind: "other", exercise: null })}
+              >
+                {t("matchReview.change")}
+              </button>
+            </p>
+            <ExercisePreview exerciseId={choice.exercise.id} name={choice.exercise.name} />
+          </>
         ) : (
           <ExercisePicker
             label={t("matchReview.search")}
@@ -144,8 +177,17 @@ function ReviewItem({ result, onResolved }: { result: MatchResult; onResolved: (
  * It takes the `POST /api/exercises/match` result. Exact matches are applied as they are;
  * each other name needs the Athlete to pick a match or search the catalog, create a New Exercise or a
  * Variation of…, and confirming records an Alias. `onDone` gets every name's Exercise id.
+ * `contextOf` says where the file uses a name, to help recognise it.
  */
-export function MatchReview({ results, onDone }: { results: MatchResult[]; onDone: (resolved: Resolutions) => void }) {
+export function MatchReview({
+  results,
+  contextOf,
+  onDone,
+}: {
+  results: MatchResult[];
+  contextOf?: (name: string) => string | null;
+  onDone: (resolved: Resolutions) => void;
+}) {
   const { t } = useTranslation();
   const [resolved, setResolved] = useState<Resolutions>(() =>
     Object.fromEntries(results.flatMap((r) => (r.exact ? [[r.name, r.exact.exercise_id]] : []))),
@@ -163,6 +205,7 @@ export function MatchReview({ results, onDone }: { results: MatchResult[]; onDon
             <ReviewItem
               key={result.name}
               result={result}
+              context={contextOf?.(result.name) ?? null}
               onResolved={(id) => setResolved((current) => ({ ...current, [result.name]: id }))}
             />
           ))}

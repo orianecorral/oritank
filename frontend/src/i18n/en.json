@@ -298,6 +298,12 @@
     "mergeSubmit": "Merge"
   },
   "matchReview": {
+    "preview": "Preview",
+    "previewOf": "Preview of {{name}}",
+    "hide": "Hide",
+    "videos": "Watch videos",
+    "videosOf": "Watch videos of {{name}} on YouTube",
+    "noSteps": "No description for this Exercise.",
     "title": "Exercises to review",
     "toReview": "To review",
     "matched": "Recognised",
@@ -433,6 +439,7 @@
       "log": "Log this Session"
     },
     "import": {
+      "usedIn": "In the file: {{where}}: {{what}}",
       "title": "Import a Program",
       "intro": "Pick an .xlsx file. It is read as written, with no AI, and nothing is created before you confirm.",
       "file": ".xlsx file",

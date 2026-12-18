@@ -48,7 +48,8 @@ describe("Program Import", () => {
 
     // Nothing is created before the review is done.
     expect(screen.queryByRole("button", { name: "Créer le programme" })).not.toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Tractions pause" })).toBeInTheDocument();
+    const item = screen.getByRole("group", { name: "Tractions pause" });
+    expect(item).toHaveTextContent("Dans le fichier : Semaine 1 · Jour 1 : 4 × 3 · RPE 7–8 · pause 2s");
     expect(await localDb.programs.count()).toBe(0);
   });
 

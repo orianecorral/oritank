@@ -9,6 +9,7 @@ import { syncCatalog } from "../catalog/sync";
 import { FilePicker } from "../lib/FilePicker";
 import { localDb } from "../db/local";
 import { useExerciseLookup } from "../workouts/hooks";
+import { describePrescription, weekdayName } from "./format";
 import { useProgramWrite } from "./hooks";
 import { type ImportDraft, type ImportIssue, type IssueCode, type RefusalCode, XLSX_TYPE, tagsToAdd, uploadWorkbook } from "./importDraft";
 import { importProgram } from "./repo";
@@ -63,7 +64,7 @@ function Issues({ issues }: { issues: ImportIssue[] }) {
  * added first; a failure there creates nothing, so a retry never duplicates the Program.
  */
 export function ProgramImportPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const write = useProgramWrite();
@@ -99,6 +100,23 @@ export function ProgramImportPage() {
     setResolutions(null);
     upload.reset();
     create.reset();
+  }
+
+  /** Where the file first uses a written name: "Semaine 1 · Jour 2 : 3 × 8 @ 20 kg · RPE 7 · note". */
+  function contextOf(name: string): string | null {
+    const lang = i18n.resolvedLanguage ?? i18n.language;
+    for (const week of draft?.weeks ?? []) {
+      for (const session of week.sessions) {
+        const row = session.rows.find((r) => r.exercise === name);
+        if (!row) continue;
+        const day = session.label ?? (session.weekday === null ? null : weekdayName(session.weekday, lang));
+        const where = [t("program.week", { n: week.number }), day].filter(Boolean).join(" · ");
+        const load = row.load_kg ? { min: row.load_kg, max: null } : null;
+        const what = [describePrescription(row, "external", load, t, lang), row.note].filter(Boolean).join(" · ");
+        return t("program.import.usedIn", { where, what });
+      }
+    }
+    return null;
   }
 
   const rows = draft?.weeks.flatMap((w) => w.sessions) ?? [];
@@ -143,7 +161,7 @@ export function ProgramImportPage() {
           {draft.weeks.length === 0 ? (
             <p className="text-muted">{t("program.import.noWeeks")}</p>
           ) : resolutions === null ? (
-            <MatchReview results={draft.matches} onDone={setResolutions} />
+            <MatchReview results={draft.matches} contextOf={contextOf} onDone={setResolutions} />
           ) : (
             <div className="flex flex-col gap-2 panel p-4">
               <p>{t("program.import.resolved")}</p>

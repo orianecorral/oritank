@@ -298,6 +298,12 @@
     "mergeSubmit": "Fusionner"
   },
   "matchReview": {
+    "preview": "Aperçu",
+    "previewOf": "Aperçu de {{name}}",
+    "hide": "Masquer",
+    "videos": "Voir des vidéos",
+    "videosOf": "Voir des vidéos de {{name}} sur YouTube",
+    "noSteps": "Pas de description pour cet exercice.",
     "title": "Exercices à vérifier",
     "toReview": "À vérifier",
     "matched": "Reconnus",
@@ -433,6 +439,7 @@
       "log": "Noter cette séance"
     },
     "import": {
+      "usedIn": "Dans le fichier : {{where}} : {{what}}",
       "title": "Importer un programme",
       "intro": "Choisis un fichier .xlsx. Il est lu tel quel, sans IA, et rien n'est créé avant ta validation.",
       "file": "Fichier .xlsx",
