@@ -18,8 +18,7 @@ CI sets `TEST_DATABASE_URL` to a Postgres service instead.
 ```sh
 uv run oritank dev-db            # starts an embedded Postgres in .devdb/ and prints its URL
 # put the printed ORITANK_DATABASE_URL=... line in backend/.env
-uv run alembic upgrade head
-uv run oritank seed-catalog      # load or refresh the shared Exercise Catalog (idempotent)
+uv run oritank migrate           # tables and the shared Exercise Catalog, as each deployment does
 uv run oritank create-account --email you@example.com
 ORITANK_COOKIE_SECURE=false uv run uvicorn oritank.main:app --reload   # API under http://127.0.0.1:8000/api
 ```
