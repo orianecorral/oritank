@@ -1,4 +1,4 @@
-"""Training data export (#35): the Athlete's ``Journal`` and ``Records`` as one workbook.
+"""Training data export (#35): the Athlete's ``Journal``, ``Records`` and ``Notes``.
 
 * **Journal:** one row per ticked set of a live Workout, oldest Workout first, each block in
   logbook order (the phone's ``setRows``: position, left before right, Drop Set steps). The
@@ -11,6 +11,9 @@
   merged ids count for the kept Exercise, left/right pairs fold into their weaker side, and a
   set that needs a bodyweight and has none takes the nearest Weigh-in, or is left out when
   there is none. Good Lifts feed the e1RM and the Competition PR, never the rep maxes.
+
+* **Notes:** one row per note: a Workout's, an Exercise's that day (with its tags and what the
+  coach asked for), a set's, then the Cues pinned to an Exercise. Ticked sets or not.
 
 Everything is read through ``scoped``: only the signed-in Athlete's live rows. Text cells go
 through the template writer's ``put``, so they are never formulas.
@@ -32,9 +35,9 @@ from oritank.catalog.models import Exercise
 from oritank.models import Athlete
 from oritank.ownership import scoped
 from oritank.programs.exporter import put_row, widths
-from oritank.programs.models import ReferenceMax
+from oritank.programs.models import Prescription, ReferenceMax
 from oritank.videos.models import LiftVideo
-from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
+from oritank.workouts.models import ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet
 
 NEEDS_BODYWEIGHT = frozenset({"weighted_bodyweight", "assisted", "bodyweight"})
 MAX_REP_COLUMNS = 10
@@ -75,6 +78,19 @@ TEXT = {
         "sides": {"left": "gauche", "right": "droite"},
         "yes": "oui",
         "no": "non",
+        "notes": "Notes",
+        "notes_header": ("Date", "Exercice", "Sur", "Étiquettes", "Note", "Consigne du coach"),
+        "on_workout": "séance",
+        "on_exercise": "exercice",
+        "on_set": "série {n}",
+        "cue": "repère épinglé",
+        "tags": {
+            "pain": "douleur",
+            "technique": "technique",
+            "easy": "facile",
+            "hard": "dur",
+            "tired": "fatigue",
+        },
     },
     "en": {
         "journal": "Journal",
@@ -105,6 +121,19 @@ TEXT = {
         "sides": {"left": "left", "right": "right"},
         "yes": "yes",
         "no": "no",
+        "notes": "Notes",
+        "notes_header": ("Date", "Exercise", "About", "Tags", "Note", "Coach's note"),
+        "on_workout": "workout",
+        "on_exercise": "exercise",
+        "on_set": "set {n}",
+        "cue": "pinned cue",
+        "tags": {
+            "pain": "pain",
+            "technique": "technique",
+            "easy": "easy",
+            "hard": "hard",
+            "tired": "tired",
+        },
     },
 }
 
@@ -212,6 +241,7 @@ def training_workbook(db: Session, athlete: Athlete) -> bytes:
         db.scalars(scoped(select(WeighIn), WeighIn, athlete).order_by(WeighIn.measured_on))
     )
     _records(wb.create_sheet(text["records"]), rows, maxes, kept, weigh_ins, text)
+    _notes(wb.create_sheet(text["notes"]), db, athlete, text)
     out = io.BytesIO()
     wb.save(out)
     return out.getvalue()
@@ -244,6 +274,61 @@ def _journal(ws, rows: list[_Row], kept, videos: set[uuid.UUID], text) -> None:
             ),
         )
     widths(ws, 12, 32, 6, 8, 8, 6, 10, 6, 14, 12, 7)
+
+
+def _notes(ws, db: Session, athlete: Athlete, text) -> None:
+    """Every note the Athlete wrote, oldest Workout first, then the Cues."""
+    put_row(ws, 1, text["notes_header"], bold=True)
+    ws.freeze_panes = "A2"
+    widths(ws, 12, 32, 16, 20, 70, 50)
+    blocks: dict[uuid.UUID, list[WorkoutBlock]] = {}
+    for b in db.scalars(
+        scoped(select(WorkoutBlock), WorkoutBlock, athlete).order_by(WorkoutBlock.position)
+    ):
+        blocks.setdefault(b.workout_id, []).append(b)
+    sets: dict[uuid.UUID, list[WorkoutSet]] = {}
+    for s in db.scalars(scoped(select(WorkoutSet), WorkoutSet, athlete)):
+        sets.setdefault(s.block_id, []).append(s)
+    cues = list(
+        db.scalars(
+            scoped(select(ExerciseNote), ExerciseNote, athlete).order_by(ExerciseNote.created_at)
+        )
+    )
+    ids = {b.exercise_id for found in blocks.values() for b in found}
+    kept = _kept(db, athlete, ids | {c.exercise_id for c in cues})
+    # The coach's words, even from a Program deleted since.
+    asked = dict(
+        db.execute(
+            select(Prescription.id, Prescription.note).where(
+                Prescription.athlete_id == athlete.id, Prescription.note.is_not(None)
+            )
+        ).all()
+    )
+    zone = _zone(athlete)
+    out: list[tuple] = []
+    for w in db.scalars(
+        scoped(select(Workout), Workout, athlete).order_by(Workout.started_at, Workout.id)
+    ):
+        day = w.competition_date or w.started_at.astimezone(zone).date()
+        if w.note:
+            out.append((day, None, text["on_workout"], None, w.note, None))
+        for b in blocks.get(w.id, []):
+            name = kept[b.exercise_id].name
+            coach = asked.get(b.prescription_id)
+            if b.note or b.tags:
+                tags = ", ".join(text["tags"].get(tag, tag) for tag in b.tags)
+                out.append((day, name, text["on_exercise"], tags or None, b.note, coach))
+            mine = sorted(sets.get(b.id, []), key=lambda s: (s.position, _side_order(s)))
+            numbers = {p: n for n, p in enumerate(sorted({s.position for s in mine}), start=1)}
+            for s in mine:
+                if s.note:
+                    where = text["on_set"].format(n=numbers[s.position])
+                    if s.side:
+                        where += f" ({text['sides'][s.side]})"
+                    out.append((day, name, where, None, s.note, coach))
+    out += [(None, kept[c.exercise_id].name, text["cue"], None, c.text, None) for c in cues]
+    for i, row in enumerate(out, start=2):
+        put_row(ws, i, row)
 
 
 def _type(s: WorkoutSet, text) -> str:

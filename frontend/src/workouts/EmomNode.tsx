@@ -1,16 +1,22 @@
 import { useTranslation } from "react-i18next";
 import type { CatalogExercise } from "../catalog/types";
+import { MyNote, NoteContext } from "../notes/BlockNotes";
+import type { ExerciseMemory } from "../notes/repo";
 import { ConfirmButton } from "./ConfirmButton";
 import { type EmomMinute, type MinuteState, type TimelineItem, emomMinutes, isItemDone, nextMinuteState, supersetLetter } from "./groups";
 import { MAX_LOAD_KG, parseDecimal, parseReps } from "./logic";
 import { NumberField } from "./NumberField";
 import type { SetPatch } from "./repo";
+import type { WorkoutBlock } from "./types";
 import { useEmomClock } from "./useEmomClock";
 
 type Props = {
   item: TimelineItem;
   open: boolean;
   exercises: ReadonlyMap<string, CatalogExercise>;
+  /** The coach's note on the block's Prescription. */
+  coachFor?: (block: WorkoutBlock) => string | null;
+  memory?: ReadonlyMap<string, ExerciseMemory>;
   toggleOpen: () => void;
   setMinute: (minute: EmomMinute, state: MinuteState) => void;
   updateMinute: (minute: EmomMinute, changes: SetPatch) => void;
@@ -30,7 +36,7 @@ const clockText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(sec
  * big "Minute N done ✓" button, and every minute listed: tapping one cycles done → missed →
  * blank. The clock never logs anything; each done minute is a set.
  */
-export function EmomNode({ item, open, exercises, toggleOpen, setMinute, updateMinute, deleteGroup }: Props) {
+export function EmomNode({ item, open, exercises, coachFor, memory, toggleOpen, setMinute, updateMinute, deleteGroup }: Props) {
   const { t } = useTranslation();
   const length = item.minutes ?? 0;
   const clock = useEmomClock(item.id, length);
@@ -63,6 +69,9 @@ export function EmomNode({ item, open, exercises, toggleOpen, setMinute, updateM
         </span>
       </button>
 
+      {item.blocks.map(({ block }) => (
+        <NoteContext key={block.id} coach={coachFor?.(block) ?? null} memory={memory?.get(block.exercise_id)} open={open} />
+      ))}
       {open ? (
         <div className="mt-2 flex flex-col gap-3 border-l-4 border-accent pl-3">
           <div className="flex flex-col items-center gap-2 panel p-4">
@@ -152,6 +161,18 @@ export function EmomNode({ item, open, exercises, toggleOpen, setMinute, updateM
           ))}
         </ul>
       )}
+      {item.blocks.map((loaded, i) => (
+        <div key={loaded.block.id}>
+          {open && item.blocks.length > 1 && <h4 className="mt-3 text-sm font-bold first-letter:uppercase">{names[i]}</h4>}
+          <MyNote
+            loaded={loaded}
+            exerciseId={exercises.get(loaded.block.exercise_id)?.id ?? loaded.block.exercise_id}
+            name={names[i]!}
+            open={open}
+            perSet={false}
+          />
+        </div>
+      ))}
     </li>
   );
 }

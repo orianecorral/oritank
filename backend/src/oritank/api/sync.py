@@ -16,7 +16,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
 from oritank.api.deps import CurrentAthlete, Db
-from oritank.api.logging import BlockOut, SetOut, WeighInOut, WorkoutOut
+from oritank.api.logging import BlockOut, ExerciseNoteOut, SetOut, WeighInOut, WorkoutOut
 from oritank.api.programs import (
     AttemptOut,
     PrescriptionOut,
@@ -36,7 +36,7 @@ from oritank.programs.models import (
     ReferenceMax,
 )
 from oritank.videos.models import LiftVideo, VideoFile
-from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
+from oritank.workouts.models import ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
@@ -70,6 +70,7 @@ SYNCED: list[SyncedTable] = [
     # upload queue sends them straight to the store.
     SyncedTable("video_files", VideoFile, FileOut),
     SyncedTable("lift_videos", LiftVideo, ClipOut),
+    SyncedTable("exercise_notes", ExerciseNote, ExerciseNoteOut),
 ]
 
 

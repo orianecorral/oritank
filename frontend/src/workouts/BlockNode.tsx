@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { CatalogExercise, LoadKind } from "../catalog/types";
+import { MyNote, NoteContext } from "../notes/BlockNotes";
+import type { ExerciseMemory } from "../notes/repo";
 import { ConfirmButton } from "./ConfirmButton";
 import { describeSet, formatNumber } from "./format";
 import { MAX_LOAD_KG, RPE_OPTIONS, isBlockDone, needsBodyweight, parseDecimal, parseReps, setRows, totalMass } from "./logic";
@@ -44,10 +46,13 @@ type Props = {
   actions: BlockActions;
   /** Live Lift Videos by set id. */
   clips?: Map<string, LiftVideo[]>;
+  /** The coach's note on the Prescription. */
+  coach?: string | null;
+  memory?: ExerciseMemory;
 };
 
 /** One Exercise of the timeline: a logbook table while open, chips once closed. */
-export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null, clips = NO_CLIPS }: Props) {
+export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, actions, target = null, clips = NO_CLIPS, coach = null, memory }: Props) {
   const { t } = useTranslation();
   const { sets } = loaded;
   const done = isBlockDone(sets);
@@ -76,11 +81,13 @@ export function BlockNode({ loaded, exercise, open, lastTime, bodyweightKg, acti
           {t("workout.target.line", { target: target.line })}
         </p>
       )}
+      <NoteContext coach={coach} memory={memory} open={open} />
       {open ? (
         <OpenBlock {...{ loaded, kind, name, lastTime, bodyweightKg, actions, target, clips }} />
       ) : (
         <BlockChips sets={sets} kind={kind} label={t("workout.block.chips", { name })} clips={clips} />
       )}
+      <MyNote loaded={loaded} exerciseId={exercise?.id ?? loaded.block.exercise_id} name={name} open={open} />
     </li>
   );
 }
@@ -124,7 +131,7 @@ export function BlockChips({
   );
 }
 
-type OpenProps = Omit<Props, "exercise" | "open" | "target"> & {
+type OpenProps = Omit<Props, "exercise" | "open" | "target" | "coach" | "memory"> & {
   kind: LoadKind;
   name: string;
   target: BlockTarget | null;

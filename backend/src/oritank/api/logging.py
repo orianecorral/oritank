@@ -25,7 +25,7 @@ from oritank.programs.models import Prescription, Program, ProgramSession
 from oritank.rulesets import RULESETS
 from oritank.videos.cascade import purge_objects, tombstone_clips
 from oritank.videos.models import LiftVideo
-from oritank.workouts.models import WeighIn, Workout, WorkoutBlock, WorkoutSet
+from oritank.workouts.models import ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet
 from oritank.workouts.sync import tombstone, tombstone_where, upsert
 
 router = APIRouter(tags=["logging"])
@@ -36,8 +36,12 @@ MAX_DURATION_S = 86_400.0
 MAX_POSITION = 9_999
 MAX_EMOM_MINUTES = 120
 MAX_DROP_STEP = 19
+MAX_NOTE = 2000
+MAX_TAGS = 12
 MAX_ATTEMPT = 2  # Attempts are positions 0-2: 1st, 2nd and 3rd
 
+# Tag names belong to the phone; the server only bounds them, so a new one is never refused.
+Tag = Annotated[str, Field(min_length=1, max_length=24)]
 Bodyweight = Annotated[float, Field(gt=0, le=MAX_BODYWEIGHT_KG)]
 
 
@@ -144,6 +148,8 @@ class BlockBody(_Body):
     prescription_id: uuid.UUID | None = None
     group_id: uuid.UUID | None = None
     emom_minutes: int | None = Field(default=None, ge=1, le=MAX_EMOM_MINUTES)
+    note: str | None = Field(default=None, max_length=MAX_NOTE)
+    tags: list[Tag] = Field(default_factory=list, max_length=MAX_TAGS)
 
     @model_validator(mode="after")
     def group_matches_kind(self) -> "BlockBody":
@@ -171,6 +177,7 @@ class SetBody(_Body):
     drop_step: int = Field(default=0, ge=0, le=MAX_DROP_STEP)
     missed: bool = False
     attempt_result: Literal["good", "no"] | None = None
+    note: str | None = Field(default=None, max_length=MAX_NOTE)
 
     @model_validator(mode="after")
     def steps_and_missed(self) -> "SetBody":
@@ -217,6 +224,7 @@ class SetOut(_Out):
     drop_step: int
     missed: bool
     attempt_result: str | None
+    note: str | None
 
 
 class BlockOut(_Out):
@@ -228,6 +236,8 @@ class BlockOut(_Out):
     prescription_id: uuid.UUID | None
     group_id: uuid.UUID | None
     emom_minutes: int | None
+    note: str | None
+    tags: list[str]
 
 
 class NestedBlockOut(BlockOut):
@@ -381,11 +391,44 @@ def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoS
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+# --- Cues (notes pinned to an Exercise) ------------------------------------------------------
+
+
+class ExerciseNoteBody(_Body):
+    exercise_id: uuid.UUID
+    text: str = Field(min_length=1, max_length=MAX_NOTE)
+
+
+class ExerciseNoteOut(_Out):
+    exercise_id: uuid.UUID
+    text: str
+
+
+@router.put("/exercise-notes/{row_id}")
+def put_exercise_note(
+    row_id: uuid.UUID, body: ExerciseNoteBody, athlete: CurrentAthlete, db: Db
+) -> ExerciseNoteOut:
+    _visible_exercise(db, body.exercise_id, athlete)
+    body.exercise_id = personal.resolve(db, athlete, body.exercise_id)
+    return ExerciseNoteOut.model_validate(_upsert(db, ExerciseNote, row_id, athlete, body))
+
+
+@router.delete("/exercise-notes/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_exercise_note(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    tombstone(db, ExerciseNote, row_id, athlete)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 # --- helpers ---------------------------------------------------------------------------------
 
 
 def _upsert(db, model, row_id: uuid.UUID, athlete: Athlete, body: _Body):
     values = body.model_dump(exclude={"updated_at", "created_at"})
+    # A phone still running the app from before notes sends rows without them: that must not
+    # erase what another device wrote. Only a field that was sent is written.
+    for late in ("note", "tags"):
+        if late in values and late not in body.model_fields_set:
+            del values[late]
     return upsert(db, model, row_id, athlete, values, body.updated_at, body.created_at)
 
 

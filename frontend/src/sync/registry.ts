@@ -16,6 +16,7 @@ export const SYNCED = [
   { store: "workouts", server: "workouts", path: "/workouts" },
   { store: "workoutBlocks", server: "workout_blocks", path: "/workout-blocks" },
   { store: "workoutSets", server: "workout_sets", path: "/workout-sets" },
+  { store: "exerciseNotes", server: "exercise_notes", path: "/exercise-notes" },
   { store: "weighIns", server: "weigh_ins", path: "/weigh-ins" },
   // Lift Videos (#40): a clip after its file and its set. The bytes go through the upload queue.
   { store: "videoFiles", server: "video_files", path: "/video-files" },

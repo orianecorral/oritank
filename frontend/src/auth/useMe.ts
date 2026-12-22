@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Unauthenticated, api } from "../api/client";
 import { CATALOG_META_KEY } from "../catalog/sync";
 import { type LocalDb, localDb } from "../db/local";
+import { clearDrafts } from "../notes/draft";
 import { CURSOR_META_KEY } from "../sync/pull";
 import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
 import { queueIdle } from "../videos/queue";
@@ -80,6 +81,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.workoutBlocks,
     db.workoutSets,
     db.weighIns,
+    db.exerciseNotes,
     db.programs,
     db.programWeeks,
     db.programSessions,
@@ -91,6 +93,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.videoBlobs,
     db.outbox,
   ];
+  clearDrafts();
   await syncIdle(db);
   await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {

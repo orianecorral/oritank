@@ -42,7 +42,12 @@ export function WorkoutTab() {
       <Link to="/workout/import-hevy" className="text-sm text-accent underline">
         {t("workout.importHevy")}
       </Link>
-      <h2 className="lift-name pt-4">{t("workout.history")}</h2>
+      <div className="flex items-baseline justify-between gap-3 pt-4">
+        <h2 className="lift-name">{t("workout.history")}</h2>
+        <Link to="/workout/notes" className="text-sm text-accent underline">
+          {t("notes.title")}
+        </Link>
+      </div>
       {list.data && list.data.length === 0 && <p className="text-muted">{t("workout.noWorkouts")}</p>}
       {list.data && list.data.length > 0 && (
         <ul aria-label={t("workout.history")} className="stagger flex flex-col divide-y divide-border border-y border-border">
@@ -60,6 +65,7 @@ export function WorkoutTab() {
                     ? t("workout.noExercises")
                     : exerciseIds.map((id) => exercises.get(id)?.name ?? t("workout.unknownExercise")).join(" · ")}
                 </span>
+                {workout.note && <span className="line-clamp-1 text-sm">{workout.note}</span>}
                 <span className="text-xs text-muted">
                   {t("workout.doneSets", { count: doneSets })}
                   {durationText(workout, t) && ` · ${durationText(workout, t)}`}

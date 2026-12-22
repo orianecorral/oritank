@@ -175,7 +175,30 @@ describe("version 8", () => {
     });
     expect(await db.workoutSets.get("s1")).toMatchObject({ attempt_result: null });
     expect(await db.workouts.where("program_id").equals("p1").count()).toBe(0);
-    expect(SCHEMA_VERSION).toBe(8);
+    db.close();
+  });
+});
+
+describe("version 9", () => {
+  it("keeps everything logged, with no notes yet", async () => {
+    const name = `v8-${crypto.randomUUID()}`;
+    const v3 = new Dexie(name);
+    v3.version(1).stores({ meta: "key" });
+    v3.version(3).stores({
+      workouts: "id, started_at",
+      workoutBlocks: "id, workout_id",
+      workoutSets: "id, block_id, exercise_id",
+    });
+    await v3.table("workoutBlocks").put({ id: "b1", workout_id: "w1", exercise_id: "sq" });
+    await v3.table("workoutSets").put({ id: "s1", block_id: "b1", exercise_id: "sq", reps: 5 });
+    v3.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.workoutBlocks.get("b1")).toMatchObject({ exercise_id: "sq", note: null, tags: [] });
+    expect(await db.workoutSets.get("s1")).toMatchObject({ reps: 5, note: null });
+    expect(await db.workoutBlocks.where("note").above("").count()).toBe(0);
+    expect(await db.exerciseNotes.count()).toBe(0);
+    expect(SCHEMA_VERSION).toBe(9);
     db.close();
   });
 });

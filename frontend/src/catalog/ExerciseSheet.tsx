@@ -2,6 +2,7 @@ import { type ReactNode, useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ExerciseProgress } from "../progress/ExerciseProgress";
+import { ExerciseNotes } from "../notes/ExerciseNotes";
 import { RulesetCriteria } from "../competitions/RulesetCriteria";
 import { rulesetsJudging } from "../competitions/rulesets";
 import { schemaFor } from "./media";
@@ -76,6 +77,9 @@ function SheetBody({
 
   return (
     <>
+      <Section title={t("notes.title")}>
+        <ExerciseNotes key={exercise.id} exerciseId={exercise.id} />
+      </Section>
       {schema.media.length > 0 && (
         <Section title={t("sheet.schema")}>
           {schema.from && <p className="text-sm text-muted">{t("sheet.schemaFrom", { name: schema.from.name })}</p>}

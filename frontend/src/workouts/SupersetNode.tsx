@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { CatalogExercise } from "../catalog/types";
 import { type BlockActions, type BlockTarget, BlockChips, OpenBlock } from "./BlockNode";
+import { MyNote, NoteContext } from "../notes/BlockNotes";
+import type { ExerciseMemory } from "../notes/repo";
 import { ConfirmButton } from "./ConfirmButton";
 import { type TimelineItem, isItemDone, supersetLetter } from "./groups";
 import type { WorkoutBlock, WorkoutSet } from "./types";
@@ -14,6 +16,9 @@ type Props = {
   bodyweightKg: number | null;
   actionsFor: (block: WorkoutBlock) => BlockActions;
   targetFor: (block: WorkoutBlock) => BlockTarget | null;
+  /** The coach's note on the block's Prescription. */
+  coachFor?: (block: WorkoutBlock) => string | null;
+  memory?: ReadonlyMap<string, ExerciseMemory>;
   toggleOpen: () => void;
   addRound: () => void;
   deleteGroup: () => void;
@@ -25,7 +30,7 @@ type Props = {
  * A Superset (#30): one timeline block with a coloured rail and a logbook table per Exercise,
  * lettered A, B, C… Round r is set r of every table; "+ Round" adds one to each.
  */
-export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, actionsFor, targetFor, toggleOpen, addRound, deleteGroup, clips }: Props) {
+export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, actionsFor, targetFor, coachFor, memory, toggleOpen, addRound, deleteGroup, clips }: Props) {
   const { t } = useTranslation();
   const done = isItemDone(item);
   const members = item.blocks.map(({ block }, i) => ({
@@ -61,6 +66,7 @@ export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, ac
             <div key={m.block.id}>
               {open && <h4 className="font-bold first-letter:uppercase">{label}</h4>}
               {target && open && <p className="text-sm text-muted">{t("workout.target.line", { target: target.line })}</p>}
+              <NoteContext coach={coachFor?.(m.block) ?? null} memory={memory?.get(m.block.exercise_id)} open={open} />
               {open ? (
                 <OpenBlock
                   loaded={loaded}
@@ -76,6 +82,7 @@ export function SupersetNode({ item, open, exercises, lastTime, bodyweightKg, ac
               ) : (
                 <BlockChips sets={loaded.sets} kind={m.exercise?.load_kind ?? "external"} label={t("workout.block.chips", { name: label })} prefix={m.letter} clips={clips} />
               )}
+              <MyNote loaded={loaded} exerciseId={m.exercise?.id ?? m.block.exercise_id} name={label} open={open} />
             </div>
           );
         })}

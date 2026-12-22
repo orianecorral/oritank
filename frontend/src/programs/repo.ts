@@ -530,6 +530,8 @@ export async function startSession(
           prescription_id: rx.id,
           group_id: group?.id ?? null,
           emom_minutes: group?.minutes ?? null,
+          note: null,
+          tags: [],
         };
         await add(db.workoutBlocks, [block], now);
         const count = group?.kind === "emom" ? emomSetCount(group.minutes ?? 0, group.size, group.index) : rx.sets;

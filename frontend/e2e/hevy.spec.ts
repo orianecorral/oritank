@@ -12,7 +12,7 @@ type Detail = {
   id: string;
   started_at: string;
   note: string | null;
-  blocks: { kind: string; group_id: string | null; sets: { set_type: string; drop_step: number; load_kg: number | null; bodyweight_kg: number | null }[] }[];
+  blocks: { note: string | null; kind: string; group_id: string | null; sets: { set_type: string; drop_step: number; load_kg: number | null; bodyweight_kg: number | null }[] }[];
 };
 
 function hevyExport(run: number, weighted: string) {
@@ -139,7 +139,7 @@ test("imports a Hevy export, reviewed, and a second run adds nothing", async ({ 
   expect(imported).toHaveLength(2);
   const pull = imported.find((w) => w.note!.startsWith("Invented pull day"))!;
   const detail = (await (await page.request.get(`/api/workouts/${pull.id}`)).json()) as Detail;
-  expect(detail.note).toContain(`${weighted} : invented note`);
+  expect(detail.blocks[0]!.note).toBe("invented note");
   expect(detail.blocks).toHaveLength(1);
   expect(detail.blocks[0]!.sets.map((s) => [s.set_type, s.drop_step, s.load_kg])).toEqual([
     ["drop", 0, 10],

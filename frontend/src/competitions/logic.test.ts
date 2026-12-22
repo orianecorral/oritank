@@ -34,6 +34,7 @@ function attempt(exerciseId: string, position: number, load: number, result: "go
     drop_step: 0,
     missed: false,
     attempt_result: result,
+    note: null,
     ...extra,
   };
 }

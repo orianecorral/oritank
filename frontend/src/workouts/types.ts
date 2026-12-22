@@ -68,6 +68,10 @@ export type WorkoutBlock = SyncRow & {
   group_id: string | null;
   /** An EMOM's length in minutes, the same on each block of its group. */
   emom_minutes: number | null;
+  /** The Athlete's own words on this Exercise that day. */
+  note: string | null;
+  /** Quick tags, from `notes/tags.ts`. */
+  tags: string[];
 };
 
 /**
@@ -99,6 +103,16 @@ export type WorkoutSet = SyncRow & {
    * or null while not judged. Null on every other set.
    */
   attempt_result: AttemptResult | null;
+  note: string | null;
+};
+
+/**
+ * A Cue: a reminder pinned to an Exercise (rack height, grip), shown every time it is done. An
+ * Exercise may have several, each its own row, so two devices never overwrite each other.
+ */
+export type ExerciseNote = SyncRow & {
+  exercise_id: string;
+  text: string;
 };
 
 export type WeighIn = SyncRow & {

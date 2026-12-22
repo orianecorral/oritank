@@ -1,8 +1,9 @@
 """Map a Hevy export onto the logging model (#37). Pure: no database, no clock.
 
-* A Hevy workout becomes a Workout; its title, description, exercise notes and the sets marked
-  ``failure`` become the Workout note (decision H3).
-* Each exercise is one block. Exercises sharing a ``superset_id`` (two or more) are one
+* A Hevy workout becomes a Workout; its title, description and the sets marked ``failure``
+  become the Workout note (decision H3).
+* Each exercise is one block, which keeps the exercise's own notes. Exercises sharing a
+  ``superset_id`` (two or more) are one
   Superset; a round is a set position, so rounds match by set order.
 * ``warmup`` → warm-up; ``normal`` and ``failure`` → working. A run of ``dropset`` rows and the
   set before them are one Drop Set: one position, ``drop_step`` 0, 1, 2…
@@ -40,7 +41,6 @@ _FAILURE = {
     "fr": "{exercise}, série {n} : à l'échec",
     "en": "{exercise}, set {n}: to failure",
 }
-_EXERCISE_NOTE = {"fr": "{exercise} : {note}", "en": "{exercise}: {note}"}
 
 
 def suggested_load_kind(hevy_type: str | None) -> str | None:
@@ -75,6 +75,7 @@ class PlannedBlock:
     title: str
     group: int | None  # the Hevy superset id, when two or more exercises share it
     sets: list[PlannedSet]
+    note: str | None = None
 
 
 @dataclass
@@ -197,16 +198,17 @@ def _workout(w: HevyWorkout, tz: ZoneInfo, language: str) -> PlannedWorkout:
     lines: list[str] = []
     blocks: list[PlannedBlock] = []
     failure = _FAILURE.get(language, _FAILURE["en"])
-    exercise_note = _EXERCISE_NOTE.get(language, _EXERCISE_NOTE["en"])
     for exercise in _ordered(w.exercises):
         failures: list[int] = []
         sets = _sets(exercise, report, failures)
         if not sets:
             continue
-        if exercise.notes and exercise.notes.strip():
-            lines.append(exercise_note.format(exercise=exercise.title, note=exercise.notes.strip()))
         lines += [failure.format(exercise=exercise.title, n=n) for n in dict.fromkeys(failures)]
-        blocks.append(PlannedBlock(exercise.title, exercise.superset_id, sets))
+        own = (exercise.notes or "").strip()
+        if len(own) > MAX_NOTE:
+            own = own[: MAX_NOTE - 1] + "…"
+            report.add("note_truncated", exercise.title)
+        blocks.append(PlannedBlock(exercise.title, exercise.superset_id, sets, own or None))
     sizes = Counter(b.group for b in blocks if b.group is not None)
     for b in blocks:
         if b.group is not None and sizes[b.group] < 2:
