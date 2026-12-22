@@ -125,7 +125,7 @@ describe("notes in a Workout", () => {
 
     await user.click(screen.getByRole("button", { name: /Fermer/ }));
     expect(await screen.findByText("Genoux dehors")).toBeInTheDocument();
-    expect(screen.getByText("Trop vite")).toBeInTheDocument();
+    expect(await screen.findByText("Trop vite")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Modifier la note" })).not.toBeInTheDocument();
   });
 
