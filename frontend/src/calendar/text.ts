@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import type { PlacedSession } from "../programs/repo";
 import type { ProgramSession } from "../programs/types";
 import { daysBetween } from "./logic";
 
@@ -22,11 +23,15 @@ export const weekRange = (from: string, to: string, lang: string) =>
 
 export const sessionName = (session: ProgramSession, t: TFunction) => session.name ?? t("program.day", { n: session.position + 1 });
 
-/** The name without "Jour 2 ·" in front, for the small blocks of the wall. */
-export function shortName(session: ProgramSession, t: TFunction): string {
-  const name = session.name?.replace(/^(jour|day)\s*\d+\s*[·:–-]?\s*/i, "").trim();
-  return name || t("calendar.dayShort", { n: session.position + 1 });
-}
+/** The name without "Jour 2 ·" in front, for the small blocks of the wall: their tag says the day. */
+export const shortName = (session: ProgramSession) => (session.name ?? "").replace(/^(jour|day)\s*\d+\s*[·:–-]?\s*/i, "").trim();
+
+/** The Program Week a Session belongs to, wherever it was moved: "Semaine 2 · Force". */
+export const weekName = ({ week }: PlacedSession, t: TFunction) => t("program.week", { n: week.position + 1 }) + (week.phase ? ` · ${week.phase}` : "");
+
+/** The same in a few letters, with the day in that Week: "S2·J1". */
+export const weekTag = ({ week, session }: PlacedSession, t: TFunction) =>
+  `${t("calendar.weekShort", { n: week.position + 1 })}·${t("calendar.dayShort", { n: session.position + 1 })}`;
 
 /** "J-32", "J" on the day, null once it is past. */
 export function countdown(today: string, goal: string | null, t: TFunction): string | null {

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { Calendar, CalendarItem, CalendarWeek } from "./logic";
-import { dayNumber, longDay, shortDay, weekdayShort } from "./text";
+import { dayNumber, longDay, shortDay, weekName, weekdayShort } from "./text";
 
 type Props = {
   calendar: Calendar;
@@ -52,6 +52,7 @@ export function Rack({ calendar, week, titleOf, onOpen, onDay, onWeek }: Props) 
 
 function Bar({ item, title, onOpen }: { item: CalendarItem; title: string; onOpen: () => void }) {
   const { t, i18n } = useTranslation();
+  const week = item.placed ? weekName(item.placed, t) : undefined;
   const plates = Array.from({ length: item.level }, (_, i) => <i key={i} style={{ height: PLATE_PX(item.level, i) }} />);
   return (
     <button
@@ -61,6 +62,7 @@ function Bar({ item, title, onOpen }: { item: CalendarItem; title: string; onOpe
       data-status={item.status}
       className="cal-bar"
       aria-label={`${title}, ${t(`calendar.status.${item.status}`)}, ${longDay(item.day, i18n.language)}`}
+      aria-description={week}
       onClick={onOpen}
     >
       {item.level > 0 && (
@@ -71,6 +73,11 @@ function Bar({ item, title, onOpen }: { item: CalendarItem; title: string; onOpe
         </span>
       )}
       <span className="cal-name">{title}</span>
+      {week && (
+        <span aria-hidden="true" className="cal-week">
+          {week}
+        </span>
+      )}
     </button>
   );
 }

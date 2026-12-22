@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Calendar, CalendarItem } from "./logic";
-import { dayNumber, longDay, shortDay, shortName, weekdayShort } from "./text";
+import { dayNumber, longDay, shortDay, shortName, weekName, weekTag, weekdayShort } from "./text";
 
 type Props = {
   calendar: Calendar;
@@ -11,7 +11,7 @@ type Props = {
 };
 
 /** Harder is taller; several on one day share the room under the date, 2 px apart. */
-const blockPx = (level: number, count: number) => Math.min(16 + level * 8, (58 - 2 * (count - 1)) / count);
+const blockPx = (level: number, count: number) => Math.min(28 + level * 8, (70 - 2 * (count - 1)) / count);
 /** Whole lines only: 3 px of padding, then 11 px a line (`.cal-block`). */
 const linesIn = (px: number) => Math.floor((px - 3) / 11);
 
@@ -22,7 +22,7 @@ const linesIn = (px: number) => Math.floor((px - 3) / 11);
 export function Wall({ calendar, titleOf, onOpen, onDay, onWeek }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
-  const short = (item: CalendarItem) => (item.placed ? shortName(item.placed.session, t) : titleOf(item));
+  const short = (item: CalendarItem) => (item.placed ? shortName(item.placed.session) : titleOf(item));
   return (
     <div className="isolate flex flex-col">
       <div aria-hidden="true" className="cal-row border-b-0 text-center text-[11px] text-muted">
@@ -70,12 +70,14 @@ export function Wall({ calendar, titleOf, onOpen, onDay, onWeek }: Props) {
                     className="cal-block"
                     style={{ height: item.kind === "goal" ? "calc(100% - 16px)" : blockPx(item.level, items.length) }}
                     aria-label={`${titleOf(item)}, ${t(`calendar.status.${item.status}`)}, ${longDay(day, lang)}`}
+                    aria-description={item.placed ? weekName(item.placed, t) : undefined}
                     onClick={() => onOpen(item)}
                   >
                     {item.kind === "goal" ? (
                       <span aria-hidden="true">{t("calendar.goalShort")}</span>
                     ) : (
                       <span aria-hidden="true" className="cal-block-name" style={{ maxHeight: linesIn(blockPx(item.level, items.length)) * 11 }}>
+                        {item.placed && <span className="cal-tag">{weekTag(item.placed, t)}</span>}
                         {short(item)}
                       </span>
                     )}
