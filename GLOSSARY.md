@@ -99,6 +99,14 @@ _Avoid_: User, profile
 What the **Athlete** actually did on a given day, as logged sets of weight × reps. A Workout may follow a **Session**, or it may be ad hoc.
 _Avoid_: Session (that is the plan, not the record)
 
+**Gym Mode**:
+The running **Workout** shown one set at a time on the whole screen, with the **Rest** after each. It logs the same sets as the logbook and either can take over from the other.
+_Avoid_: Focus mode, player
+
+**Rest**:
+The countdown between two sets in **Gym Mode**. Its length is the **Athlete**'s own per **Exercise**, kept on the phone and never synced. A Superset rests after the round, not inside it.
+_Avoid_: Pause, break
+
 **Exercise**:
 A movement that can be planned or logged and that has its own PRs. Weighted pull-up and weighted chin-up are therefore two Exercises.
 _Avoid_: Movement, lift (when you mean any exercise)

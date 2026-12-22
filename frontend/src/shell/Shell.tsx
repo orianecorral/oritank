@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useMatch, useNavigationType } from "react-router";
 import { useCatalogSync } from "../catalog/useCatalog";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
@@ -36,14 +36,13 @@ export function Shell() {
   useEffect(() => {
     if (navigation !== "POP") window.scrollTo?.({ top: 0 });
   }, [pathname, navigation]);
+  const gym = useMatch("/workout/:workoutId/gym") !== null;
   const active = TABS.findIndex((tab) => pathname.startsWith(tab.to));
-  return (
+  // Gym Mode has the whole screen; syncing goes on behind it.
+  const page = gym ? <Outlet /> : (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col [--bottom-bar:3.5rem] has-[[data-running]]:[--bottom-bar:7rem]">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <span className="border-l-4 border-hot pl-2 text-lg leading-none font-black [font-stretch:125%]">{t("app.name")}</span>
-        <SyncRunner />
-        <CatalogSyncRunner />
-        <VideoQueueRunner />
         <span className="flex items-center gap-1">
           <SyncBadge />
           <Link to="/settings" className="p-2 text-muted hover:text-text" aria-label={t("nav.settings")}>
@@ -79,5 +78,13 @@ export function Shell() {
         </ul>
       </nav>
     </div>
+  );
+  return (
+    <>
+      <SyncRunner />
+      <CatalogSyncRunner />
+      <VideoQueueRunner />
+      {page}
+    </>
   );
 }

@@ -242,7 +242,8 @@ describe("EMOM", () => {
 
     await user.click(screen.getByRole("button", { name: "Démarrer" }));
     expect(beeps).toBe(1);
-    await waitFor(() => expect(locks).toHaveLength(1));
+    // One for the running Workout, one for the clock.
+    await waitFor(() => expect(locks).toHaveLength(2));
     expect(screen.getByRole("button", { name: "Minute 1 faite ✓" })).toBeInTheDocument();
 
     await advance(15_000);
@@ -251,9 +252,9 @@ describe("EMOM", () => {
     expect(screen.getByText("Minute 2 / 4")).toBeInTheDocument();
     expect(beeps).toBe(2);
 
-    // Pause holds the time exactly and lets the screen sleep.
+    // Pause holds the time exactly and lets go of the clock's own lock.
     await user.click(screen.getByRole("button", { name: "Pause" }));
-    await waitFor(() => expect(locks[0]!.released).toBe(true));
+    await waitFor(() => expect(locks.map((l) => l.released)).toEqual([false, true]));
     const paused = screen.getByRole("timer").textContent;
     await advance(120_000);
     expect(screen.getByRole("timer")).toHaveTextContent(paused!);
