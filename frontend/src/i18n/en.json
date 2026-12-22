@@ -1147,5 +1147,51 @@
       "network": "Dictation needs the internet. Log the set with the buttons.",
       "failed": "Dictation didn't work. Log the set with the buttons."
     }
+  },
+  "music": {
+    "title": "Your music",
+    "nothing": "Nothing playing",
+    "choose": "Choose a playlist",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next track",
+    "previous": "Previous track",
+    "on": "On {{device}}",
+    "open": "Open Spotify",
+    "playlists": "Your playlists",
+    "playList": "Play {{name}}",
+    "intro": "Connect Spotify to see the current track, pause, skip and start a playlist without leaving your set. You need Spotify Premium, and the Spotify app open on your phone.",
+    "privacy": "oritank only sends these commands to Spotify, never your training. The connection stays on this phone and you can cut it in Settings.",
+    "connect": "Connect Spotify",
+    "disconnect": "Disconnect Spotify",
+    "setting": "Music in Gym Mode",
+    "connecting": "Connecting to Spotify…",
+    "back": "Go back",
+    "refused": "You did not give access: nothing was connected.",
+    "connectOffline": "No network to finish connecting. Go back and try again later.",
+    "connectFailed": "Connecting to Spotify did not work. Go back and try again.",
+    "state": {
+      "off": "Spotify is not connected.",
+      "on": "Spotify is connected on this phone.",
+      "expired": "Spotify asks you to connect again."
+    },
+    "problem": {
+      "offline": "No network",
+      "expired": "Reconnect Spotify",
+      "noDevice": "Open Spotify first",
+      "premium": "Spotify Premium needed",
+      "notAllowed": "Account not allowed",
+      "busy": "Spotify asks to wait",
+      "failed": "Spotify did not answer"
+    },
+    "help": {
+      "offline": "The buttons need a network. Your downloaded music goes on in the Spotify app, and your workout is saved as usual.",
+      "expired": "Spotify asks you to connect again now and then, at least every six months.",
+      "noDevice": "Spotify is asleep. Open it on your phone, start a track, then come back here.",
+      "premium": "Spotify only allows remote control with a Premium account.",
+      "notAllowed": "This Spotify account is not on the list of allowed people. Ask whoever runs oritank to add you.",
+      "busy": "Too many requests at once. The buttons come back by themselves a little later.",
+      "failed": "Try again in a moment, or use the Spotify app."
+    }
   }
 }
