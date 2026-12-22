@@ -121,12 +121,10 @@ def test_workouts_keep_their_times_and_local_dates():
     assert mixed.local_date == date(2026, 3, 30)
 
 
-def test_the_note_holds_title_description_exercise_notes_and_failure_marks():
+def test_notes_stay_with_what_they_are_about():
     lower = plan().workouts[0]
-    assert lower.note == (
-        "Lower test day\nInvented description\n"
-        "Test Squat : Invented exercise note\nTest Squat, série 4 : à l'échec"
-    )
+    assert lower.note == ("Lower test day\nInvented description\nTest Squat, série 4 : à l'échec")
+    assert next(b for b in lower.blocks if b.title == "Test Squat").note == "Invented exercise note"
     assert plan(language="en").workouts[0].note.endswith("Test Squat, set 4: to failure")
 
 
@@ -138,6 +136,14 @@ def test_a_long_note_is_cut_and_reported():
     assert len(w.note) == mapping.MAX_NOTE
     assert w.note.endswith("…")
     assert [r.code for r in w.report] == ["note_truncated"]
+
+
+def test_a_long_exercise_note_is_cut_and_reported():
+    data = {"workouts": [workout("t", [{"type": "normal", "reps": 5}])]}
+    data["workouts"][0]["exercises"][0]["notes"] = "n" * 5000
+    w = plan(data).workouts[0]
+    assert len(w.blocks[0].note) == mapping.MAX_NOTE
+    assert [(r.code, r.exercise) for r in w.report] == [("note_truncated", w.blocks[0].title)]
 
 
 def test_an_end_before_the_start_is_dropped():

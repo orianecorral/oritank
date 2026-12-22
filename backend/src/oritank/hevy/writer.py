@@ -172,6 +172,8 @@ def _workout(
                 prescription_id=None,
                 group_id=_id(wid, "superset", block.group) if grouped else None,
                 emom_minutes=None,
+                note=block.note,
+                tags=[],
                 **owned,
             )
         )

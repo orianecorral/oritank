@@ -61,6 +61,7 @@ function set(extra: Partial<WorkoutSet> = {}): WorkoutSet {
     drop_step: 0,
     missed: false,
     attempt_result: null,
+    note: null,
     ...extra,
   };
 }
@@ -78,6 +79,8 @@ function block(extra: Partial<WorkoutBlock> = {}): WorkoutBlock {
     prescription_id: "rx",
     group_id: null,
     emom_minutes: null,
+    note: null,
+    tags: [],
     ...extra,
   };
 }

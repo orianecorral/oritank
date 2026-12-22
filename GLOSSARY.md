@@ -71,6 +71,14 @@ _Avoid_: Delete, combine, dedupe
 
 ### Logging
 
+**Note**:
+What the **Athlete** writes about a **Workout**, one **Exercise** in it or one **Set**, with optional quick tags such as pain or hard. It belongs to that day. The coach's own words stay on the **Prescription** and are never edited by a Note.
+_Avoid_: Comment, remark
+
+**Cue**:
+A short reminder the **Athlete** pins to an **Exercise**, shown every time that Exercise is trained: rack height, grip, a technical point. An Exercise can have several.
+_Avoid_: Pinned note, tip
+
 **Athlete**:
 The person who trains and whose **Workouts** are logged. There is one Athlete for now; there may be several later.
 _Avoid_: User, lifter

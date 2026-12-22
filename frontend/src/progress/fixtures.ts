@@ -35,6 +35,8 @@ export function block(id: string, workoutId: string, exerciseId: string, extra: 
     prescription_id: null,
     group_id: null,
     emom_minutes: null,
+    note: null,
+    tags: [],
     ...extra,
   };
 }
@@ -62,6 +64,7 @@ export function set(blockRow: WorkoutBlock, extra: Partial<WorkoutSet> = {}): Wo
     drop_step: 0,
     missed: false,
     attempt_result: null,
+    note: null,
     ...extra,
   };
 }

@@ -3,7 +3,7 @@ import type { CatalogExercise } from "../catalog/types";
 import type { SyncedStore } from "../sync/registry";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "../programs/types";
 import type { LiftVideo, VideoBlob, VideoFile } from "../videos/types";
-import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
+import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
  * The phone's local database. Everything the athlete logs is written here first.
@@ -12,7 +12,7 @@ import type { WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/typ
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -28,6 +28,8 @@ export class LocalDb extends Dexie {
   workoutBlocks!: Table<WorkoutBlock, string>;
   workoutSets!: Table<WorkoutSet, string>;
   weighIns!: Table<WeighIn, string>;
+  /** Cues pinned to an Exercise. `notes/repo.ts` is the only code that writes them. */
+  exerciseNotes!: Table<ExerciseNote, string>;
   /** Rows waiting to be sent to the server, one entry per row (#31). */
   outbox!: Table<OutboxEntry, string>;
   /** Programs (#33). `programs/repo.ts` is the only code that writes them. */
@@ -133,6 +135,29 @@ export class LocalDb extends Dexie {
           .toCollection()
           .modify((s: Partial<WorkoutSet>) => {
             s.attempt_result ??= null;
+          });
+      });
+    // Notes: on a block (with tags), on a set, and Cues. A row without a note is not in the
+    // `note` index, so finding every note never reads the whole log.
+    this.version(9)
+      .stores({
+        workoutBlocks: "id, workout_id, prescription_id, group_id, exercise_id, note, *tags",
+        workoutSets: "id, block_id, exercise_id, note",
+        exerciseNotes: "id, exercise_id",
+      })
+      .upgrade(async (tx) => {
+        await tx
+          .table("workoutBlocks")
+          .toCollection()
+          .modify((b: Partial<WorkoutBlock>) => {
+            b.note ??= null;
+            b.tags ??= [];
+          });
+        await tx
+          .table("workoutSets")
+          .toCollection()
+          .modify((s: Partial<WorkoutSet>) => {
+            s.note ??= null;
           });
       });
   }

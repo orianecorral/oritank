@@ -26,9 +26,9 @@ export const MAX_EMOM_MINUTES = 120;
 /** The server's last Drop Set step (0-based): a row past it would be refused and never sync. */
 export const MAX_DROP_STEP = 19;
 
-const live = <T extends SyncRow>(row: T | undefined): row is T => row !== undefined && row.deleted_at === null;
+export const live = <T extends SyncRow>(row: T | undefined): row is T => row !== undefined && row.deleted_at === null;
 
-function stamp(now: Date): SyncRow {
+export function stamp(now: Date): SyncRow {
   const at = now.toISOString();
   return { id: crypto.randomUUID(), created_at: at, updated_at: at, deleted_at: null };
 }
@@ -94,6 +94,8 @@ export async function addBlock(
       prescription_id: null,
       group_id: null,
       emom_minutes: null,
+      note: null,
+      tags: [],
     };
     await add(db.workoutBlocks, [block], now);
     const rows: WorkoutSet[] = [];
@@ -137,6 +139,8 @@ export async function addGroup(
         prescription_id: null,
         group_id: groupId,
         emom_minutes: kind === "emom" ? (minutes as number) : null,
+        note: null,
+        tags: [],
       };
       await add(db.workoutBlocks, [block], now);
       const count = kind === "emom" ? emomSetCount(minutes as number, k, i) : rounds;
@@ -246,7 +250,7 @@ export async function addDropStep(db: LocalDb, setId: string, now: Date): Promis
       const steps = await dropRows(db, { ...set, side });
       const last = steps.at(-1) as WorkoutSet;
       if (last.drop_step >= MAX_DROP_STEP) continue;
-      const row: WorkoutSet = { ...last, ...stamp(now), drop_step: last.drop_step + 1, reps: null, rpe: null, uncounted: false };
+      const row: WorkoutSet = { ...last, ...stamp(now), drop_step: last.drop_step + 1, reps: null, rpe: null, uncounted: false, note: null };
       await add(db.workoutSets, [row], now);
     }
   });
@@ -272,6 +276,7 @@ export function newSets(block: WorkoutBlock, position: number, now: Date, copy: 
     drop_step: 0,
     missed: false,
     attempt_result: null,
+    note: null,
   }));
 }
 
@@ -392,7 +397,7 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
       if (!first) continue;
       if (perSide && first.side === null) {
         await patch(db.workoutSets, first.id, { side: "left" }, now.toISOString());
-        await add(db.workoutSets, [{ ...first, ...stamp(now), side: "right", block_id: block.id }], now);
+        await add(db.workoutSets, [{ ...first, ...stamp(now), side: "right", block_id: block.id, note: null }], now);
       } else if (!perSide && first.side !== null) {
         await patch(db.workoutSets, first.id, { side: null }, now.toISOString());
         if (second) {
@@ -531,6 +536,8 @@ export async function startCompetition(db: LocalDb, input: CompetitionInput, now
         prescription_id: null,
         group_id: null,
         emom_minutes: null,
+        note: null,
+        tags: [],
       };
       await add(db.workoutBlocks, [block], now);
       const loads = plannedLoads(plan);
@@ -623,7 +630,7 @@ function queue<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Pr
   return enqueue(table.db as LocalDb, table.name as SyncedStore, rows, now);
 }
 
-async function add<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
+export async function add<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
   await table.bulkAdd(rows);
   await queue(table, rows, now);
 }
@@ -634,14 +641,14 @@ async function mustGet<T extends SyncRow>(table: SyncTable<T>, id: string): Prom
   return row;
 }
 
-async function patch<T extends SyncRow>(table: SyncTable<T>, id: string, changes: Partial<NoInfer<T>>, at: string): Promise<T> {
+export async function patch<T extends SyncRow>(table: SyncTable<T>, id: string, changes: Partial<NoInfer<T>>, at: string): Promise<T> {
   const row = { ...(await mustGet(table, id)), ...changes, updated_at: at };
   await table.put(row);
   await queue(table, [row], new Date(at));
   return row;
 }
 
-async function tombstone<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
+export async function tombstone<T extends SyncRow>(table: SyncTable<T>, rows: T[], now: Date): Promise<void> {
   const at = now.toISOString();
   const dead = rows.map((row) => ({ ...row, deleted_at: at, updated_at: at }));
   await table.bulkPut(dead);

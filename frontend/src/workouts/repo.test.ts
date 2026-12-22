@@ -239,6 +239,7 @@ describe("the last time hint", () => {
         drop_step: 0,
         missed: false,
         attempt_result: null,
+        note: null,
       });
     }
     return w;

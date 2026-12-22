@@ -27,7 +27,7 @@ Rows are written on the phone first; the server receives the same rows through p
 import uuid
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Date, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from oritank.changes import PulledMixin
@@ -77,6 +77,9 @@ class WorkoutBlock(SyncMixin, PulledMixin, OwnedMixin, Base):
     group_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     # An EMOM's length in minutes, the same on every block of its group.
     emom_minutes: Mapped[int | None] = mapped_column(Integer)
+    # The Athlete's own words on this Exercise that day, and quick tags such as "pain".
+    note: Mapped[str | None] = mapped_column(Text)
+    tags: Mapped[list[str]] = mapped_column(JSON, default=list, server_default="[]")
 
 
 class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -100,6 +103,19 @@ class WorkoutSet(SyncMixin, PulledMixin, OwnedMixin, Base):
     missed: Mapped[bool] = mapped_column(Boolean, default=False)
     # An Attempt's judgement: "good" (Good Lift), "no" (No Lift) or null while not judged.
     attempt_result: Mapped[str | None] = mapped_column(String(8))
+    note: Mapped[str | None] = mapped_column(Text)
+
+
+class ExerciseNote(SyncMixin, PulledMixin, OwnedMixin, Base):
+    """A Cue: a reminder pinned to an Exercise (rack height, grip), shown every time it is done.
+
+    An Exercise may have several, each its own row, so two devices never overwrite each other.
+    """
+
+    __tablename__ = "exercise_notes"
+
+    exercise_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("exercises.id"), index=True)
+    text: Mapped[str] = mapped_column(Text)
 
 
 class WeighIn(SyncMixin, PulledMixin, OwnedMixin, Base):

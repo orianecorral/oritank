@@ -6,6 +6,7 @@ import { localDb } from "../db/local";
 import { requestSync } from "../sync/sync";
 import { referenceMaxes } from "../programs/repo";
 import type { Prescription, ReferenceMax } from "../programs/types";
+import { type ExerciseMemory, exerciseMemory } from "../notes/repo";
 import { clipsBySet } from "../videos/repo";
 import type { LiftVideo } from "../videos/types";
 import { isRunning } from "./elapsed";
@@ -54,6 +55,8 @@ export type WorkoutView = LoadedWorkout & {
   running: boolean;
   /** Per Exercise id: the last time's sets, in order, pairs folded to their weaker side. */
   lastTime: Map<string, WorkoutSet[]>;
+  /** Per Exercise id: its Cues and what was last written about it. */
+  memory: Map<string, ExerciseMemory>;
   /** The Prescriptions the blocks were started from (#33), by id, for target vs actual. */
   prescriptions: Map<string, Prescription>;
   maxes: Map<string, ReferenceMax>;
@@ -70,12 +73,14 @@ export function useWorkout(workoutId: string) {
       if (!loaded) return null;
       const exerciseIds = [...new Set(loaded.blocks.map((b) => b.block.exercise_id))];
       const hints = await Promise.all(exerciseIds.map((id) => lastTimeSets(localDb, id, workoutId)));
+      const memories = await Promise.all(exerciseIds.map((id) => exerciseMemory(localDb, id, workoutId)));
       const rxIds = loaded.blocks.flatMap((b) => (b.block.prescription_id ? [b.block.prescription_id] : []));
       const rxs = (await localDb.prescriptions.bulkGet(rxIds)).filter((p) => p !== undefined);
       return {
         ...loaded,
         running: isRunning(loaded.workout, Date.now()),
         lastTime: new Map(exerciseIds.map((id, i) => [id, hints[i] ?? []])),
+        memory: new Map(exerciseIds.map((id, i) => [id, memories[i]!])),
         prescriptions: new Map(rxs.map((p) => [p.id, p])),
         maxes: rxIds.length > 0 ? await referenceMaxes(localDb) : new Map(),
         clips: await clipsBySet(localDb, loaded.blocks.flatMap((b) => b.sets.map((s) => s.id))),

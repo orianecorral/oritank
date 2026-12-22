@@ -44,6 +44,8 @@ function block(id: string, exerciseId: string, extra: Partial<WorkoutBlock> = {}
     prescription_id: null,
     group_id: "g",
     emom_minutes: null,
+    note: null,
+    tags: [],
     ...extra,
   };
 }
@@ -69,6 +71,7 @@ function set(blockId: string, exerciseId: string, position: number, extra: Parti
     drop_step: 0,
     missed: false,
     attempt_result: null,
+    note: null,
     ...extra,
   };
 }

@@ -8,6 +8,7 @@ import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
 import { NewCompetitionPage } from "./competitions/NewCompetitionPage";
 import { HevyImportPage } from "./hevy/HevyImportPage";
+import { NotesPage } from "./notes/NotesPage";
 import { ProgramEditor } from "./programs/ProgramEditor";
 import { ProgramListPage } from "./programs/ProgramListPage";
 import { ProgramImportPage } from "./programs/ProgramImportPage";
@@ -31,6 +32,7 @@ export function AppRoutes() {
           <Route path="/workout" element={<WorkoutTab />} />
           <Route path="/workout/new-competition" element={<NewCompetitionPage />} />
           <Route path="/workout/import-hevy" element={<HevyImportPage />} />
+          <Route path="/workout/notes" element={<NotesPage />} />
           <Route path="/workout/planned/:programId/:sessionId" element={<SessionPage from="workout" />} />
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/program" element={<ProgramTab />} />

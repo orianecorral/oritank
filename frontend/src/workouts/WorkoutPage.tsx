@@ -10,6 +10,8 @@ import { describePrescription, formatTarget } from "../programs/format";
 import { WorkoutSummary } from "../progress/WorkoutSummary";
 import { useTargets } from "../programs/hooks";
 import { repsText } from "../programs/logic";
+import { ShareWithCoach, coachText } from "../notes/CoachSummary";
+import { WorkoutNote } from "../notes/WorkoutNote";
 import { type BlockActions, type BlockTarget, BlockNode } from "./BlockNode";
 import { ConfirmButton } from "./ConfirmButton";
 import { EmomNode } from "./EmomNode";
@@ -58,7 +60,7 @@ export function WorkoutPage() {
     );
   }
 
-  const { workout, blocks, lastTime, clips } = view.data;
+  const { workout, blocks, lastTime, clips, memory, prescriptions } = view.data;
   const items = timelineItems(blocks);
   const openId = chosenOpen === undefined ? nextOpenItem(items) : chosenOpen;
   const now = () => new Date();
@@ -86,6 +88,8 @@ export function WorkoutPage() {
       reps: repsText(rx),
     };
   }
+
+  const coachOf = (block: WorkoutBlock) => prescriptions.get(block.prescription_id ?? "")?.note ?? null;
 
   async function tick(itemId: string, set: WorkoutSet) {
     await write(() => repo.tickSet(localDb, set.id, loadKind(set.exercise_id), now()));
@@ -221,6 +225,8 @@ export function WorkoutPage() {
                   addRound={() => void write(() => repo.addRound(localDb, item.id, now()))}
                   deleteGroup={deleteGroup}
                   clips={clips}
+                  coachFor={coachOf}
+                  memory={memory}
                 />
               );
             }
@@ -239,6 +245,8 @@ export function WorkoutPage() {
                     })
                   }
                   deleteGroup={deleteGroup}
+                  coachFor={coachOf}
+                  memory={memory}
                 />
               );
             }
@@ -255,6 +263,8 @@ export function WorkoutPage() {
                 bodyweightKg={bodyweight}
                 target={blockTarget(block.prescription_id, exercise)}
                 clips={clips}
+                coach={coachOf(block)}
+                memory={memory.get(block.exercise_id)}
                 actions={actionsFor(item.id, block, open)}
               />
             );
@@ -273,7 +283,28 @@ export function WorkoutPage() {
         </>
       )}
 
+      <WorkoutNote key={workout.id} workout={workout} />
+
       <div className="flex flex-col gap-2 pt-2">
+        {workout.finished_at !== null && !competition && blocks.length > 0 && (
+          <ShareWithCoach
+            text={() =>
+              coachText(
+                {
+                  workout,
+                  blocks,
+                  exercises,
+                  askedOf: (block) => ({
+                    target: blockTarget(block.prescription_id, exercises.get(block.exercise_id))?.line ?? null,
+                    coach: coachOf(block),
+                  }),
+                },
+                t,
+                i18n.language,
+              )
+            }
+          />
+        )}
         <button type="button" className="btn-primary" onClick={() => void finish()}>
           {workout.finished_at ? t("workout.save") : t("workout.finish")}
         </button>
