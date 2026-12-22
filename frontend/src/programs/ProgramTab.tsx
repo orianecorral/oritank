@@ -1,16 +1,24 @@
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { CalendarView } from "../calendar/CalendarView";
+import { PlanForm } from "../calendar/PlanForm";
+import { shortDay } from "../calendar/text";
 import { localDb } from "../db/local";
-import { describePrescription, sessionTitle } from "./format";
+import { dayTitle, describePrescription, sessionTitle } from "./format";
 import { useExerciseLookup, useProgramView, useProgramWrite } from "./hooks";
+import { useWorkoutList } from "../workouts/hooks";
+import { isDated } from "./logic";
 import { startSession } from "./repo";
 import { PageTitle, RowArrow } from "../shell/PageTitle";
 import { StatusBadge } from "./StatusBadge";
 import { useWarmSchemas } from "./warmSchemas";
 
+const VIEWS = ["week", "wall", "list"] as const;
+
 /**
- * The Program tab: the active Program's Session of the day, ready to start, and every
- * Week with each Session's status. Any Session not logged yet can be started from its row;
+ * The Program tab. On the calendar, the active Program shows as a rack (one Week), a wall (all of
+ * it) or the list. Without days yet, only the list: the Session of the day, ready to start, and
+ * every Week with each Session's status. Any Session not logged yet can be started from its row;
  * the Session of the day then follows on from it. Everything is read from the phone, so it works offline.
  */
 export function ProgramTab() {
@@ -19,6 +27,8 @@ export function ProgramTab() {
   const write = useProgramWrite();
   const exercises = useExerciseLookup();
   const { isPending, view } = useProgramView("active");
+  const workouts = useWorkoutList().data;
+  const [params, setParams] = useSearchParams();
   const exerciseIds = view?.sessions.flatMap((s) => s.prescriptions.map((p) => p.exercise_id)) ?? [];
   useWarmSchemas(exerciseIds, exercises);
 
@@ -35,8 +45,13 @@ export function ProgramTab() {
     );
   }
 
-  const { loaded, today, statusOf, logs, targetOf } = view;
+  const { loaded, next: today, statusOf, logs, targetOf } = view;
   const program = loaded.program;
+  const dated = isDated(view.sessions.map((s) => s.session));
+  const asked = params.get("view");
+  const planning = asked === "plan";
+  const shown = dated ? (VIEWS.find((v) => v === asked) ?? "week") : "list";
+  const show = (next: string) => setParams(next === "week" ? {} : { view: next }, { replace: true });
 
   async function start(sessionId: string) {
     const open = logs.get(sessionId);
@@ -51,9 +66,10 @@ export function ProgramTab() {
   return (
     <section className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-1">
-        <PageTitle as="p">{t("nav.program")}</PageTitle>
-        <h1 className="title">{program.name}</h1>
-        {program.competition_name && (
+        {/* The rack fits one screen with the days in reach: no poster title over it. */}
+        {shown === "list" && <PageTitle as="p">{t("nav.program")}</PageTitle>}
+        <h1 className={shown === "list" ? "title" : "lift-name text-xl"}>{program.name}</h1>
+        {shown === "list" && program.competition_name && (
           <p className="text-sm text-muted">
             {t("program.competitionOn", {
               name: program.competition_name,
@@ -68,8 +84,53 @@ export function ProgramTab() {
           <Link to="/program/list" className="text-accent underline">
             {t("program.list.title")}
           </Link>
+          {dated && !planning && (
+            <Link to="/program?view=plan" className="text-accent underline">
+              {t("calendar.plan.again")}
+            </Link>
+          )}
         </div>
       </div>
+
+      {planning ? (
+        <section aria-labelledby="plan" className="flex flex-col gap-3">
+          <h2 id="plan" className="lift-name text-xl">
+            {t("calendar.plan.title")}
+          </h2>
+          {workouts && <PlanForm view={view} workouts={workouts.map((w) => w.workout)} onDone={() => show("week")} />}
+          <button type="button" className="btn-secondary" onClick={() => show("week")}>
+            {t("calendar.plan.cancel")}
+          </button>
+        </section>
+      ) : dated ? (
+        <div role="group" aria-label={t("calendar.views")} className="grid grid-cols-3 border border-border">
+          {VIEWS.map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={shown === v}
+              className={`min-h-11 text-sm font-bold ${shown === v ? "bg-hot-fill text-accent-text" : "text-muted"}`}
+              onClick={() => show(v)}
+            >
+              {t(`calendar.view.${v}`)}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <Link to="/program?view=plan" className="btn-secondary">
+          {t("calendar.plan.open")}
+        </Link>
+      )}
+      {!planning && shown !== "list" && (
+        <CalendarView view={view} mode={shown} onStart={(id) => void start(id)} onWeekMode={() => show("week")} />
+      )}
+      {!planning && shown === "list" && list()}
+    </section>
+  );
+
+  function list() {
+    return (
+      <>
 
       <section aria-labelledby="today" className="panel-hot flex flex-col gap-3 p-4">
         <h2 id="today" className="text-sm font-semibold">
@@ -132,10 +193,14 @@ export function ProgramTab() {
                   >
                     <span className="flex min-w-0 flex-col items-start gap-1.5">
                       <span className="font-semibold">
-                        {t("program.day", { n: session.position + 1 })}
-                        {session.name && ` · ${session.name}`}
+                        {dayTitle(t, session.position, session.name)}
                       </span>
-                      <StatusBadge status={statusOf(session.id)} />
+                      <span className="flex items-center gap-2">
+                        <StatusBadge status={statusOf(session.id)} />
+                        {session.planned_on && !logs.has(session.id) && (
+                          <span className="text-sm text-muted">{shortDay(session.planned_on, i18n.language)}</span>
+                        )}
+                      </span>
                     </span>
                     {logs.has(session.id) && <RowArrow />}
                   </Link>
@@ -157,6 +222,7 @@ export function ProgramTab() {
           </ul>
         </section>
       ))}
-    </section>
-  );
+      </>
+    );
+  }
 }

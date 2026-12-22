@@ -88,6 +88,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.prescriptions,
     db.referenceMaxes,
     db.attemptPlans,
+    db.dayEntries,
     db.videoFiles,
     db.liftVideos,
     db.videoBlobs,

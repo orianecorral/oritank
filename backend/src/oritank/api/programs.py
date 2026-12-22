@@ -10,7 +10,7 @@ a 404. The server never changes a load on its own.
 
 import uuid
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Response, status
 from pydantic import Field, field_validator, model_validator
@@ -23,6 +23,7 @@ from oritank.db import utcnow
 from oritank.ownership import get_owned, scoped
 from oritank.programs.models import (
     AttemptPlan,
+    DayEntry,
     Prescription,
     Program,
     ProgramSession,
@@ -85,6 +86,7 @@ class SessionBody(_Body):
     position: Position
     weekday: int | None = Field(default=None, ge=0, le=6)
     name: str | None = Field(default=None, max_length=80)
+    planned_on: date | None = None
 
 
 class SessionOut(_Out):
@@ -92,6 +94,7 @@ class SessionOut(_Out):
     position: int
     weekday: int | None
     name: str | None
+    planned_on: date | None
 
 
 class PrescriptionBody(_Body):
@@ -178,6 +181,24 @@ class ReferenceMaxBody(_Body):
 class ReferenceMaxOut(_Out):
     exercise_id: uuid.UUID
     max_kg: float
+
+
+class DayEntryBody(_Body):
+    day: date
+    kind: Literal["off", "activity"]
+    title: str | None = Field(default=None, min_length=1, max_length=80)
+
+    @model_validator(mode="after")
+    def named(self) -> "DayEntryBody":
+        if self.kind == "activity" and self.title is None:
+            raise ValueError("an activity needs a title")
+        return self
+
+
+class DayEntryOut(_Out):
+    day: date
+    kind: str
+    title: str | None
 
 
 class NestedSessionOut(SessionOut):
@@ -446,3 +467,19 @@ def _tombstone_weeks(db, athlete, now: datetime, week_ids, *, weeks_too: bool = 
         tombstone_where(
             db, ProgramWeek, now, ProgramWeek.athlete_id == athlete.id, ProgramWeek.id.in_(week_ids)
         )
+
+
+# --- days off and other activities -------------------------------------------------------------
+
+
+@router.put("/day-entries/{row_id}")
+def put_day_entry(
+    row_id: uuid.UUID, body: DayEntryBody, athlete: CurrentAthlete, db: Db
+) -> DayEntryOut:
+    return DayEntryOut.model_validate(_upsert(db, DayEntry, row_id, athlete, body))
+
+
+@router.delete("/day-entries/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_day_entry(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    tombstone(db, DayEntry, row_id, athlete)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

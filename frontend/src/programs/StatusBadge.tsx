@@ -7,6 +7,7 @@ const STATUS_STYLE: Record<SessionStatus, string> = {
   inProgress: "border-hot bg-hot-fill text-accent-text",
   missed: "border-danger text-danger",
   upcoming: "border-border text-muted",
+  undated: "border-border text-muted",
 };
 
 export function StatusBadge({ status }: { status: SessionStatus }) {

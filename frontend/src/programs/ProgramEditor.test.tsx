@@ -53,8 +53,12 @@ describe("Program editor", () => {
     await waitFor(async () =>
       expect((await loadedProgram(program.id)).weeks[0]!.sessions[0]!.prescriptions[0]!.percent_min).toBe(72.5),
     );
-    await user.type(screen.getByLabelText("% max – Squat"), "70"); // below the minimum: refused
-    expect(screen.getByLabelText("% max – Squat")).toHaveAttribute("aria-invalid", "true");
+    // Below the minimum: refused, once the screen has caught up with the stored minimum.
+    await waitFor(async () => {
+      await user.clear(screen.getByLabelText("% max – Squat"));
+      await user.type(screen.getByLabelText("% max – Squat"), "70");
+      expect(screen.getByLabelText("% max – Squat")).toHaveAttribute("aria-invalid", "true");
+    });
     await user.selectOptions(screen.getByLabelText("RPE – Squat"), "7");
     await user.selectOptions(await screen.findByLabelText("RPE max – Squat"), "8");
     await user.type(screen.getByLabelText("kg – Squat"), "100");

@@ -26,8 +26,16 @@ _Avoid_: Auto-program, AI coach
 One numbered week of a **Program**, holding its **Sessions**. It may carry a phase label such as build, peak or taper.
 
 **Today's Session**:
-The **Session** of the active **Program** the **Athlete** does next: one whose **Workout** is still open, else the first Session after the last logged one. Skipped earlier Sessions show as missed and can still be logged.
+The **Session** of the active **Program** the **Athlete** does next: one whose **Workout** is still open, else the next one planned from today on. In a Program without **Planned Days**, the first Session after the last logged one. Earlier Sessions not logged show as missed and can still be logged.
 _Avoid_: Next workout, current day
+
+**Planned Day**:
+The calendar date a **Session** is meant for. Only the **Athlete** sets or moves it; moving it never changes the Session's content. Once logged, a Session shows on the day it was done.
+_Avoid_: Schedule, due date
+
+**Day Off**:
+A date the **Athlete** marks as not available for training, with an optional reason. The app then offers to shift the Sessions on it, and never does so by itself.
+_Avoid_: Rest day (a day with no Session), holiday
 
 **Prescription**:
 One planned **Exercise** within a **Session**: sets, reps or a rep range, and an intensity given as % of **Reference Max**, RPE or kg, plus any AMRAP, per-side, **EMOM** or **Superset** marking.

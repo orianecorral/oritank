@@ -3,6 +3,7 @@ import { useCallback, useMemo } from "react";
 import type { CatalogExercise } from "../catalog/types";
 import { localDb } from "../db/local";
 import { LOG_KEY, useExerciseLookup, useLatestWeighIn, useLogWrite } from "../workouts/hooks";
+import { localDate } from "../workouts/logic";
 import { latestWeighIn } from "../workouts/repo";
 import {
   type SessionLog,
@@ -46,6 +47,8 @@ export type ProgramData = {
   logs: Map<string, SessionLog>;
   maxes: Map<string, ReferenceMax>;
   bodyweightKg: number | null;
+  /** The local day it was read on. */
+  today: string;
 };
 
 /** A Program ("active" for the active one) with its Workouts, Reference Maxes and bodyweight. */
@@ -65,9 +68,10 @@ export function useProgramData(programId: string | "active") {
         referenceMaxes(localDb),
         latestWeighIn(localDb),
       ]);
-      return { loaded, sessions, logs, maxes, bodyweightKg: weighIn?.bodyweight_kg ?? null };
+      return { loaded, sessions, logs, maxes, bodyweightKg: weighIn?.bodyweight_kg ?? null, today: localDate(new Date()) };
     },
     networkMode: "always", // reads IndexedDB, never the network
+    refetchOnWindowFocus: "always", // the app may come back on another day
   });
 }
 
@@ -92,7 +96,8 @@ export function useTargets(maxes: ReadonlyMap<string, ReferenceMax> | undefined,
 export type ProgramView = ProgramData & {
   /** Every Session's status, by Session id. */
   statusOf: (sessionId: string) => SessionStatus;
-  today: PlacedSession | null;
+  /** Today's Session, or the next one. */
+  next: PlacedSession | null;
   targetOf: (rx: Prescription) => TargetLoad | null;
 };
 
@@ -108,14 +113,16 @@ export function useProgramView(programId: string | "active"): { isPending: boole
       sessions.map((s) => s.session),
       logs,
       (session, log) => isModified(bySession.get(session.id) as Prescription[], log, targetOf),
+      data.data.today,
     );
     const statusOf = (sessionId: string) => statuses.get(sessionId) as SessionStatus;
     const todayRow = todaysSession(
       sessions.map((s) => s.session),
       logs,
+      data.data.today,
     );
-    const today = sessions.find((s) => s.session.id === todayRow?.id) ?? null;
-    return { ...data.data, statusOf, today, targetOf };
+    const next = sessions.find((s) => s.session.id === todayRow?.id) ?? null;
+    return { ...data.data, statusOf, next, targetOf };
   }, [data.data, targetOf]);
   return { isPending: data.isPending, view };
 }

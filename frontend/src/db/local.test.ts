@@ -198,7 +198,23 @@ describe("version 9", () => {
     expect(await db.workoutSets.get("s1")).toMatchObject({ reps: 5, note: null });
     expect(await db.workoutBlocks.where("note").above("").count()).toBe(0);
     expect(await db.exerciseNotes.count()).toBe(0);
-    expect(SCHEMA_VERSION).toBe(9);
+    db.close();
+  });
+
+  it("pulls everything again once the calendar has its store, and leaves Sessions as they were", async () => {
+    const name = `calendar-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(9).stores({ meta: "key", programSessions: "id, week_id" });
+    await old.table("meta").put({ key: "syncCursor", value: "past" });
+    await old.table("programSessions").put({ id: "s1", week_id: "w1" });
+    old.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.meta.get("syncCursor")).toBeUndefined();
+    // No `planned_on: null` made up: sent to the server, it would erase another device's day.
+    expect(await db.programSessions.get("s1")).toEqual({ id: "s1", week_id: "w1" });
+    expect(await db.dayEntries.count()).toBe(0);
+    expect(SCHEMA_VERSION).toBe(10);
     db.close();
   });
 });

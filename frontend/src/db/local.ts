@@ -3,6 +3,7 @@ import type { CatalogExercise } from "../catalog/types";
 import type { SyncedStore } from "../sync/registry";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "../programs/types";
 import type { LiftVideo, VideoBlob, VideoFile } from "../videos/types";
+import type { DayEntry } from "../calendar/types";
 import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
@@ -12,7 +13,7 @@ import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from ".
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -39,6 +40,8 @@ export class LocalDb extends Dexie {
   prescriptions!: Table<Prescription, string>;
   referenceMaxes!: Table<ReferenceMax, string>;
   attemptPlans!: Table<AttemptPlan, string>;
+  /** Days off and other activities. `calendar/repo.ts` is the only code that writes them. */
+  dayEntries!: Table<DayEntry, string>;
   /** Lift Videos (#40): synced metadata, and the originals waiting for their upload. */
   videoFiles!: Table<VideoFile, string>;
   liftVideos!: Table<LiftVideo, string>;
@@ -160,6 +163,13 @@ export class LocalDb extends Dexie {
             s.note ??= null;
           });
       });
+    // The calendar: days off and activities. The phone may have pulled past rows it had no
+    // place for (these, or Cues before version 9), so the next pull starts from the beginning.
+    // Sessions stored before keep no `planned_on` at all, so sending one never erases a day
+    // set on another device; `loadProgram` reads it as null.
+    this.version(10)
+      .stores({ dayEntries: "id, day" })
+      .upgrade((tx) => tx.table("meta").delete("syncCursor"));
   }
 }
 

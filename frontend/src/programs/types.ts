@@ -31,6 +31,8 @@ export type ProgramSession = SyncRow & {
   /** 0 = Monday … 6 = Sunday, or null. */
   weekday: number | null;
   name: string | null;
+  /** The calendar day it is planned on, YYYY-MM-DD. Only the Athlete sets or moves it. */
+  planned_on: string | null;
 };
 
 /**

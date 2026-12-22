@@ -66,7 +66,8 @@ function set(extra: Partial<WorkoutSet> = {}): WorkoutSet {
   };
 }
 
-const session = (id: string, position = 0): ProgramSession => ({ ...sync(id), week_id: "w1", position, weekday: null, name: null });
+const TODAY = "2026-03-04";
+const session = (id: string, position = 0): ProgramSession => ({ ...sync(id), week_id: "w1", position, weekday: null, name: null, planned_on: null });
 
 function block(extra: Partial<WorkoutBlock> = {}): WorkoutBlock {
   return {
@@ -213,14 +214,14 @@ describe("statuses and today's Session", () => {
   const logged = (id: string, finished = true): SessionLog => ({ ...log([], { finished }), workout: { ...log([], { finished }).workout, session_id: id } });
 
   it("starts with the first Session and ends after the last", () => {
-    expect(todaysSession(sessions, new Map())?.id).toBe("s1");
-    expect(todaysSession(sessions, new Map([["s3", logged("s3")]]))).toBeNull();
+    expect(todaysSession(sessions, new Map(), TODAY)?.id).toBe("s1");
+    expect(todaysSession(sessions, new Map([["s3", logged("s3")]]), TODAY)).toBeNull();
   });
 
   it("is the first Session after the last logged one; skipped ones are missed", () => {
     const logs = new Map([["s2", logged("s2")]]);
-    expect(todaysSession(sessions, logs)?.id).toBe("s3");
-    const statuses = sessionStatuses(sessions, logs, () => false);
+    expect(todaysSession(sessions, logs, TODAY)?.id).toBe("s3");
+    const statuses = sessionStatuses(sessions, logs, () => false, TODAY);
     expect(Object.fromEntries(statuses)).toEqual({ s1: "missed", s2: "done", s3: "upcoming" });
   });
 
@@ -229,9 +230,9 @@ describe("statuses and today's Session", () => {
       ["s1", logged("s1", false)],
       ["s2", logged("s2")],
     ]);
-    expect(todaysSession(sessions, logs)?.id).toBe("s1");
-    expect(sessionStatuses(sessions, logs, () => true).get("s1")).toBe("inProgress");
-    expect(sessionStatuses(sessions, logs, () => true).get("s2")).toBe("modified");
+    expect(todaysSession(sessions, logs, TODAY)?.id).toBe("s1");
+    expect(sessionStatuses(sessions, logs, () => true, TODAY).get("s1")).toBe("inProgress");
+    expect(sessionStatuses(sessions, logs, () => true, TODAY).get("s2")).toBe("modified");
   });
 
   it("calls a Session modified when a Prescription or an extra Exercise differs", () => {

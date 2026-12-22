@@ -133,7 +133,8 @@ export function compare(rx: Prescription, target: TargetLoad | null, sets: reado
 
 // --- statuses -----------------------------------------------------------------------------------
 
-export type SessionStatus = "done" | "modified" | "inProgress" | "missed" | "upcoming";
+/** `undated`: in a Program on the calendar, a Session neither logged nor given a day. */
+export type SessionStatus = "done" | "modified" | "inProgress" | "missed" | "upcoming" | "undated";
 
 /** A Workout that follows a Session, with its blocks. */
 export type SessionLog = { workout: Workout; blocks: LoadedBlock[] };
@@ -160,14 +161,16 @@ export function isModified(
 
 /**
  * Every Session's status, for Sessions in Program order. Logged: done or modified (or in
- * progress while its Workout is open). Not logged: missed when a later Session is logged,
- * upcoming otherwise.
+ * progress while its Workout is open). Not logged, once the Program is on the calendar: missed
+ * when its day is past. In a Program without days: missed when a later Session is logged.
  */
 export function sessionStatuses(
   sessions: readonly ProgramSession[],
   logs: ReadonlyMap<string, SessionLog>,
   modified: (session: ProgramSession, log: SessionLog) => boolean,
+  today: string,
 ): Map<string, SessionStatus> {
+  const dated = isDated(sessions);
   const lastLogged = lastLoggedIndex(sessions, logs);
   return new Map(
     sessions.map((session, i) => {
@@ -176,11 +179,16 @@ export function sessionStatuses(
       if (log) {
         if (log.workout.finished_at === null) status = "inProgress";
         else status = modified(session, log) ? "modified" : "done";
-      } else status = i < lastLogged ? "missed" : "upcoming";
+      } else if (!dated) status = i < lastLogged ? "missed" : "upcoming";
+      else if (session.planned_on === null) status = "undated";
+      else status = session.planned_on < today ? "missed" : "upcoming";
       return [session.id, status];
     }),
   );
 }
+
+/** On the calendar: at least one Session has a day. */
+export const isDated = (sessions: readonly ProgramSession[]) => sessions.some((s) => s.planned_on !== null);
 
 function lastLoggedIndex(sessions: readonly ProgramSession[], logs: ReadonlyMap<string, unknown>): number {
   let last = -1;
@@ -191,15 +199,21 @@ function lastLoggedIndex(sessions: readonly ProgramSession[], logs: ReadonlyMap<
 }
 
 /**
- * Today's Session: one whose Workout is still open, else the first Session after the last
- * logged one (skipped earlier ones stay missed). Null once the last Session is logged.
+ * Today's Session: one whose Workout is still open, else, on the calendar, the next one not
+ * logged from today on. In a Program without days, the first Session after the last logged one
+ * (skipped earlier ones stay missed). Null when none is left.
  */
 export function todaysSession(
   sessions: readonly ProgramSession[],
   logs: ReadonlyMap<string, SessionLog>,
+  today: string,
 ): ProgramSession | null {
   const open = sessions.find((s) => logs.get(s.id)?.workout.finished_at === null);
   if (open) return open;
+  if (isDated(sessions)) {
+    const next = sessions.filter((s) => s.planned_on !== null && s.planned_on >= today && !logs.has(s.id));
+    return next.sort((a, b) => (a.planned_on as string).localeCompare(b.planned_on as string))[0] ?? null;
+  }
   return sessions[lastLoggedIndex(sessions, logs) + 1] ?? null;
 }
 

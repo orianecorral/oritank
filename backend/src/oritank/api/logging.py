@@ -424,9 +424,9 @@ def delete_exercise_note(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> 
 
 def _upsert(db, model, row_id: uuid.UUID, athlete: Athlete, body: _Body):
     values = body.model_dump(exclude={"updated_at", "created_at"})
-    # A phone still running the app from before notes sends rows without them: that must not
+    # A phone still running an older app sends rows without the newer fields: that must not
     # erase what another device wrote. Only a field that was sent is written.
-    for late in ("note", "tags"):
+    for late in ("note", "tags", "planned_on"):
         if late in values and late not in body.model_fields_set:
             del values[late]
     return upsert(db, model, row_id, athlete, values, body.updated_at, body.created_at)

@@ -7,7 +7,8 @@ per-row PUT (``oritank.workouts.sync``) and pulls changes through ``GET /api/syn
 
 * A **Week** is numbered by `position` (week 1 = 0) and may carry a phase label.
 * A **Session** is numbered by `position` within its Week (day 1 = 0), with an optional
-  `weekday` (0 = Monday).
+  `weekday` (0 = Monday) and the calendar day it is planned on (`planned_on`), which only the
+  Athlete sets or moves.
 * A **Prescription**'s intensity columns are independent and may coexist (decision D2):
   `percent_min`/`percent_max` (% Reference Max), `rpe_min`/`rpe_max`, and `load_kg`, an
   explicit load that wins over the percentage. `load_kg` uses the Exercise's load semantics
@@ -57,6 +58,7 @@ class ProgramSession(SyncMixin, OwnedMixin, PulledMixin, Base):
     position: Mapped[int] = mapped_column(Integer)
     weekday: Mapped[int | None] = mapped_column(Integer)
     name: Mapped[str | None] = mapped_column(String(80))
+    planned_on: Mapped[date | None] = mapped_column(Date)
 
 
 class Prescription(SyncMixin, OwnedMixin, PulledMixin, Base):
@@ -80,6 +82,16 @@ class Prescription(SyncMixin, OwnedMixin, PulledMixin, Base):
     emom_minutes: Mapped[int | None] = mapped_column(Integer)
     superset_group: Mapped[str | None] = mapped_column(String(8))
     note: Mapped[str | None] = mapped_column(Text)
+
+
+class DayEntry(SyncMixin, OwnedMixin, PulledMixin, Base):
+    """Something on a calendar day that is not a Session: a day off, or another activity."""
+
+    __tablename__ = "day_entries"
+
+    day: Mapped[date] = mapped_column(Date)
+    kind: Mapped[str] = mapped_column(String(10))
+    title: Mapped[str | None] = mapped_column(String(80))
 
 
 class ReferenceMax(SyncMixin, OwnedMixin, PulledMixin, Base):
