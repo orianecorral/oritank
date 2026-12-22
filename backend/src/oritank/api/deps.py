@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from oritank import security
 from oritank.config import get_settings
 from oritank.db import get_db, utcnow
-from oritank.models import Athlete, AuthSession
+from oritank.models import Account, Athlete, AuthSession
 from oritank.videos.storage import VideoStorage, make_storage
 
 Db = Annotated[Session, Depends(get_db)]
@@ -21,21 +21,36 @@ def current_session(request: Request, db: Db) -> AuthSession:
     if not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not signed in")
     now = utcnow()
-    session = db.scalars(
-        select(AuthSession).where(
-            AuthSession.token_hash == security.hash_token(token), AuthSession.expires_at > now
-        )
+    found = db.execute(
+        select(AuthSession, Account.guest_expires_at)
+        .join(Account, Account.id == AuthSession.account_id)
+        .where(AuthSession.token_hash == security.hash_token(token), AuthSession.expires_at > now)
     ).first()
-    if session is None:
+    if found is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not signed in")
-    # Sliding expiry: a phone in regular use stays signed in.
-    session.expires_at = now + timedelta(days=settings.session_days)
+    session, guest_expires_at = found
+    # Sliding expiry: a phone in regular use stays signed in. A guest's end does not move.
+    session.expires_at = guest_expires_at or now + timedelta(days=settings.session_days)
     session.last_seen_at = now
     db.commit()
     return session
 
 
 CurrentSession = Annotated[AuthSession, Depends(current_session)]
+
+
+def current_account(session: CurrentSession, db: Db) -> Account:
+    return db.get(Account, session.account_id)
+
+
+CurrentAccount = Annotated[Account, Depends(current_account)]
+
+
+def same_origin(request: Request) -> None:
+    """Refuse a request another site made the browser send. For routes that sign someone in:
+    otherwise a page elsewhere could silently swap the Account this phone is signed in to."""
+    if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "cross-site request")
 
 
 def current_athlete(session: CurrentSession, db: Db) -> Athlete:

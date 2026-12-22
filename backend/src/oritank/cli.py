@@ -1,4 +1,4 @@
-"""Server commands. There is no signup screen: Accounts are created here."""
+"""Server commands. The first Account is created here; it can then invite others."""
 
 import argparse
 import getpass
@@ -24,7 +24,8 @@ def _create_account(args, read_password, session: Session) -> int:
         print("Passwords do not match.", file=sys.stderr)
         return 1
     try:
-        accounts.create_account(session, args.email, password)
+        first = not accounts.has_owner(session)
+        accounts.create_account(session, args.email, password).can_invite = first
     except accounts.EmailTaken:
         print("An account with this email already exists.", file=sys.stderr)
         return 1

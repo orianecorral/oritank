@@ -38,6 +38,19 @@ describe("an expired session with unsynced changes (#31)", () => {
     expect(await localDb.workouts.get("w")).toBeDefined();
   });
 
+  it("still keeps them when the signed-out app is opened again", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    await unsyncedWorkout();
+    for (let opened = 0; opened < 3; opened++) {
+      const { result, unmount } = renderHook(() => useMe(), { wrapper });
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+      unmount();
+    }
+    expect((await localDb.meta.get(UNSYNCED_OWNER_META_KEY))?.value).toBe("t1");
+    expect(await localDb.outbox.count()).toBe(1);
+    expect(await localDb.workouts.get("w")).toBeDefined();
+  });
+
   it("hands them back when the same Athlete signs in again", async () => {
     await localDb.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: "t1" });
     await unsyncedWorkout();

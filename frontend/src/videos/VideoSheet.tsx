@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { isGuest, useMe } from "../auth/useMe";
 import { localDb } from "../db/local";
 import { FilePicker } from "../lib/FilePicker";
 import { ConfirmButton } from "../workouts/ConfirmButton";
@@ -51,6 +52,7 @@ export function VideoSheet({ setId, options, clips, onClose }: Props) {
   const [attaching, setAttaching] = useState(mine.length === 0);
   const label = labelOf(options, setId);
   const write = useLogWrite();
+  const guest = isGuest(useMe().data);
   const shown = mine.find((c) => c.id === playing) ?? mine[0];
 
   return (
@@ -113,7 +115,9 @@ export function VideoSheet({ setId, options, clips, onClose }: Props) {
           </ul>
         )}
 
-        {attaching ? (
+        {guest && attaching ? (
+          <p className="text-sm text-muted">{t("guest.noVideo")}</p>
+        ) : attaching ? (
           <AttachForm
             setId={setId}
             options={options}

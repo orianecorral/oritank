@@ -1041,5 +1041,78 @@
     "offline": "Offline: exporting needs a connection.",
     "failed": "The export failed. Try again in a moment.",
     "signed-out": "Session expired: sign in again to export."
+  },
+  "guest": {
+    "try": "Try without an account",
+    "starting": "Preparing the demo…",
+    "hint": "A full demo with invented data, erased after 24 hours.",
+    "banner": "Demo, invented data. Everything is erased {{day}} at {{time}}.",
+    "leave": "Leave the demo",
+    "leaveShort": "Leave",
+    "confirmLeave": "Erase it all",
+    "leaveFailed": "No connection: try again to leave.",
+    "noVideo": "Videos are not available in the demo.",
+    "kept": "This phone holds changes that were not sent yet. Sign in first with the account that made them, so they are not lost.",
+    "errors": {
+      "guests_full": "Too many demos are open right now. Try again in an hour.",
+      "failed": "The demo could not start. Check your internet connection."
+    },
+    "label": "Demo"
+  },
+  "invite": {
+    "title": "Invite someone",
+    "hint": "Each person has their own account and their own workouts. The link works once, for 7 days.",
+    "name": "Who is it for?",
+    "create": "Create the link",
+    "ready": "Link for {{name}}. Send it now: it won't be shown again.",
+    "share": "Send the link",
+    "message": "Here is your invitation to oritank, the app for logging streetlifting workouts:",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy: select the link above.",
+    "list": "Invitations",
+    "left_one": "{{count}} place left.",
+    "left_other": "{{count}} places left.",
+    "state": {
+      "waiting": "Waiting until {{date}}",
+      "expired": "Link expired",
+      "joined": "Created their account",
+      "left": "Deleted their account"
+    },
+    "remove": "Remove",
+    "confirmRemove": "Confirm",
+    "loadFailed": "Invitations are unavailable offline.",
+    "errors": {
+      "invite_limit": "No place left: remove a waiting invitation.",
+      "already_used": "This person already created their account.",
+      "failed": "That didn't work. Check your internet connection and try again."
+    }
+  },
+  "join": {
+    "title": "Create your account",
+    "privacy": "Your workouts are yours: nobody else sees them in the app. They are stored in the database run by the person inviting you. You can export everything or delete your account in Settings.",
+    "submit": "Create my account",
+    "submitting": "Creating…",
+    "checking": "Checking the link…",
+    "signedIn": "You already use an account on this phone. Sign out in Settings, then open the link again.",
+    "open": "Open the app",
+    "retry": "Try again",
+    "errors": {
+      "invalid_link": "This link no longer works. Ask the person who invited you for a new one.",
+      "email_taken": "An account already uses this email.",
+      "invalid_email": "This email is not valid.",
+      "weak_password": "Password too short: at least 12 characters.",
+      "failed": "That didn't work. Check your internet connection and try again."
+    }
+  },
+  "account": {
+    "delete": "Delete my account",
+    "warning": "Workouts, programs, records, notes and videos will be erased for good, on this phone and online. Export your training log first.",
+    "confirm": "Delete everything for good",
+    "deleted": "Account deleted, with everything in it.",
+    "errors": {
+      "wrong_password": "The password is incorrect.",
+      "try_later": "Cannot delete right now. Nothing was erased, try again later.",
+      "failed": "That didn't work. Check your internet connection and try again."
+    }
   }
 }

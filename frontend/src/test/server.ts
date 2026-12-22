@@ -18,6 +18,13 @@ export type CatalogBody = {
 /** In-memory fake of the backend, reset before each test. */
 export const backend = {
   signedIn: false,
+  /** Added to what `/auth/me` answers, such as a guest's end or the right to invite. */
+  me: {} as { guest_expires_at?: string; can_invite?: boolean },
+  /** Every request that opens or erases an Account: its path and body. */
+  accountRequests: [] as [string, unknown][],
+  /** Refuse those with this status and code. */
+  accountRefusal: null as { status: number; code: string } | null,
+  invitations: [] as { id: string; name: string; state: string; created_at: string; expires_at: string }[],
   password: "correct horse battery",
   settings: { language: "fr", units: "kg", timezone: "Europe/Paris" } as Settings,
   failLoginWith: null as number | null,
@@ -63,6 +70,10 @@ export const backend = {
     this.exerciseRequests = [];
     this.failExercisesWith = null;
     this.signedIn = false;
+    this.me = {};
+    this.accountRequests = [];
+    this.accountRefusal = null;
+    this.invitations = [];
     this.failLoginWith = null;
     this.passwordRequests = [];
     this.passwordRefusal = null;
@@ -122,9 +133,35 @@ export const server = setupServer(
   }),
   http.get("*/api/auth/me", () =>
     backend.signedIn
-      ? HttpResponse.json({ account_id: "a1", email: "me@example.com", athlete_id: "t1" })
+      ? HttpResponse.json({ account_id: "a1", email: "me@example.com", athlete_id: "t1", ...backend.me })
       : unauthorized(),
   ),
+  ...["auth/guest", "auth/delete-account", "invitations/check", "invitations/join"].map((path) =>
+    http.post(`*/api/${path}`, async ({ request }) => {
+      backend.accountRequests.push([path, await request.json()]);
+      const refusal = backend.accountRefusal;
+      if (refusal) return HttpResponse.json({ detail: { code: refusal.code } }, { status: refusal.status });
+      if (path === "auth/guest") backend.me = { guest_expires_at: new Date(Date.now() + 86_400_000).toISOString() };
+      if (path !== "invitations/check") backend.signedIn = path !== "auth/delete-account";
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ),
+  http.get("*/api/invitations", () =>
+    HttpResponse.json({ invitations: backend.invitations, left: 10 - backend.invitations.length }),
+  ),
+  http.post("*/api/invitations", async ({ request }) => {
+    const { name } = (await request.json()) as { name: string };
+    if (backend.accountRefusal) {
+      return HttpResponse.json({ detail: { code: backend.accountRefusal.code } }, { status: backend.accountRefusal.status });
+    }
+    const made = { id: `i${backend.invitations.length}`, name, state: "waiting", created_at: "2031-01-01T10:00:00Z", expires_at: "2031-01-08T10:00:00Z" };
+    backend.invitations.unshift(made);
+    return HttpResponse.json({ ...made, token: "secret-token" }, { status: 201 });
+  }),
+  http.delete("*/api/invitations/:id", ({ params }) => {
+    backend.invitations = backend.invitations.filter((i) => i.id !== params.id);
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get("*/api/athlete/settings", () =>
     backend.signedIn ? HttpResponse.json(backend.settings) : unauthorized(),
   ),

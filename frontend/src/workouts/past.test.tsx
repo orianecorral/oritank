@@ -91,7 +91,9 @@ describe("logging a past day", () => {
     expect(screen.getByRole("button", { name: "Choisis un jour passé" })).toBeDisabled();
     fireEvent.change(input, { target: { value: ago(9) } });
     await user.click(screen.getByRole("button", { name: `Noter : ${longDay(ago(9), "fr")}` }));
-    expect(await screen.findByText(/Séance passée, à compléter/)).toBeInTheDocument();
+    // The page being left lists the same words: wait for a button only the Workout has.
+    await screen.findByRole("button", { name: "Changer la date" });
+    expect(screen.getByText(/Séance passée, à compléter/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Mode salle" })).not.toBeInTheDocument();
     const [workout] = await localDb.workouts.toArray();
     expect(await dayOf(workout!.id)).toBe(ago(9));
@@ -108,7 +110,9 @@ describe("logging a past day", () => {
     renderApp(`/workout/planned/${p.id}/${ids[0]}`);
     await user.click(await screen.findByRole("button", { name: "Déjà faite" }));
     await user.click(screen.getByRole("button", { name: `Noter : ${longDay(ago(4), "fr")}` }));
-    expect(await screen.findByText(/Séance passée, à compléter/)).toBeInTheDocument();
+    // The page being left lists the same words: wait for a button only the Workout has.
+    await screen.findByRole("button", { name: "Changer la date" });
+    expect(screen.getByText(/Séance passée, à compléter/)).toBeInTheDocument();
     const [workout] = await localDb.workouts.toArray();
     expect(workout!.session_id).toBe(ids[0]);
     expect(await dayOf(workout!.id)).toBe(ago(4));
@@ -122,7 +126,9 @@ describe("logging a past day", () => {
     await user.click(await screen.findByRole("button", { name: "Semaine précédente" }));
     await user.click(await screen.findByRole("button", { name: /^Séance A, manquée/ }));
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Je l'ai faite ce jour-là" }));
-    expect(await screen.findByText(/Séance passée, à compléter/)).toBeInTheDocument();
+    // The page being left lists the same words: wait for a button only the Workout has.
+    await screen.findByRole("button", { name: "Changer la date" });
+    expect(screen.getByText(/Séance passée, à compléter/)).toBeInTheDocument();
     const [a] = await localDb.workouts.toArray();
     expect(await dayOf(a!.id)).toBe(past);
     await finishWorkout(localDb, a!.id, new Date());
@@ -134,7 +140,9 @@ describe("logging a past day", () => {
     const select = screen.getByLabelText("Séance du programme faite ce jour-là");
     expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["Choisir…", "S1·J2 · Séance B"]);
     await user.selectOptions(select, ids[1]!);
-    expect(await screen.findByText(/Séance passée, à compléter/)).toBeInTheDocument();
+    // The page being left lists the same words: wait for a button only the Workout has.
+    await screen.findByRole("button", { name: "Changer la date" });
+    expect(screen.getByText(/Séance passée, à compléter/)).toBeInTheDocument();
     const b = (await localDb.workouts.toArray()).find((w) => w.session_id === ids[1])!;
     expect(await dayOf(b.id)).toBe(addDays(past, 2));
   });

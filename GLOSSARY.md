@@ -95,6 +95,14 @@ _Avoid_: User, lifter
 The login someone signs in with. It is separate from the **Athlete** whose training it holds; in v1 each Account has exactly one Athlete.
 _Avoid_: User, profile
 
+**Guest**:
+Someone trying the app without an **Account** of their own. They get a private, throwaway one filled with invented training, erased after a day or as soon as they leave.
+_Avoid_: Demo user, anonymous
+
+**Invitation**:
+A link the owner of this oritank makes for one person, who creates their own **Account** with it, once. It shares nobody's training.
+_Avoid_: Sign-up code
+
 **Workout**:
 What the **Athlete** actually did on a given day, as logged sets of weight × reps. A Workout may follow a **Session**, or it may be ad hoc.
 _Avoid_: Session (that is the plan, not the record)

@@ -9,6 +9,14 @@ from oritank.api.deps import CurrentAthlete, Db
 router = APIRouter(prefix="/athlete", tags=["athlete"])
 
 
+def known_timezone(value: str) -> str:
+    try:
+        ZoneInfo(value)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise ValueError("unknown timezone") from exc
+    return value
+
+
 class Settings(BaseModel):
     language: str
     units: str
@@ -24,14 +32,8 @@ class SettingsPatch(BaseModel):
 
     @field_validator("timezone")
     @classmethod
-    def known_timezone(cls, value: str | None) -> str | None:
-        if value is None:
-            return value
-        try:
-            ZoneInfo(value)
-        except (ZoneInfoNotFoundError, ValueError) as exc:
-            raise ValueError("unknown timezone") from exc
-        return value
+    def check_timezone(cls, value: str | None) -> str | None:
+        return value if value is None else known_timezone(value)
 
 
 def _settings(athlete) -> Settings:

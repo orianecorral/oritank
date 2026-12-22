@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
 import { ForgotPasswordPage } from "./auth/ForgotPasswordPage";
+import { JoinPage } from "./auth/JoinPage";
 import { RequireAuth } from "./auth/RequireAuth";
 import { ResetPasswordPage } from "./auth/ResetPasswordPage";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
@@ -27,6 +28,7 @@ export function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/join" element={<JoinPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<Shell />}>
           <Route index element={<Navigate to="/workout" replace />} />

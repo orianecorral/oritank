@@ -3,11 +3,22 @@ import { Unauthenticated, api } from "../api/client";
 import { CATALOG_META_KEY } from "../catalog/sync";
 import { type LocalDb, localDb } from "../db/local";
 import { clearDrafts } from "../notes/draft";
+import { REST_KEY, REST_LENGTHS_KEY } from "../gym/rest";
 import { CURSOR_META_KEY } from "../sync/pull";
 import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
 import { queueIdle } from "../videos/queue";
 
-export type Me = { account_id: string; email: string; athlete_id: string };
+export type Me = {
+  account_id: string;
+  email: string;
+  athlete_id: string;
+  /** Set on a guest's Account: when it is erased. Absent from an Account remembered by an older version. */
+  guest_expires_at?: string | null;
+  /** The owner: may invite people. */
+  can_invite?: boolean;
+};
+
+export const isGuest = (me: Me | null | undefined): boolean => Boolean(me?.guest_expires_at);
 
 export const ME_KEY = ["me"] as const;
 export const ME_META_KEY = "me";
@@ -50,13 +61,25 @@ export function useMe() {
  * Without unsynced changes (or a known owner), everything is forgotten as on sign-out.
  */
 async function sessionExpired(db: LocalDb): Promise<void> {
-  const owner = ((await db.meta.get(ME_META_KEY))?.value as Me | undefined)?.athlete_id;
-  if (owner && (await db.outbox.count()) > 0) {
+  // Already kept by an earlier 401: every reload of the login page comes back here.
+  if ((await keptChanges(db)) > 0) return;
+  const me = (await db.meta.get(ME_META_KEY))?.value as Me | undefined;
+  const owner = me?.athlete_id;
+  // A guest's time is up: the server erased the Account, so nobody can ever claim those changes.
+  if (owner && !isGuest(me) && (await db.outbox.count()) > 0) {
     await db.meta.put({ key: UNSYNCED_OWNER_META_KEY, value: owner });
     await db.meta.delete(ME_META_KEY);
     return;
   }
   await forgetAccount(db);
+}
+
+/**
+ * Changes on this phone that wait for their owner to sign in again. A new Account must not be
+ * opened over them: that would erase them.
+ */
+export async function keptChanges(db: LocalDb): Promise<number> {
+  return (await db.meta.get(UNSYNCED_OWNER_META_KEY)) === undefined ? 0 : db.outbox.count();
 }
 
 /**
@@ -98,7 +121,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
   await syncIdle(db);
   await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {
-    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY]);
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY, REST_KEY, REST_LENGTHS_KEY]);
     await Promise.all(owned.map((table) => table.clear()));
   });
 }

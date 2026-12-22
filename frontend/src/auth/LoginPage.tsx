@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError, api } from "../api/client";
 import { AuthPage } from "./AuthPage";
+import { GuestStart } from "./GuestStart";
 import { PasswordField } from "./PasswordField";
 import { ME_KEY, useMe } from "./useMe";
 
@@ -18,7 +19,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const me = useMe();
-  const passwordChanged = (useLocation().state as { passwordChanged?: boolean } | null)?.passwordChanged;
+  const state = useLocation().state as { passwordChanged?: boolean; accountDeleted?: boolean } | null;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const login = useMutation({
@@ -38,9 +39,9 @@ export function LoginPage() {
 
   return (
     <AuthPage title={t("login.title")}>
-      {passwordChanged && (
+      {(state?.passwordChanged || state?.accountDeleted) && (
         <p role="status" className="text-sm font-semibold">
-          {t("password.resetDone")}
+          {t(state.accountDeleted ? "account.deleted" : "password.resetDone")}
         </p>
       )}
       <form onSubmit={submit} className="flex flex-col gap-4">
@@ -68,6 +69,7 @@ export function LoginPage() {
       <Link to="/forgot-password" state={{ email }} className="text-sm text-accent underline">
         {t("password.forgot")}
       </Link>
+      <GuestStart />
     </AuthPage>
   );
 }

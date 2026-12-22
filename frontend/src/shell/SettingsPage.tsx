@@ -1,13 +1,14 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import { api } from "../api/client";
 import { type AthleteSettings, useSaveSettings, useSettings } from "../auth/settings";
 import { LANGUAGES, setLanguage } from "../i18n";
 import { storageStatus } from "../storage/persist";
 import { ChangePassword } from "../auth/ChangePassword";
-import { forgetAccount, useMe } from "../auth/useMe";
+import { DeleteAccount } from "../auth/DeleteAccount";
+import { Invitations } from "../auth/Invitations";
+import { isGuest, useMe } from "../auth/useMe";
+import { useSignOut } from "../auth/useSignOut";
 import { localDb } from "../db/local";
 import { ExportButton } from "../exports/ExportButton";
 import { outboxStatus } from "../sync/outbox";
@@ -69,28 +70,22 @@ function SettingsForm({ initial }: { initial: AthleteSettings }) {
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const settings = useSettings();
   const me = useMe();
+  const guest = isGuest(me.data);
+  const signOut = useSignOut();
   const storage = useQuery({ queryKey: ["storage-status"], queryFn: storageStatus });
 
   /** Rows the server has not confirmed; set when signing out would erase them. */
   const [unsynced, setUnsynced] = useState(0);
 
   async function requestSignOut() {
+    if (guest) return signOut(); // everything is erased anyway
     // Try to send them first; ask only if some are still waiting.
     if ((await outboxStatus(localDb)).count > 0) await syncNow(localDb);
     const { count } = await outboxStatus(localDb);
     if (count > 0) setUnsynced(count);
     else await signOut();
-  }
-
-  async function signOut() {
-    await api.post("/auth/logout");
-    await forgetAccount(localDb);
-    queryClient.clear();
-    navigate("/login", { replace: true });
   }
 
   return (
@@ -101,7 +96,8 @@ export function SettingsPage() {
       ) : (
         <p className="text-muted">{t("common.loading")}</p>
       )}
-      <ChangePassword email={me.data?.email ?? ""} />
+      {!guest && <ChangePassword email={me.data?.email ?? ""} />}
+      {me.data?.can_invite && <Invitations />}
       <div className="flex flex-col gap-2">
         <ExportButton path="/exports/training" fallbackName="oritank-journal.xlsx" label={t("settings.export")} />
         <p className="text-sm text-muted">{t("settings.exportHint")}</p>
@@ -122,9 +118,10 @@ export function SettingsPage() {
         </div>
       ) : (
         <button className="btn-secondary" type="button" onClick={() => void requestSignOut()}>
-          {t("settings.signOut")}
+          {t(guest ? "guest.leave" : "settings.signOut")}
         </button>
       )}
+      {!guest && me.data?.can_invite === false && <DeleteAccount email={me.data.email} />}
     </section>
   );
 }

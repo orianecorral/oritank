@@ -1,9 +1,12 @@
 import re
+import uuid
+from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from oritank import security
+from oritank import demo, security
+from oritank.config import Settings
 from oritank.models import Account, Athlete
 
 MIN_PASSWORD_LENGTH = 12
@@ -23,6 +26,10 @@ class InvalidEmail(AccountError):
 
 
 class WeakPassword(AccountError):
+    pass
+
+
+class TooManyGuests(AccountError):
     pass
 
 
@@ -51,4 +58,36 @@ def create_account(db: Session, email: str, password: str) -> Account:
     account.athlete = Athlete()
     db.add(account)
     db.flush()
+    return account
+
+
+def has_owner(db: Session) -> bool:
+    return db.scalar(select(Account.id).where(Account.can_invite).limit(1)) is not None
+
+
+def create_guest(
+    db: Session, settings: Settings, language: str, timezone: str, now: datetime
+) -> Account:
+    """A throwaway Account with invented training. The caller commits.
+
+    Guests past their time are erased here, so no scheduled job is needed.
+    """
+    db.execute(delete(Account).where(Account.guest_expires_at <= now))
+    guests = select(func.count()).select_from(Account).where(Account.guest_expires_at.is_not(None))
+    recent = guests.where(Account.created_at > now - timedelta(hours=1))
+    if (
+        db.scalar(guests) >= settings.guest_max_live
+        or db.scalar(recent) >= settings.guest_max_per_hour
+    ):
+        raise TooManyGuests
+    account = Account(
+        email=f"guest-{uuid.uuid4().hex}@guest.invalid",
+        password_hash="!",  # noqa: S106 (matches no password: only its session opens it)
+        created_at=now,
+        guest_expires_at=now + timedelta(hours=settings.guest_hours),
+    )
+    account.athlete = Athlete(language=language, timezone=timezone)
+    db.add(account)
+    db.flush()
+    demo.fill(db, account.athlete, now)
     return account
