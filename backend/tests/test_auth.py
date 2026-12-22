@@ -71,6 +71,8 @@ def test_me_returns_the_account_and_athlete(client, account):
         "account_id": str(account.id),
         "email": "me@example.com",
         "athlete_id": str(account.athlete.id),
+        "guest_expires_at": None,
+        "can_invite": False,
     }
 
 

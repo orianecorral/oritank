@@ -23,7 +23,9 @@ uv run oritank create-account --email you@example.com
 ORITANK_COOKIE_SECURE=false uv run uvicorn oritank.main:app --reload   # API under http://127.0.0.1:8000/api
 ```
 
-There is no signup screen: Accounts are only created with `oritank create-account`.
+The first Account is created with `oritank create-account` and is the owner's: from Settings it invites
+others, who each create their own. "Essayer sans compte" on the login page opens a guest Account on
+invented training ([demo.py](src/oritank/demo.py)), erased after a day or on leaving.
 
 ## Settings
 

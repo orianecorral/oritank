@@ -1041,5 +1041,78 @@
     "offline": "Hors ligne : l'export a besoin d'une connexion.",
     "failed": "L'export a échoué. Réessaie dans un instant.",
     "signed-out": "Session expirée : reconnecte-toi pour exporter."
+  },
+  "guest": {
+    "try": "Essayer sans compte",
+    "starting": "Préparation de la démo…",
+    "hint": "Une démo complète avec des données inventées, effacée après 24 h.",
+    "banner": "Démo, données inventées. Tout s'efface {{day}} à {{time}}.",
+    "leave": "Quitter la démo",
+    "leaveShort": "Quitter",
+    "confirmLeave": "Tout effacer",
+    "leaveFailed": "Pas de connexion : réessaie pour quitter.",
+    "noVideo": "Les vidéos ne sont pas disponibles dans la démo.",
+    "kept": "Ce téléphone garde des changements pas encore envoyés. Connecte-toi d'abord avec le compte qui les a faits, pour ne pas les perdre.",
+    "errors": {
+      "guests_full": "Trop de démos sont ouvertes en ce moment. Réessaie dans une heure.",
+      "failed": "Impossible de lancer la démo. Vérifie ta connexion internet."
+    },
+    "label": "Démo"
+  },
+  "invite": {
+    "title": "Inviter quelqu'un",
+    "hint": "Chaque personne a son propre compte et ses propres séances. Le lien marche une fois, pendant 7 jours.",
+    "name": "Pour qui ?",
+    "create": "Créer le lien",
+    "ready": "Lien pour {{name}}. Envoie-le maintenant : il ne sera plus affiché ensuite.",
+    "share": "Envoyer le lien",
+    "message": "Voici ton invitation pour oritank, l'appli pour noter ses séances de streetlifting :",
+    "copied": "Lien copié.",
+    "copyFailed": "Copie impossible : sélectionne le lien ci-dessus.",
+    "list": "Invitations",
+    "left_one": "Encore {{count}} place.",
+    "left_other": "Encore {{count}} places.",
+    "state": {
+      "waiting": "En attente jusqu'au {{date}}",
+      "expired": "Lien expiré",
+      "joined": "A créé son compte",
+      "left": "A supprimé son compte"
+    },
+    "remove": "Retirer",
+    "confirmRemove": "Confirmer",
+    "loadFailed": "Invitations indisponibles sans connexion.",
+    "errors": {
+      "invite_limit": "Plus de place : retire une invitation en attente.",
+      "already_used": "Cette personne a déjà créé son compte.",
+      "failed": "Ça n'a pas marché. Vérifie ta connexion internet et réessaie."
+    }
+  },
+  "join": {
+    "title": "Créer ton compte",
+    "privacy": "Tes séances sont à toi : dans l'appli, personne d'autre ne les voit. Elles sont enregistrées dans la base de données gérée par la personne qui t'invite. Tu peux tout exporter ou supprimer ton compte dans Réglages.",
+    "submit": "Créer mon compte",
+    "submitting": "Création…",
+    "checking": "Vérification du lien…",
+    "signedIn": "Tu utilises déjà un compte sur ce téléphone. Déconnecte-toi dans Réglages, puis rouvre le lien.",
+    "open": "Ouvrir l'appli",
+    "retry": "Réessayer",
+    "errors": {
+      "invalid_link": "Ce lien n'est plus valable. Demande-en un nouveau à la personne qui t'a invité·e.",
+      "email_taken": "Un compte existe déjà avec cet e-mail.",
+      "invalid_email": "Cet e-mail n'est pas valable.",
+      "weak_password": "Mot de passe trop court : il faut au moins 12 caractères.",
+      "failed": "Ça n'a pas marché. Vérifie ta connexion internet et réessaie."
+    }
+  },
+  "account": {
+    "delete": "Supprimer mon compte",
+    "warning": "Séances, programmes, records, notes et vidéos seront effacés pour toujours, sur ce téléphone et en ligne. Pense à exporter ton journal avant.",
+    "confirm": "Tout supprimer pour toujours",
+    "deleted": "Compte supprimé, avec tout son contenu.",
+    "errors": {
+      "wrong_password": "Le mot de passe est incorrect.",
+      "try_later": "Suppression impossible pour le moment. Rien n'a été effacé, réessaie plus tard.",
+      "failed": "Ça n'a pas marché. Vérifie ta connexion internet et réessaie."
+    }
   }
 }

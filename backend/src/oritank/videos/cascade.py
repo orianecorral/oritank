@@ -66,6 +66,16 @@ def purge_objects(db: Session, storage: VideoStorage, athlete: Athlete | None = 
     return failures
 
 
+def delete_all_objects(db: Session, storage: VideoStorage, athlete: Athlete) -> None:
+    """Delete every stored object of an Athlete about to be erased. Raises if the store fails:
+    once the rows are gone, nothing would remember what is left there."""
+    files = select(VideoFile).where(
+        VideoFile.athlete_id == athlete.id, VideoFile.object_deleted_at.is_(None)
+    )
+    for file in db.scalars(files):
+        storage.delete(object_key(file.athlete_id, file.id))
+
+
 def delete_object_now(storage: VideoStorage, athlete_id: uuid.UUID, file_id: uuid.UUID) -> None:
     try:
         storage.delete(object_key(athlete_id, file_id))

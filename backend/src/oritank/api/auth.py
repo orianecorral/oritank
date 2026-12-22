@@ -1,17 +1,27 @@
 import logging
 import time
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from pydantic import AfterValidator, BaseModel, Field
 from sqlalchemy import delete, func, select
 
 from oritank import accounts, mail, security
-from oritank.api.deps import CurrentAthlete, CurrentSession, Db
+from oritank.api.athlete import known_timezone
+from oritank.api.deps import (
+    CurrentAccount,
+    CurrentAthlete,
+    CurrentSession,
+    Db,
+    VideoStore,
+    same_origin,
+)
 from oritank.config import get_settings
 from oritank.db import utcnow
 from oritank.models import Account, AuthSession, LoginFailure, PasswordReset
+from oritank.videos.cascade import delete_all_objects
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -39,10 +49,23 @@ class ChangePasswordBody(BaseModel):
     password: str = Field(max_length=1024)
 
 
+class DeleteAccountBody(BaseModel):
+    password: str = Field(max_length=1024)
+
+
+class PhoneSettings(BaseModel):
+    """What the phone says about itself when it creates an Account."""
+
+    language: Literal["fr", "en"] = "fr"
+    timezone: Annotated[str, AfterValidator(known_timezone)] = "Europe/Paris"
+
+
 class Me(BaseModel):
     account_id: uuid.UUID
     email: str
     athlete_id: uuid.UUID
+    guest_expires_at: datetime | None
+    can_invite: bool
 
 
 def _recent_failures(db: Db, email: str) -> int:
@@ -60,6 +83,44 @@ def _record_failure(db: Db, email: str) -> None:
     db.execute(delete(LoginFailure).where(LoginFailure.at <= utcnow() - window))
     db.add(LoginFailure(email=email))
     db.commit()
+
+
+def sign_in(db: Db, account: Account) -> Response:
+    """Open a session for `account`, commit, and answer with its cookie."""
+    settings = get_settings()
+    token = security.new_session_token()
+    db.add(
+        AuthSession(
+            account_id=account.id,
+            token_hash=security.hash_token(token),
+            expires_at=account.guest_expires_at or utcnow() + timedelta(days=settings.session_days),
+        )
+    )
+    db.commit()
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.set_cookie(
+        settings.cookie_name,
+        token,
+        max_age=settings.session_days * 86400,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+    return response
+
+
+def _clear_cookie() -> Response:
+    settings = get_settings()
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(
+        settings.cookie_name,
+        path="/",
+        secure=settings.cookie_secure,
+        httponly=True,
+        samesite="lax",
+    )
+    return response
 
 
 @router.post("/login", status_code=status.HTTP_204_NO_CONTENT)
@@ -87,51 +148,46 @@ def login(body: LoginBody, db: Db) -> Response:
             AuthSession.account_id == account.id, AuthSession.expires_at <= utcnow()
         )
     )
-    token = security.new_session_token()
-    db.add(
-        AuthSession(
-            account_id=account.id,
-            token_hash=security.hash_token(token),
-            expires_at=utcnow() + timedelta(days=settings.session_days),
-        )
-    )
-    db.commit()
+    return sign_in(db, account)
 
-    response = Response(status_code=status.HTTP_204_NO_CONTENT)
-    response.set_cookie(
-        settings.cookie_name,
-        token,
-        max_age=settings.session_days * 86400,
-        httponly=True,
-        secure=settings.cookie_secure,
-        samesite="lax",
-        path="/",
-    )
-    return response
+
+@router.post("/guest", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(same_origin)])
+def guest(body: PhoneSettings, db: Db) -> Response:
+    """Try the app without an Account: a private one, on invented training, erased later."""
+    try:
+        account = accounts.create_guest(db, get_settings(), body.language, body.timezone, utcnow())
+    except accounts.TooManyGuests:
+        db.commit()  # keep the clean-up of expired guests
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, {"code": "guests_full"}) from None
+    return sign_in(db, account)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(request: Request, db: Db) -> Response:
-    settings = get_settings()
-    token = request.cookies.get(settings.cookie_name)
+    token = request.cookies.get(get_settings().cookie_name)
     if token:
-        db.execute(delete(AuthSession).where(AuthSession.token_hash == security.hash_token(token)))
+        account_id = db.scalar(
+            delete(AuthSession)
+            .where(AuthSession.token_hash == security.hash_token(token))
+            .returning(AuthSession.account_id)
+        )
+        # Nothing can open a guest's Account again: erase it now.
+        db.execute(
+            delete(Account).where(Account.id == account_id, Account.guest_expires_at.is_not(None))
+        )
         db.commit()
-    response = Response(status_code=status.HTTP_204_NO_CONTENT)
-    response.delete_cookie(
-        settings.cookie_name,
-        path="/",
-        secure=settings.cookie_secure,
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return _clear_cookie()
 
 
 @router.get("/me")
-def me(session: CurrentSession, athlete: CurrentAthlete, db: Db) -> Me:
-    account = db.get(Account, session.account_id)
-    return Me(account_id=account.id, email=account.email, athlete_id=athlete.id)
+def me(account: CurrentAccount, athlete: CurrentAthlete) -> Me:
+    return Me(
+        account_id=account.id,
+        email=account.email,
+        athlete_id=athlete.id,
+        guest_expires_at=account.guest_expires_at,
+        can_invite=account.can_invite,
+    )
 
 
 def _refused(code: str) -> HTTPException:
@@ -179,7 +235,8 @@ def forgot_password(body: ForgotBody, db: Db) -> Response:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, {"code": "mail_not_configured"})
     started = time.monotonic()
     account = accounts.find_account(db, body.email)
-    if account is not None and (token := _new_reset(db, account)):
+    known = account is not None and account.guest_expires_at is None
+    if known and (token := _new_reset(db, account)):
         try:
             mail.send_password_reset(settings, account.email, account.athlete.language, token)
         except OSError:  # smtplib's errors included
@@ -212,15 +269,43 @@ def reset_password(body: ResetBody, db: Db) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
-def change_password(body: ChangePasswordBody, session: CurrentSession, db: Db) -> Response:
-    account = db.get(Account, session.account_id)
+def _check_current_password(db: Db, account: Account, password: str) -> None:
     if _recent_failures(db, account.email) >= get_settings().login_max_failures:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many attempts, try later")
-    if not security.verify_password(account.password_hash, body.current_password):
+    if not security.verify_password(account.password_hash, password):
         _record_failure(db, account.email)
         # Not a 401: the phone reads that as "signed out".
         raise _refused("wrong_password")
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    body: DeleteAccountBody,
+    account: CurrentAccount,
+    athlete: CurrentAthlete,
+    db: Db,
+    store: VideoStore,
+) -> Response:
+    """Erase the Account and everything it owns, for good. The owner's goes by hand only."""
+    if account.can_invite:
+        raise _refused("owner_account")
+    _check_current_password(db, account, body.password)
+    try:
+        delete_all_objects(db, store, athlete)
+    except Exception:
+        log.exception("video objects not deleted; the account is kept")
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, {"code": "try_later"}) from None
+    db.execute(delete(LoginFailure).where(LoginFailure.email == account.email))
+    db.execute(delete(Account).where(Account.id == account.id))
+    db.commit()
+    return _clear_cookie()
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    body: ChangePasswordBody, session: CurrentSession, account: CurrentAccount, db: Db
+) -> Response:
+    _check_current_password(db, account, body.current_password)
     _set_password(db, account, body.password, keep=session)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigationType } from "react-router";
+import { GuestBanner } from "../auth/GuestBanner";
 import { useCatalogSync } from "../catalog/useCatalog";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
@@ -50,6 +51,7 @@ export function Shell() {
         </Link>
         </span>
       </header>
+      <GuestBanner />
       <VideoQueueBar />
       <main className="flex-1 px-4 pb-[calc(var(--bottom-bar)+env(safe-area-inset-bottom)+2.5rem)]">
         <Outlet />

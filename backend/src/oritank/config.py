@@ -29,6 +29,14 @@ class Settings(BaseSettings):
     # Every reset request takes at least this long, so sending an e-mail can't be noticed.
     reset_min_seconds: float = 3.0
 
+    # Guests: anyone may try the app on invented data, in an Account of their own that is erased.
+    guest_hours: int = 24
+    guest_max_live: int = 40
+    guest_max_per_hour: int = 20
+    # Invitations: the people one owner can bring in, and how long a link works.
+    invite_max: int = 10
+    invite_days: int = 7
+
     # Lift Videos (#40). "local" keeps files on disk behind /api/video-blobs (dev and tests);
     # "s3" is any S3-compatible private bucket (Cloudflare R2 in production). Keys and secrets
     # come only from the environment.

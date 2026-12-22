@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import func, select
 
-from oritank.api.deps import CurrentAthlete, Db, VideoStore, get_storage
+from oritank.api.deps import CurrentAccount, CurrentAthlete, Db, VideoStore, get_storage
 from oritank.api.logging import _Body, _Out
 from oritank.db import utcnow
 from oritank.models import Athlete
@@ -107,7 +107,11 @@ def delete_file(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: Video
 
 
 @router.post("/video-files/{row_id}/upload-url")
-def upload_url(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore) -> SignedOut:
+def upload_url(
+    row_id: uuid.UUID, athlete: CurrentAthlete, account: CurrentAccount, db: Db, store: VideoStore
+) -> SignedOut:
+    if account.guest_expires_at is not None:  # nobody we know: no files from them
+        raise HTTPException(status.HTTP_403_FORBIDDEN, {"code": "guest"})
     file = get_owned(db, VideoFile, row_id, athlete)
     if file.uploaded_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "already uploaded")
