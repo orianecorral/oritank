@@ -112,6 +112,19 @@
   font-weight: 800;
   font-stretch: 90%;
 }
+.cal-week {
+  position: absolute;
+  inset-inline: 58px;
+  bottom: 1px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
 .cal-bar[data-status="done"] i,
 .cal-bar[data-status="goal"] i {
   background: linear-gradient(90deg, #ff3a22, #b80500);
@@ -203,7 +216,7 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: 2px;
-  height: 76px;
+  height: 88px;
 }
 .cal-date {
   position: absolute;
@@ -241,6 +254,13 @@
 }
 .cal-block-name {
   overflow: hidden;
+}
+/* The Session's own Week, first: it may sit in the row of another one. */
+.cal-tag {
+  display: block;
+  white-space: nowrap;
+  font-weight: 600;
+  opacity: 0.8;
 }
 .cal-block[data-status="done"] {
   color: #fff;

@@ -4,7 +4,7 @@ import type { PlacedSession } from "../programs/repo";
 import { useExerciseLookup } from "../workouts/hooks";
 import { type Calendar, type CalendarItem, addDays } from "./logic";
 import { Sheet } from "./Sheet";
-import { longDay, sessionName, shortDay } from "./text";
+import { longDay, sessionName, shortDay, weekName, weekTag } from "./text";
 
 /** What a sheet can ask the calendar to do; each closes the sheet. */
 export type ItemActions = {
@@ -35,7 +35,7 @@ export function ItemSheet({ item, title, calendar, programId, actions, onClose }
   };
 
   return (
-    <Sheet title={title} subtitle={`${t(`calendar.status.${item.status}`)} · ${longDay(day, lang)}`} onClose={onClose}>
+    <Sheet title={title} subtitle={`${t(`calendar.status.${item.status}`)} · ${longDay(day, lang)}${placed ? ` · ${weekName(placed, t)}` : ""}`} onClose={onClose}>
       {placed && placed.prescriptions.length > 0 && (
         <p className="text-sm text-muted">
           {placed.prescriptions.map((rx) => exercises.get(rx.exercise_id)?.name ?? t("workout.unknownExercise")).join(" · ")}
@@ -103,7 +103,7 @@ export function ItemSheet({ item, title, calendar, programId, actions, onClose }
                 <option value="">{t("calendar.choose")}</option>
                 {others.map((o) => (
                   <option key={o.id} value={o.id}>
-                    {`${shortDay(o.day, lang)} · ${sessionName(o.placed!.session, t)}`}
+                    {`${shortDay(o.day, lang)} · ${weekTag(o.placed!, t)} · ${sessionName(o.placed!.session, t)}`}
                   </option>
                 ))}
               </select>

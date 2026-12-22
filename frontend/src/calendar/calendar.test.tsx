@@ -140,6 +140,20 @@ describe("the rack", () => {
     expect(await Promise.all(ids.map(plannedOn))).toEqual([day(10), day(0), day(14), day(17)]);
   });
 
+  it("says which Program Week a Session is from, even once moved into another one", async () => {
+    const user = userEvent.setup();
+    const { ids } = await program();
+    const { weeks } = (await programs.loadProgram(localDb, (await localDb.programs.toCollection().first())!.id))!;
+    await localDb.programWeeks.update(weeks[0]!.week.id, { phase: "Force" });
+    await plan(ids, [day(0), day(8), day(7), day(10)]);
+    renderApp("/program?view=wall");
+    const moved = await screen.findByRole("button", { name: /^Curls A, prévue/ });
+    expect(moved).toHaveTextContent("S1·J2Curls A");
+    expect(moved).toHaveAccessibleDescription("Semaine 1 · Force");
+    await user.click(moved);
+    expect(screen.getByRole("dialog", { name: "Curls A" })).toHaveTextContent("Semaine 1 · Force");
+  });
+
   it("shows a missed Session, starts it, and leaves it on the day it was done", async () => {
     const user = userEvent.setup();
     const { ids } = await program();
