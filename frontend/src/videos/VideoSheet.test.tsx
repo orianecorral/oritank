@@ -59,7 +59,7 @@ describe("attaching a Lift Video", () => {
     const user = userEvent.setup();
     const { sets } = await openWorkout();
     await user.click(screen.getByRole("button", { name: "Ajouter une vidéo à la série 1" }));
-    expect(within(dialog()).getByText(/Filme de côté/)).toBeInTheDocument();
+    expect(await within(dialog()).findByText(/Filme de côté/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Compris" }));
     await waitFor(() => expect(screen.queryByText(/Filme de côté/)).not.toBeInTheDocument());
 
