@@ -1114,5 +1114,38 @@
       "try_later": "Cannot delete right now. Nothing was erased, try again later.",
       "failed": "That didn't work. Check your internet connection and try again."
     }
+  },
+  "voice": {
+    "say": "Say the set",
+    "stop": "Stop listening",
+    "listening": "Listening…",
+    "hint": "For example \"80 kilos, 5 reps, RPE 8\". Add \"done\" to tick it.",
+    "hintRest": "For example \"6 reps, RPE 9\", or \"let's go\".",
+    "hintTimed": "For example \"45 seconds\". Add \"done\" to tick it.",
+    "understood": "Got it: {{what}}",
+    "unknown": "Not understood: \"{{text}}\"",
+    "undo": "Clear",
+    "dismiss": "Close",
+    "consentTitle": "Dictate your sets",
+    "consent": "When you tap the microphone, your voice is sent to your browser's dictation service (Google on Android), which turns it into text. oritank records no sound.",
+    "consentOff": "You can turn it off at any time in Settings.",
+    "accept": "Turn on dictation",
+    "refuse": "No thanks",
+    "setting": "Set dictation",
+    "settingOn": "On in Gym Mode. Your voice goes through Google on Android.",
+    "settingOff": "Off. Tap the microphone in Gym Mode to turn it on.",
+    "turnOff": "Turn off dictation",
+    "part": {
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps",
+      "seconds": "{{count}} s",
+      "done": "set done"
+    },
+    "errors": {
+      "silence": "I heard nothing. Tap the microphone and try again.",
+      "denied": "The microphone is blocked. Allow it for oritank in the browser's settings.",
+      "network": "Dictation needs the internet. Log the set with the buttons.",
+      "failed": "Dictation didn't work. Log the set with the buttons."
+    }
   }
 }

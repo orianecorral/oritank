@@ -14,6 +14,7 @@ import * as repo from "../workouts/repo";
 import type { WorkoutSet } from "../workouts/types";
 import { useWakeLock } from "../workouts/useWakeLock";
 import { Elapsed } from "../workouts/WorkoutClock";
+import { useVoice } from "../voice/useVoice";
 import { DEFAULT_PLATES, type PlateSet } from "./plates";
 import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, restKey, restSeconds } from "./rest";
 import { RestScreen, TAP_GUARD_MS } from "./RestScreen";
@@ -40,6 +41,8 @@ export function GymPage() {
 }
 
 const SWIPE_PX = 70;
+
+const justChanged = (at: number) => Date.now() - at < TAP_GUARD_MS;
 
 function Gym({ view }: { view: WorkoutView }) {
   const { t, i18n } = useTranslation();
@@ -106,7 +109,7 @@ function Gym({ view }: { view: WorkoutView }) {
 
   /** Save what the screen shows, tick the set, then rest, unless the round goes on. */
   async function finishSet(s: SetStep) {
-    if (busy.current || s.done || Date.now() - changedAt.current < TAP_GUARD_MS) return;
+    if (busy.current || s.done || justChanged(changedAt.current)) return;
     busy.current = true;
     beeper.unlock(); // inside the tap, so the end of the rest may sound
     try {
@@ -166,6 +169,24 @@ function Gym({ view }: { view: WorkoutView }) {
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
   }
 
+  /** The set a dictated sentence is about: the one on screen, or at rest the one just done. */
+  const spokenStep = resting ? steps.find((s): s is SetStep => s.kind === "set" && s.id === rest.value?.lastId) : step?.kind === "set" ? step : undefined;
+  const voice = useVoice({
+    set: spokenStep?.set,
+    kind: spokenStep ? kindOf(spokenStep.block.exercise_id) : "external",
+    resting,
+    shownLoad: spokenStep ? proposalOf(spokenStep).load : null,
+    write: (id, changes) => write(() => repo.updateSet(localDb, id, changes, new Date())),
+    onDone: () => {
+      if (spokenStep && !resting) void finishSet(spokenStep);
+    },
+    onGo: () => {
+      if (!resting) return;
+      rest.set(null);
+      go(null);
+    },
+  });
+
   const nextLine = (s: GymStep) => {
     if (s.kind === "emom") return { name: t("workout.group.emom", { minutes: s.item.minutes ?? 0 }), line: "" };
     const p = proposalOf(s);
@@ -198,6 +219,8 @@ function Gym({ view }: { view: WorkoutView }) {
         beeper={beeper}
         next={next && nextLine(next)}
         update={update}
+        heard={voice.heard}
+        voice={voice.supported ? voice : null}
         onChange={resize}
         onUndo={() => void undo(rest.value!.lastId)}
         onGo={() => {
@@ -229,6 +252,7 @@ function Gym({ view }: { view: WorkoutView }) {
         plates={plates.value}
         onPlates={plates.set}
         update={update}
+        heard={voice.heard}
       />
     );
   } else {
@@ -249,7 +273,7 @@ function Gym({ view }: { view: WorkoutView }) {
     );
   }
 
-  const arrow = "grid min-h-16 w-14 shrink-0 place-items-center border border-text/35 text-2xl active:bg-text/15 disabled:opacity-30";
+  const arrow = "grid min-h-16 w-11 shrink-0 place-items-center border border-text/35 text-2xl active:bg-text/15 disabled:opacity-30";
   return (
     <div
       id="gym-scroll"
@@ -260,7 +284,9 @@ function Gym({ view }: { view: WorkoutView }) {
       {bar}
       {body}
       {!resting && rest.ready && step && (
-        <footer className="sticky bottom-0 mt-auto flex gap-2 border-t border-border bg-bg px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        <footer className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-border bg-bg px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+          {step.kind === "set" && voice.panel}
+          <div className="flex gap-2">
           <button type="button" aria-label={t("gym.previous")} className={arrow} disabled={index <= 0} onClick={() => move(-1)}>
             ‹
           </button>
@@ -271,15 +297,18 @@ function Gym({ view }: { view: WorkoutView }) {
               {t("gym.undoDone")}
             </button>
           ) : (
-            <button type="button" className="btn-primary min-h-16 flex-1 text-2xl" onClick={() => void finishSet(step)}>
+            <button type="button" className="btn-primary min-h-16 min-w-0 flex-1 px-2 text-xl" onClick={() => void finishSet(step)}>
               {t("gym.done")}
             </button>
           )}
+          {step.kind === "set" && voice.button}
           <button type="button" aria-label={t("gym.next")} className={arrow} disabled={index >= steps.length - 1} onClick={() => move(1)}>
             ›
           </button>
+          </div>
         </footer>
       )}
+      {voice.consent}
       {listing && (
         <Sheet title={t("gym.listTitle")} subtitle={t("gym.listHint")} onClose={() => setListing(false)}>
           <ol className="flex flex-col">
