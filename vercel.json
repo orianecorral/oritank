@@ -10,7 +10,8 @@
     "backend": {
       "root": "backend/",
       "framework": "fastapi",
-      "entrypoint": "src.oritank.main:app"
+      "entrypoint": "src.oritank.main:app",
+      "buildCommand": "PYTHONPATH=src python -m oritank.cli migrate"
     }
   },
   "rewrites": [
