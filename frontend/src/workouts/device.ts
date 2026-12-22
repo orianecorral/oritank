@@ -45,6 +45,17 @@ export function createBeeper(win: AudioWindow = window as unknown as AudioWindow
   };
 }
 
+type VibrateNavigator = { vibrate?: (pattern: number | number[]) => boolean };
+
+/** Buzz the phone; nothing where it cannot (iPhones, computers). */
+export function vibrate(pattern: number | number[], nav: VibrateNavigator = navigator as unknown as VibrateNavigator): void {
+  try {
+    nav.vibrate?.(pattern);
+  } catch {
+    // The sound and the screen still say it.
+  }
+}
+
 export type WakeLockSentinelLike = { release: () => Promise<void> };
 type WakeLockNavigator = { wakeLock?: { request: (type: "screen") => Promise<WakeLockSentinelLike> } };
 

@@ -368,6 +368,33 @@ body::after {
   }
 }
 
+/* Gym Mode: its own backdrop, since it covers the page. */
+.gym {
+  background:
+    radial-gradient(90% 40% at 100% 0%, var(--glow), transparent 72%),
+    var(--color-bg);
+}
+.gym-in {
+  animation: gym-in 320ms var(--ease-heavy) both;
+}
+@keyframes gym-in {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+.gym-rest::before {
+  display: none;
+}
+.gym-over {
+  animation: gym-over 900ms ease-in-out 6 alternate;
+}
+@keyframes gym-over {
+  to {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

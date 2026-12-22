@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { localDb } from "../db/local";
-import { type Beeper, createBeeper, requestWakeLock, type WakeLockSentinelLike } from "./device";
+import { type Beeper, createBeeper } from "./device";
 import { CLOCK_IDLE, type ClockView, type EmomClock, MINUTE_MS, clockView, elapsedMs, pauseClock, resumeClock, startClock } from "./emom";
+import { useWakeLock } from "./useWakeLock";
 
 /** Where a device keeps an EMOM's clock: per device, never synced. */
 export const clockKey = (groupId: string) => `emom:${groupId}`;
@@ -68,28 +69,7 @@ export function useEmomClock(groupId: string, minutes: number): EmomControls {
     beeped.current = boundary;
   });
 
-  useEffect(() => {
-    if (!view.running) return;
-    let sentinel: WakeLockSentinelLike | null = null;
-    let stopped = false;
-    const acquire = async () => {
-      const next = await requestWakeLock();
-      if (stopped) return void next?.release().catch(() => undefined);
-      void sentinel?.release().catch(() => undefined); // at most one lock held
-      sentinel = next;
-    };
-    // The browser drops the lock when the page is hidden: take it again on return.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void acquire();
-    };
-    void acquire();
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      stopped = true;
-      document.removeEventListener("visibilitychange", onVisible);
-      void sentinel?.release().catch(() => undefined);
-    };
-  }, [view.running]);
+  useWakeLock(view.running);
 
   return {
     view,

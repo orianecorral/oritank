@@ -54,7 +54,7 @@ export function RunningWorkoutBar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const running = useRunningWorkout().data;
-  if (!running || pathname === `/workout/${running.id}`) return null;
+  if (!running || pathname.startsWith(`/workout/${running.id}`)) return null;
   return (
     <Link
       data-running

@@ -23,6 +23,7 @@ import { type EmomMinute, type MinuteState, isItemDone, nextOpenItem, timelineIt
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
 import { setRows } from "./logic";
 import { type SetOption, VideoSheet } from "../videos/VideoSheet";
+import { useWakeLock } from "./useWakeLock";
 import { WorkoutClockBar } from "./WorkoutClock";
 import * as repo from "./repo";
 import { SupersetNode } from "./SupersetNode";
@@ -47,6 +48,7 @@ export function WorkoutPage() {
   const [videoSet, setVideoSet] = useState<string | null>(null);
   const bodyweight = weighIn.data?.bodyweight_kg ?? null;
   const targetOf = useTargets(view.data?.maxes, bodyweight);
+  useWakeLock(view.data?.running ?? false);
 
   if (view.isPending) return <p className="pt-4 text-muted">{t("common.loading")}</p>;
   if (!view.data) {
@@ -189,6 +191,11 @@ export function WorkoutPage() {
           sets={blocks.flatMap((b) => b.sets)}
           onFinish={() => void finish()}
         />
+      )}
+      {view.data.running && blocks.length > 0 && (
+        <Link to={`/workout/${workout.id}/gym`} state={{ fromWorkout: true }} className="btn-primary min-h-14 text-lg">
+          {t("gym.open")}
+        </Link>
       )}
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
