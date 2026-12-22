@@ -1,0 +1,297 @@
+/* The calendar: the rack (one Week) and the wall (the whole Program). Black iron, red once done. */
+.cal {
+  --iron: #0b0a0a;
+  --iron-light: #453f3d;
+  --iron-text: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media (prefers-color-scheme: dark) {
+  .cal {
+    --iron: #8f8980;
+    --iron-light: #e6e1d8;
+    --iron-text: #0b0a0a;
+  }
+}
+
+/* --- rack --- */
+.cal-rack {
+  position: relative;
+  margin-left: 2.75rem;
+}
+.cal-rack::before,
+.cal-rack::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  background:
+    radial-gradient(circle at 50% 8px, var(--color-bg) 2px, transparent 2.6px) 0 0 / 9px 16px,
+    linear-gradient(90deg, #4a4341, #1c1817);
+}
+.cal-rack::before {
+  left: 44px;
+}
+.cal-rack::after {
+  right: 44px;
+}
+.cal-rung {
+  position: relative;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.cal-day {
+  position: absolute;
+  left: -2.75rem;
+  bottom: 6px;
+  font-size: 12px;
+  line-height: 1.05;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.cal-day b {
+  display: block;
+  font-size: 23px;
+  font-weight: 800;
+  font-stretch: 66%;
+  color: var(--color-text);
+}
+[data-now] > .cal-day,
+[data-now] > .cal-day b {
+  color: var(--color-accent);
+}
+.cal-pin {
+  position: absolute;
+  bottom: 10px;
+  z-index: 1;
+  width: 16px;
+  height: 5px;
+  background: var(--color-hot);
+  pointer-events: none;
+}
+.cal-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 56px;
+  touch-action: manipulation;
+}
+.cal-shaft {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 15px;
+  height: 5px;
+  background: linear-gradient(#a39c93, #4a4341);
+}
+.cal-plates {
+  position: absolute;
+  bottom: 17.5px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  height: 0;
+}
+.cal-plates i {
+  width: 6px;
+  background: linear-gradient(90deg, var(--iron-light), var(--iron));
+}
+.cal-name {
+  position: absolute;
+  inset-inline: 58px;
+  bottom: 23px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 800;
+  font-stretch: 90%;
+}
+.cal-bar[data-status="done"] i,
+.cal-bar[data-status="goal"] i {
+  background: linear-gradient(90deg, #ff3a22, #b80500);
+}
+.cal-bar[data-status="missed"] {
+  rotate: 4deg;
+  translate: 0 6px;
+}
+.cal-bar[data-status="missed"] i {
+  background: none;
+  border: 1.5px solid var(--color-accent);
+}
+.cal-bar[data-status="missed"] .cal-shaft {
+  opacity: 0.45;
+}
+.cal-bar:is([data-status="missed"], [data-status="goal"], [data-status="inProgress"]) .cal-name {
+  color: var(--color-accent);
+}
+.cal-bar[data-status="extra"] .cal-name,
+.cal-bar:not(:has(i)) .cal-name {
+  bottom: 9px;
+  padding: 6px 8px;
+  border: 1px dashed var(--color-muted);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.cal-off {
+  position: absolute;
+  inset-inline: 58px;
+  top: 2px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.cal [data-off] {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-muted) 22%, transparent) 0 2px, transparent 2px 8px);
+}
+.cal-strip {
+  position: relative;
+  display: flex;
+  gap: 5px;
+  margin-inline: -1rem;
+  padding: 10px 1rem 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cal-strip button {
+  flex: 0 0 54px;
+  min-height: 48px;
+  padding: 6px 2px 5px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cal-strip button:first-child {
+  margin-left: auto;
+}
+.cal-strip button:last-child {
+  margin-right: auto;
+}
+.cal-strip button[aria-pressed="true"] {
+  border-color: var(--color-text);
+  box-shadow: inset 0 -3px var(--color-hot);
+}
+.cal-strip i {
+  width: 4px;
+  background: var(--color-text);
+}
+.cal-strip i[data-done] {
+  background: var(--color-hot);
+}
+
+/* --- wall --- */
+.cal-row {
+  display: grid;
+  grid-template-columns: 2.75rem repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  border-bottom: 2px solid var(--color-text);
+}
+.cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 76px;
+}
+.cal-date {
+  position: absolute;
+  top: 2px;
+  inset-inline: 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+[data-now] > .cal-date {
+  inset-inline: 18%;
+  background: var(--color-hot);
+  color: #fff;
+  font-weight: 800;
+}
+.cal-block {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  flex: none;
+  padding: 3px 2px 0 3px;
+  text-align: left;
+  overflow: hidden;
+  color: var(--iron-text);
+  background: linear-gradient(90deg, var(--iron-light), var(--iron));
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 66%;
+  touch-action: manipulation;
+}
+.cal-block-name {
+  overflow: hidden;
+}
+.cal-block[data-status="done"] {
+  color: #fff;
+  background: linear-gradient(90deg, #e42a12, #a80400);
+}
+.cal-block[data-status="inProgress"] {
+  color: #fff;
+  background: linear-gradient(90deg, #e42a12, #a80400);
+  outline: 2px solid var(--color-text);
+}
+.cal-block[data-status="missed"] {
+  color: var(--color-accent);
+  border: 1.5px solid var(--color-accent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 22%, transparent) 0 3px, transparent 3px 7px);
+}
+.cal-block[data-status="extra"] {
+  color: var(--color-muted);
+  border: 1px dashed var(--color-muted);
+  background: none;
+}
+.cal-block[data-status="goal"] {
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #fff;
+  background: linear-gradient(#ff3a22, #9c0300);
+  font-size: 13px;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+/* --- being moved --- */
+.cal [data-over] {
+  background-color: color-mix(in srgb, var(--color-hot) 22%, transparent);
+}
+.cal-strip button[data-over] {
+  color: #fff;
+  background: var(--color-hot);
+}
+.cal [data-held] {
+  opacity: 0.18;
+}
+.cal-ghost {
+  position: fixed !important;
+  z-index: 40;
+  margin: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 14px rgb(0 0 0 / 0.4));
+  will-change: transform;
+}
+.cal-ghost[data-status="missed"] {
+  rotate: none;
+  translate: none;
+}

@@ -13,6 +13,7 @@ export const SYNCED = [
   { store: "prescriptions", server: "prescriptions", path: "/prescriptions" },
   { store: "referenceMaxes", server: "reference_maxes", path: "/reference-maxes" },
   { store: "attemptPlans", server: "attempt_plans", path: "/attempt-plans" },
+  { store: "dayEntries", server: "day_entries", path: "/day-entries" },
   { store: "workouts", server: "workouts", path: "/workouts" },
   { store: "workoutBlocks", server: "workout_blocks", path: "/workout-blocks" },
   { store: "workoutSets", server: "workout_sets", path: "/workout-sets" },

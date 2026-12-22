@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { RowArrow } from "../shell/PageTitle";
+import { longDay } from "../calendar/text";
+import { dayTitle } from "./format";
 import { useExerciseLookup, useProgramView } from "./hooks";
 import { StatusBadge } from "./StatusBadge";
 
@@ -11,13 +13,13 @@ import { StatusBadge } from "./StatusBadge";
  * Workout starts. Renders nothing without an active Program.
  */
 export function PlannedSessions() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const exercises = useExerciseLookup();
   /** The Week chosen with the arrows; null follows the current one. */
   const [chosen, setChosen] = useState<number | null>(null);
   const { view } = useProgramView("active");
   if (!view) return null;
-  const { loaded, today, statusOf } = view;
+  const { loaded, next: today, statusOf } = view;
   const last = loaded.weeks.length - 1;
   const current = loaded.weeks.findIndex((w) => w.week.id === today?.week.id);
   const index = Math.min(chosen ?? (current < 0 ? last : current), last);
@@ -67,9 +69,13 @@ export function PlannedSessions() {
                 >
                   <span className="flex min-w-0 flex-col items-start gap-1.5">
                     <span className="lift-name">
-                      {t("program.day", { n: session.position + 1 })}
-                      {session.name && ` · ${session.name}`}
+                      {dayTitle(t, session.position, session.name)}
                     </span>
+                    {session.planned_on && !view.logs.has(session.id) && (
+                      <span className="text-sm font-semibold first-letter:uppercase">
+                        {session.planned_on === view.today ? t("calendar.today") : longDay(session.planned_on, i18n.language)}
+                      </span>
+                    )}
                     <span className="line-clamp-2 text-sm text-muted">
                       {names.length === 0 ? t("program.emptySession") : names.join(" · ")}
                     </span>

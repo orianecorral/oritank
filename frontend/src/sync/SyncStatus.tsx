@@ -6,6 +6,9 @@ import { LOG_KEY } from "../workouts/hooks";
 import { isStale, outboxStatus } from "./outbox";
 import { onSynced, syncNow } from "./sync";
 
+const FIRST_RETRY_MS = 5_000;
+const LAST_RETRY_MS = 5 * 60_000;
+
 /** Under LOG_KEY, so every logging write refreshes the count too. */
 export const SYNC_STATUS_KEY = [...LOG_KEY, "sync-status"] as const;
 
@@ -19,19 +22,36 @@ export function useSyncStatus() {
 }
 
 /**
- * Runs sync on app open and on reconnect, and refreshes the logging screens after each run
- * (a pull may have brought rows from another device). Renders nothing.
+ * Runs sync on app open, on reconnect and when the app comes back to the front, and refreshes
+ * the logging screens after each run (a pull may have brought rows from another device). A gym's
+ * network often looks connected and answers nothing, so no "online" event ever comes: a failed
+ * run is tried again by itself, less and less often. Renders nothing.
  */
 export function SyncRunner() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    const stop = onSynced(() => void queryClient.invalidateQueries({ queryKey: LOG_KEY }));
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let wait = FIRST_RETRY_MS;
     const run = () => void syncNow(localDb);
+    const stop = onSynced((outcome) => {
+      void queryClient.invalidateQueries({ queryKey: LOG_KEY });
+      clearTimeout(retry);
+      if (outcome === "failed") {
+        retry = setTimeout(run, wait);
+        wait = Math.min(wait * 2, LAST_RETRY_MS);
+      } else wait = FIRST_RETRY_MS;
+    });
+    const onShow = () => {
+      if (document.visibilityState === "visible") run();
+    };
     window.addEventListener("online", run);
+    document.addEventListener("visibilitychange", onShow);
     run();
     return () => {
       stop();
+      clearTimeout(retry);
       window.removeEventListener("online", run);
+      document.removeEventListener("visibilitychange", onShow);
     };
   }, [queryClient]);
   return null;

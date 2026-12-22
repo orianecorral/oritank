@@ -53,6 +53,13 @@ export function describePrescription(
   return parts.join(" · ");
 }
 
+/** "Jour 1 · Lourd"; an imported name that already says its day is left as written. */
+export function dayTitle(t: TFunction, position: number, name: string | null): string {
+  if (name && /^(jour|day)\s*\d/i.test(name)) return name;
+  const day = t("program.day", { n: position + 1 });
+  return name ? `${day} · ${name}` : day;
+}
+
 /** "Semaine 2 · Jour 1 · Lourd". */
 export function sessionTitle(
   t: TFunction,
@@ -60,9 +67,7 @@ export function sessionTitle(
   sessionPosition: number,
   name: string | null,
 ): string {
-  const parts = [t("program.week", { n: weekPosition + 1 }), t("program.day", { n: sessionPosition + 1 })];
-  if (name) parts.push(name);
-  return parts.join(" · ");
+  return `${t("program.week", { n: weekPosition + 1 })} · ${dayTitle(t, sessionPosition, name)}`;
 }
 
 /** The i18n key of a load column: "kg", "+kg" (added) or "−kg" (assistance). */

@@ -65,6 +65,20 @@ describe("sync icon", () => {
     expect(await screen.findByRole("button", { name: "Tout est synchronisé" })).toBeInTheDocument();
   });
 
+  it("tries again by itself when the network looks there but answers nothing", async () => {
+    await startWorkout(localDb, new Date());
+    const real = globalThis.fetch;
+    let dead = true;
+    const fetching = vi.spyOn(globalThis, "fetch").mockImplementation((input, init) =>
+      dead && String(input instanceof Request ? input.url : input).includes("/workouts/") ? Promise.reject(new TypeError("Failed to fetch")) : real(input, init),
+    );
+    renderApp("/workout");
+    expect(await screen.findByRole("button", { name: "1 modification en attente de synchronisation" })).toBeInTheDocument();
+    await waitFor(() => expect(fetching.mock.calls.some(([url]) => String(url).includes("/workouts/"))).toBe(true));
+    dead = false;
+    expect(await screen.findByRole("button", { name: "Tout est synchronisé" }, { timeout: 8000 })).toBeInTheDocument();
+  }, 15_000);
+
   it("shows rows another device logged after a pull", async () => {
     fakeSync.write("weigh_ins", {
       id: "desk",

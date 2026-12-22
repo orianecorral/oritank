@@ -55,7 +55,7 @@ export async function loadProgram(db: LocalDb, programId: string): Promise<Loade
   const weeks = (await db.programWeeks.where("program_id").equals(programId).toArray()).filter(live).sort(byPosition);
   const loadedWeeks = await Promise.all(
     weeks.map(async (week) => {
-      const sessions = (await db.programSessions.where("week_id").equals(week.id).toArray()).filter(live).sort(byPosition);
+      const sessions = (await liveSessions(db, week.id)).map((s) => ({ ...s, planned_on: s.planned_on ?? null }));
       return {
         week,
         sessions: await Promise.all(
@@ -186,7 +186,7 @@ export async function duplicateWeek(db: LocalDb, weekId: string, now: Date): Pro
     const copy: ProgramWeek = { ...source, ...stamp(now), position: source.position + 1 };
     await add(db.programWeeks, [copy], now);
     for (const session of await liveSessions(db, weekId)) {
-      const sessionCopy: ProgramSession = { ...session, ...stamp(now), week_id: copy.id };
+      const sessionCopy: ProgramSession = { ...session, ...stamp(now), week_id: copy.id, planned_on: null };
       await add(db.programSessions, [sessionCopy], now);
       const rxs = await livePrescriptions(db, session.id);
       await add(db.prescriptions, rxs.map((rx) => ({ ...rx, ...stamp(now), session_id: sessionCopy.id })), now);
@@ -221,7 +221,7 @@ async function tombstoneWeek(db: LocalDb, week: ProgramWeek, now: Date): Promise
 // --- Sessions ----------------------------------------------------------------------------------
 
 async function insertSession(db: LocalDb, weekId: string, position: number, now: Date): Promise<ProgramSession> {
-  const session: ProgramSession = { ...stamp(now), week_id: weekId, position, weekday: null, name: null };
+  const session: ProgramSession = { ...stamp(now), week_id: weekId, position, weekday: null, name: null, planned_on: null };
   await add(db.programSessions, [session], now);
   return session;
 }
@@ -242,6 +242,27 @@ export type SessionPatch = Partial<Pick<ProgramSession, "name" | "weekday">>;
 
 export async function updateSession(db: LocalDb, sessionId: string, changes: SessionPatch, now: Date): Promise<ProgramSession> {
   return db.transaction("rw", programTables(db), () => patch(db.programSessions, sessionId, changes, now));
+}
+
+/**
+ * Set the planned day of several Sessions at once (null takes them off the calendar). Returns
+ * the days they had, which given back undo it. A Session deleted meanwhile is left out.
+ */
+export async function setPlannedDays(
+  db: LocalDb,
+  days: ReadonlyMap<string, string | null>,
+  now: Date,
+): Promise<Map<string, string | null>> {
+  return db.transaction("rw", programTables(db), async () => {
+    const before = new Map<string, string | null>();
+    for (const [id, day] of days) {
+      const session = await db.programSessions.get(id);
+      if (!live(session) || (session.planned_on ?? null) === day) continue;
+      before.set(id, session.planned_on ?? null);
+      await patch(db.programSessions, id, { planned_on: day }, now);
+    }
+    return before;
+  });
 }
 
 /** Move a Session one place up (−1) or down (+1) within its Week. */
@@ -436,7 +457,7 @@ export async function importProgram(
       weeks.push(week);
       for (const [position, draftSession] of draftWeek.sessions.entries()) {
         const name = [draftSession.label, draftSession.rest].filter(Boolean).join(" · ");
-        const session: ProgramSession = { ...stamp(now), week_id: week.id, position, weekday: draftSession.weekday, name: cut(name, 80) };
+        const session: ProgramSession = { ...stamp(now), week_id: week.id, position, weekday: draftSession.weekday, name: cut(name, 80), planned_on: null };
         sessions.push(session);
         for (const [index, row] of draftSession.rows.entries()) {
           const [reps_min, reps_max] = range(row.reps_min, row.reps_max);

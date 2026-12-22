@@ -19,6 +19,7 @@ from oritank.api.deps import CurrentAthlete, Db
 from oritank.api.logging import BlockOut, ExerciseNoteOut, SetOut, WeighInOut, WorkoutOut
 from oritank.api.programs import (
     AttemptOut,
+    DayEntryOut,
     PrescriptionOut,
     ProgramOut,
     ReferenceMaxOut,
@@ -29,6 +30,7 @@ from oritank.api.videos import ClipOut, FileOut
 from oritank.changes import BadCursor, changes_page, parse_cursor
 from oritank.programs.models import (
     AttemptPlan,
+    DayEntry,
     Prescription,
     Program,
     ProgramSession,
@@ -71,6 +73,7 @@ SYNCED: list[SyncedTable] = [
     SyncedTable("video_files", VideoFile, FileOut),
     SyncedTable("lift_videos", LiftVideo, ClipOut),
     SyncedTable("exercise_notes", ExerciseNote, ExerciseNoteOut),
+    SyncedTable("day_entries", DayEntry, DayEntryOut),
 ]
 
 

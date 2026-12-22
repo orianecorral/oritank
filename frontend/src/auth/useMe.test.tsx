@@ -123,6 +123,7 @@ describe("useMe", () => {
       localDb.programs,
       localDb.programWeeks,
       localDb.programSessions,
+      localDb.dayEntries,
       localDb.prescriptions,
       localDb.referenceMaxes,
       localDb.attemptPlans,
