@@ -234,6 +234,12 @@ export function shiftFrom(
   );
 }
 
+/** Every Session not logged yet, on the calendar or not, in Program order. */
+export function unlogged(calendar: Calendar): PlacedSession[] {
+  const planned = [...calendar.byDay.values()].flat().flatMap((i) => (i.placed && !i.workout ? [i.placed] : []));
+  return [...planned, ...calendar.undated].sort((a, b) => a.week.position - b.week.position || a.session.position - b.session.position);
+}
+
 export type Move = { changes: DayChanges; /** The Session it changes places with. */ swapped: PlacedSession | null };
 
 /**

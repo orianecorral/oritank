@@ -175,8 +175,7 @@
     },
     "refused": {
       "done": "Séance faite : elle reste sur son jour.",
-      "goal": "La date de la compétition se change dans le programme.",
-      "past": "Ce jour est passé : choisis aujourd'hui ou plus tard."
+      "goal": "La date de la compétition se change dans le programme."
     },
     "undated_one": "{{count}} séance sans date",
     "undated_other": "{{count}} séances sans date",
@@ -505,6 +504,24 @@
         "10": "Rien en réserve"
       }
     }
+  },
+  "past": {
+    "log": "Noter une séance passée",
+    "logHint": "Oubliée ou pas notée sur le moment ? Choisis le jour où tu l'as faite.",
+    "logOn": "Noter : {{date}}",
+    "already": "Déjà faite",
+    "yesterday": "Hier",
+    "dayBefore": "Avant-hier",
+    "otherDay": "Un autre jour",
+    "badDay": "Choisis un jour passé",
+    "doneThatDay": "Je l'ai faite ce jour-là",
+    "sessionThatDay": "Séance du programme faite ce jour-là",
+    "freeThatDay": "Noter une séance libre ce jour-là",
+    "tapToLog": "Ce jour est passé. Si tu l'as faite, touche-la pour la noter.",
+    "toFill": "Séance passée, à compléter",
+    "change": "Changer la date",
+    "changeHint": "Mets la séance le jour où tu l'as vraiment faite.",
+    "moveTo": "Mettre au {{date}}"
   },
   "sheet": {
     "back": "Retour aux exercices",

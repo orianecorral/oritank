@@ -10,7 +10,7 @@ import { type ExerciseMemory, exerciseMemory } from "../notes/repo";
 import { clipsBySet } from "../videos/repo";
 import type { LiftVideo } from "../videos/types";
 import { isRunning } from "./elapsed";
-import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout } from "./repo";
+import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout, weighInFor } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
 /** Every logging query lives under this key, so one invalidation refreshes them all. */
@@ -90,10 +90,11 @@ export function useWorkout(workoutId: string) {
   });
 }
 
-export function useLatestWeighIn() {
+/** The latest Weigh-in, or the one that counts for an earlier `day`. */
+export function useLatestWeighIn(day?: string) {
   return useQuery({
-    queryKey: [...LOG_KEY, "weigh-in"],
-    queryFn: () => latestWeighIn(localDb),
+    queryKey: [...LOG_KEY, "weigh-in", day ?? null],
+    queryFn: () => (day === undefined ? latestWeighIn(localDb) : weighInFor(localDb, day)),
     networkMode: "always",
   });
 }

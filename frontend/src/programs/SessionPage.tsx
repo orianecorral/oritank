@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { SchemaThumb } from "../catalog/SchemaThumb";
 import { localDb } from "../db/local";
+import { DateSheet } from "../workouts/DateSheet";
 import { formatLoad } from "../workouts/format";
 import type { WorkoutSet } from "../workouts/types";
 import { describePrescription, sessionTitle } from "./format";
@@ -22,6 +24,7 @@ export function SessionPage({ from = "program" }: { from?: "program" | "workout"
   const write = useProgramWrite();
   const exercises = useExerciseLookup();
   const { isPending, view } = useProgramView(programId);
+  const [dating, setDating] = useState(false);
   const lang = i18n.language;
   const back = from === "workout" ? { to: "/workout", label: t("workout.back") } : { to: "/program", label: t("program.back") };
 
@@ -50,8 +53,8 @@ export function SessionPage({ from = "program" }: { from?: "program" | "workout"
     (b) => (b.block.prescription_id === null || !prescriptions.some((p) => p.id === b.block.prescription_id)) && b.sets.some((s) => s.done_at),
   );
 
-  async function start() {
-    const workout = await write(() => startSession(localDb, session.id, exercises, new Date()));
+  async function start(day?: string) {
+    const workout = await write(() => startSession(localDb, session.id, exercises, new Date(), day));
     navigate(`/workout/${workout.id}`);
   }
 
@@ -112,11 +115,26 @@ export function SessionPage({ from = "program" }: { from?: "program" | "workout"
             {t(status === "inProgress" ? "program.resume" : "program.session.openWorkout")}
           </Link>
         ) : (
-          <button type="button" className="btn-primary min-h-14 text-lg" onClick={() => void start()}>
-            {t("program.session.start")}
-          </button>
+          <div className="flex gap-2">
+            <button type="button" className="btn-secondary bg-bg" onClick={() => setDating(true)}>
+              {t("past.already")}
+            </button>
+            <button type="button" className="btn-primary min-h-14 flex-1 text-lg" onClick={() => void start()}>
+              {t("program.session.start")}
+            </button>
+          </div>
         )}
       </div>
+      {dating && (
+        <DateSheet
+          title={t("past.already")}
+          hint={t("past.logHint")}
+          initial={session.planned_on}
+          action={(date) => t("past.logOn", { date })}
+          onPick={(day) => void start(day)}
+          onClose={() => setDating(false)}
+        />
+      )}
     </section>
   );
 }

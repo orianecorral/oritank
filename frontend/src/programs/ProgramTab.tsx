@@ -53,13 +53,13 @@ export function ProgramTab() {
   const shown = dated ? (VIEWS.find((v) => v === asked) ?? "week") : "list";
   const show = (next: string) => setParams(next === "week" ? {} : { view: next }, { replace: true });
 
-  async function start(sessionId: string) {
+  async function start(sessionId: string, day?: string) {
     const open = logs.get(sessionId);
     if (open && open.workout.finished_at === null) {
       navigate(`/workout/${open.workout.id}`);
       return;
     }
-    const workout = await write(() => startSession(localDb, sessionId, exercises, new Date()));
+    const workout = await write(() => startSession(localDb, sessionId, exercises, new Date(), day));
     navigate(`/workout/${workout.id}`);
   }
 
@@ -122,7 +122,7 @@ export function ProgramTab() {
         </Link>
       )}
       {!planning && shown !== "list" && (
-        <CalendarView view={view} mode={shown} onStart={(id) => void start(id)} onWeekMode={() => show("week")} />
+        <CalendarView view={view} mode={shown} onStart={(id, day) => void start(id, day)} onWeekMode={() => show("week")} />
       )}
       {!planning && shown === "list" && list()}
     </section>
