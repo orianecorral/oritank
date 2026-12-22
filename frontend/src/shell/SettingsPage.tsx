@@ -11,6 +11,7 @@ import { isGuest, useMe } from "../auth/useMe";
 import { useSignOut } from "../auth/useSignOut";
 import { localDb } from "../db/local";
 import { ExportButton } from "../exports/ExportButton";
+import { VoiceSetting } from "../voice/VoiceSetting";
 import { outboxStatus } from "../sync/outbox";
 import { syncNow } from "../sync/sync";
 
@@ -102,6 +103,7 @@ export function SettingsPage() {
         <ExportButton path="/exports/training" fallbackName="oritank-journal.xlsx" label={t("settings.export")} />
         <p className="text-sm text-muted">{t("settings.exportHint")}</p>
       </div>
+      <VoiceSetting />
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t("settings.storage")}</span>
         <span className="text-muted">{t(STORAGE_KEYS[storage.data ?? "unknown"])}</span>

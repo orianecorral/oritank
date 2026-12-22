@@ -1114,5 +1114,38 @@
       "try_later": "Suppression impossible pour le moment. Rien n'a été effacé, réessaie plus tard.",
       "failed": "Ça n'a pas marché. Vérifie ta connexion internet et réessaie."
     }
+  },
+  "voice": {
+    "say": "Dire la série",
+    "stop": "Arrêter l'écoute",
+    "listening": "Je t'écoute…",
+    "hint": "Par exemple « 80 kilos, 5 reps, RPE 8 ». Ajoute « c'est fait » pour valider.",
+    "hintRest": "Par exemple « 6 reps, RPE 9 », ou « je repars ».",
+    "hintTimed": "Par exemple « 45 secondes ». Ajoute « c'est fait » pour valider.",
+    "understood": "Compris : {{what}}",
+    "unknown": "Pas compris : « {{text}} »",
+    "undo": "Effacer",
+    "dismiss": "Fermer",
+    "consentTitle": "Dicter tes séries",
+    "consent": "Quand tu touches le micro, ta voix est envoyée au service de dictée de ton navigateur (Google sur Android), qui la transforme en texte. oritank n'enregistre aucun son.",
+    "consentOff": "Tu peux l'arrêter à tout moment dans Réglages.",
+    "accept": "Activer la dictée",
+    "refuse": "Non merci",
+    "setting": "Dictée des séries",
+    "settingOn": "Activée en mode salle. Ta voix passe par Google sur Android.",
+    "settingOff": "Désactivée. Touche le micro en mode salle pour l'activer.",
+    "turnOff": "Désactiver la dictée",
+    "part": {
+      "reps_one": "{{count}} rep",
+      "reps_other": "{{count}} reps",
+      "seconds": "{{count}} s",
+      "done": "série faite"
+    },
+    "errors": {
+      "silence": "Je n'ai rien entendu. Touche le micro et réessaie.",
+      "denied": "Le micro est bloqué. Autorise-le pour oritank dans les réglages du navigateur.",
+      "network": "La dictée a besoin d'internet. Note la série avec les boutons.",
+      "failed": "La dictée n'a pas marché. Note la série avec les boutons."
+    }
   }
 }

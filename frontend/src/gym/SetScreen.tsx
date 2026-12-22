@@ -29,10 +29,12 @@ type Props = {
   plates: PlateSet;
   onPlates: (value: PlateSet) => void;
   update: (set: WorkoutSet, changes: SetPatch) => void;
+  /** Changes when a dictated number was written: the steppers show it instead of their own. */
+  heard: number;
 };
 
 /** One set, readable from the floor: the load, the plates to put on, the reps, and what to remember. */
-export function SetScreen({ step, exercise, parent, proposal, siblings, target, noMax, last, coach, memory, plates, onPlates, update }: Props) {
+export function SetScreen({ step, exercise, parent, proposal, siblings, target, noMax, last, coach, memory, plates, onPlates, update, heard }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [choosing, setChoosing] = useState(false);
@@ -74,6 +76,7 @@ export function SetScreen({ step, exercise, parent, proposal, siblings, target, 
         ) : (
           <div>
             <Stepper
+              key={`load${heard}`}
               size={timed ? "small" : "huge"}
               lang={lang}
               label={t("gym.load")}
@@ -92,6 +95,7 @@ export function SetScreen({ step, exercise, parent, proposal, siblings, target, 
         )}
         {timed ? (
           <Stepper
+            key={`seconds${heard}`}
             size="huge"
             lang={lang}
             label={t("gym.seconds")}
@@ -106,6 +110,7 @@ export function SetScreen({ step, exercise, parent, proposal, siblings, target, 
           />
         ) : (
           <Stepper
+            key={`reps${heard}`}
             size="big"
             lang={lang}
             label={t("gym.reps")}

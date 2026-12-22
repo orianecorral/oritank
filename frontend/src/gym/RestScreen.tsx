@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CatalogExercise } from "../catalog/types";
 import { type Beeper, vibrate } from "../workouts/device";
@@ -22,13 +22,17 @@ type Props = {
   onChange: (by: number) => void;
   onUndo: () => void;
   onGo: () => void;
+  /** Changes when a dictated number was written: the steppers show it instead of their own. */
+  heard: number;
+  /** The microphone, and what it heard; null where the browser has none. */
+  voice: { button: ReactNode; panel: ReactNode } | null;
 };
 
 /** A finger still tapping "set done" must not skip the rest that takes its place. */
 export const TAP_GUARD_MS = 400;
 
 /** Between two sets: the countdown, how the set really went, and what is next. */
-export function RestScreen({ rest, sets, exercises, beeper, next, update, onChange, onUndo, onGo }: Props) {
+export function RestScreen({ rest, sets, exercises, beeper, next, update, onChange, onUndo, onGo, heard, voice }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [now, setNow] = useState(() => Date.now());
@@ -100,7 +104,7 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
                 <span className="figure shrink-0 text-lg">{describeSet(kind, { ...set, rpe: null }, t, lang)}</span>
               </p>
               <Stepper
-                key={timed ? "s" : "r"}
+                key={`${timed ? "s" : "r"}${heard}`}
                 size="small"
                 lang={lang}
                 label={t(timed ? "gym.rest.secondsDone" : "gym.rest.repsDone")}
@@ -140,6 +144,7 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
       </div>
 
       <div className="flex shrink-0 flex-col gap-2 bg-[#4a0805] px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+        {voice?.panel}
         <p className="flex items-baseline justify-between gap-3">
           <span className="min-w-0 truncate text-sm">
             {next ? t("gym.rest.next", { name: next.name }) : t("gym.rest.last")}
@@ -150,6 +155,7 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
           <button type="button" className="min-h-16 border border-white/40 px-4 text-sm font-semibold active:bg-white/20" onClick={guarded(onUndo)}>
             {t("gym.undo")}
           </button>
+          {voice?.button}
           <button type="button" className="btn-primary min-h-16 flex-1 text-xl" onClick={guarded(onGo)}>
             {t(next ? "gym.rest.go" : "gym.rest.end")}
           </button>

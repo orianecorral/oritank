@@ -111,6 +111,10 @@ _Avoid_: Session (that is the plan, not the record)
 The running **Workout** shown one set at a time on the whole screen, with the **Rest** after each. It logs the same sets as the logbook and either can take over from the other.
 _Avoid_: Focus mode, player
 
+**Dictation**:
+Saying a set in **Gym Mode** instead of typing it: load, reps, RPE, and "done". The phone's own recogniser turns the voice into text, only after the **Athlete** agrees on that phone. What is not understood is never guessed.
+_Avoid_: Voice assistant, voice command
+
 **Rest**:
 The countdown between two sets in **Gym Mode**. Its length is the **Athlete**'s own per **Exercise**, kept on the phone and never synced. A Superset rests after the round, not inside it.
 _Avoid_: Pause, break

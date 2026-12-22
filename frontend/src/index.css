@@ -395,6 +395,11 @@ body::after {
   }
 }
 
+/* The microphone while it listens. */
+.voice-on {
+  animation: gym-over 700ms ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
