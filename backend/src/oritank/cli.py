@@ -5,6 +5,7 @@ import getpass
 import sys
 from collections.abc import Callable
 
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from oritank import accounts
@@ -61,6 +62,20 @@ def _seed_catalog(session: Session) -> int:
     return 0
 
 
+def _migrate(engine, *, allow_loss: bool) -> int:
+    from oritank import release
+
+    if release.is_preview():
+        print("Not the production site: the database is left alone.")
+        return 0
+    before, after = release.migrate(engine, release.default_config(), allow_loss=allow_loss)
+    print(f"Database at {after}" + ("." if before == after else f" (was {before or 'empty'})."))
+    with Session(engine) as session:
+        refreshed = release.refresh_catalog(session)
+    print("Catalog refreshed." if refreshed else "Catalog up to date.")
+    return 0
+
+
 def _dev_db(args) -> int:  # pragma: no cover - starts a long-lived local server
     import pgserver
     import psycopg
@@ -91,12 +106,17 @@ def main(
     *,
     read_password: Callable[[str], str] = read_password,
     session_factory: Callable[[], Session] | None = None,
+    engine: Engine | None = None,
 ) -> int:
     parser = argparse.ArgumentParser(prog="oritank")
     sub = parser.add_subparsers(dest="command", required=True)
     create = sub.add_parser("create-account", help="create an Account and its Athlete")
     create.add_argument("--email", required=True)
     sub.add_parser("seed-catalog", help="load or refresh the shared Exercise Catalog")
+    release = sub.add_parser("migrate", help="update the schema and catalog, as a deploy does")
+    release.add_argument(
+        "--allow-loss", action="store_true", help="accept a migration that removes rows"
+    )
     sub.add_parser("purge-videos", help="delete the stored objects of deleted Lift Videos")
     dev = sub.add_parser("dev-db", help="start an embedded Postgres for local development")
     dev.add_argument("--data-dir", default=".devdb")
@@ -104,6 +124,12 @@ def main(
 
     if args.command == "dev-db":  # pragma: no cover
         return _dev_db(args)
+    if args.command == "migrate":
+        if engine is None:  # pragma: no cover
+            from oritank.db import get_engine
+
+            engine = get_engine()
+        return _migrate(engine, allow_loss=args.allow_loss)
 
     def run(session: Session) -> int:
         if args.command == "seed-catalog":

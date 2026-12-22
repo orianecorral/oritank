@@ -12,8 +12,7 @@ frontend. Only `main` deploys; other branches do not create previews, so they ca
    in the host name; a `postgresql://` link works as is):
 
    ```sh
-   uv run alembic upgrade head
-   uv run oritank seed-catalog
+   uv run oritank migrate
    uv run oritank create-account --email you@example.com
    ```
 
@@ -38,9 +37,13 @@ Any SMTP provider works. Until they are set, "Mot de passe oublié ?" says that 
 
 ## Later changes
 
-- A merge to `main` deploys by itself. **Migrations do not:** run `uv run alembic upgrade head` from a PC
-  before merging code that needs it.
-- The same goes for the Exercise Catalog: `uv run oritank seed-catalog`.
+- A merge to `main` deploys by itself, **migrations and Exercise Catalog included**: the API's build runs
+  `oritank migrate` (see [release.py](../backend/src/oritank/release.py)). If it fails, the deployment
+  fails and the version already online stays, on an unchanged database.
+- All migrations run in one transaction, which is rolled back if any table would lose rows. For one that
+  is meant to delete, run `uv run oritank migrate --allow-loss` from a PC before merging.
+- The old version keeps running on the new schema for a minute or two, so **a migration must suit both**:
+  add nullable columns or columns with a server default, and drop or rename in a later release.
 
 ## Limits to know
 
