@@ -13,7 +13,8 @@ import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { type Side, pairSides } from "../lib/training-math";
 import { dropClipsOfSets, videoTables } from "../videos/cascade";
-import { needsBodyweight } from "./logic";
+import { isBackfilled } from "./elapsed";
+import { localDate, needsBodyweight } from "./logic";
 import type { MinuteState } from "./groups";
 import { ATTEMPTS, attemptPlanFor, plannedLoads } from "../competitions/logic";
 import { rulesetById } from "../competitions/rulesets";
@@ -33,15 +34,44 @@ export function stamp(now: Date): SyncRow {
   return { id: crypto.randomUUID(), created_at: at, updated_at: at, deleted_at: null };
 }
 
-export async function startWorkout(db: LocalDb, now: Date): Promise<Workout> {
-  const row: Workout = { ...stamp(now), started_at: now.toISOString(), finished_at: null, note: null, session_id: null, ...NOT_A_COMPETITION };
+/** When a Workout done on `day` (YYYY-MM-DD) is dated: now for today, noon for an earlier day, whose time nobody knows. */
+export function startOn(day: string | undefined, now: Date): string {
+  return day === undefined || day >= localDate(now) ? now.toISOString() : new Date(`${day}T12:00:00`).toISOString();
+}
+
+/** Start an empty Workout, now or, for one that was not logged at the time, on an earlier `day`. */
+export async function startWorkout(db: LocalDb, now: Date, day?: string): Promise<Workout> {
+  const row: Workout = { ...stamp(now), started_at: startOn(day, now), finished_at: null, note: null, session_id: null, ...NOT_A_COMPETITION };
   await db.transaction("rw", logTables(db), () => add(db.workouts, [row], now));
   return row;
 }
 
 export async function finishWorkout(db: LocalDb, workoutId: string, now: Date): Promise<Workout> {
   const at = now.toISOString();
-  return db.transaction("rw", logTables(db), () => patch(db.workouts, workoutId, { finished_at: at }, at));
+  return db.transaction("rw", logTables(db), async () => {
+    const workout = await mustGet(db.workouts, workoutId);
+    // Written down afterwards: how long it took is not known.
+    return patch(db.workouts, workoutId, { finished_at: isBackfilled(workout) ? workout.started_at : at }, at);
+  });
+}
+
+/** Put a Workout on the day it was really done, today at the latest. Its time of day and its length stay. */
+export async function moveWorkout(db: LocalDb, workoutId: string, day: string, now: Date): Promise<Workout> {
+  return db.transaction("rw", logTables(db), async () => {
+    const workout = await mustGet(db.workouts, workoutId);
+    const from = new Date(workout.started_at);
+    const [y, m, d] = day.split("-").map(Number) as [number, number, number];
+    const to = new Date(from);
+    to.setFullYear(y, m - 1, d);
+    const started = new Date(Math.min(to.getTime(), now.getTime()));
+    const length = workout.finished_at === null ? null : Date.parse(workout.finished_at) - from.getTime();
+    return patch(
+      db.workouts,
+      workoutId,
+      { started_at: started.toISOString(), finished_at: length === null ? null : new Date(started.getTime() + length).toISOString() },
+      now.toISOString(),
+    );
+  });
 }
 
 /** Live Workouts, newest first. */
@@ -198,9 +228,9 @@ export async function setMinuteState(
 ): Promise<void> {
   await db.transaction("rw", logTables(db), async () => {
     const at = now.toISOString();
-    const bodyweight = needsBodyweight(loadKind) ? ((await latestWeighIn(db))?.bodyweight_kg ?? null) : null;
     for (const id of setIds) {
       const set = await mustGet(db.workoutSets, id);
+      const bodyweight = needsBodyweight(loadKind) ? await bodyweightAt(db, set) : null;
       if (state === "done") {
         if (set.done_at !== null) continue;
         await patch(db.workoutSets, id, { done_at: at, bodyweight_kg: bodyweight, missed: false }, at);
@@ -329,7 +359,7 @@ export async function tickSet(db: LocalDb, setId: string, loadKind: LoadKind, no
         ? { done_at: null, bodyweight_kg: null }
         : {
             done_at: at,
-            bodyweight_kg: needsBodyweight(loadKind) ? ((await latestWeighIn(db))?.bodyweight_kg ?? null) : null,
+            bodyweight_kg: needsBodyweight(loadKind) ? await bodyweightAt(db, set) : null,
             missed: false,
           };
     let out = set;
@@ -420,6 +450,20 @@ export async function latestWeighIn(db: LocalDb): Promise<WeighIn | null> {
   const rows = (await db.weighIns.toArray()).filter(live);
   rows.sort((a, b) => b.measured_on.localeCompare(a.measured_on) || b.created_at.localeCompare(a.created_at));
   return rows[0] ?? null;
+}
+
+/** The Weigh-in that says the bodyweight on `day`: the last one by then, else the first one after. */
+export async function weighInFor(db: LocalDb, day: string): Promise<WeighIn | null> {
+  const rows = (await db.weighIns.toArray()).filter(live);
+  rows.sort((a, b) => b.measured_on.localeCompare(a.measured_on) || b.created_at.localeCompare(a.created_at));
+  return rows.find((w) => w.measured_on <= day) ?? rows.at(-1) ?? null;
+}
+
+/** The bodyweight a set being ticked snapshots: the latest, or that day's in a Workout written down afterwards. */
+async function bodyweightAt(db: LocalDb, set: WorkoutSet): Promise<number | null> {
+  const workout = await db.workouts.get((await db.workoutBlocks.get(set.block_id))?.workout_id ?? "");
+  const weighIn = workout && isBackfilled(workout) ? await weighInFor(db, localDate(new Date(workout.started_at))) : await latestWeighIn(db);
+  return weighIn?.bodyweight_kg ?? null;
 }
 
 /**

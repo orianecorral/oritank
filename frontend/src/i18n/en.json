@@ -175,8 +175,7 @@
     },
     "refused": {
       "done": "Session done: it stays on its day.",
-      "goal": "The competition date is changed in the program.",
-      "past": "That day is past: choose today or later."
+      "goal": "The competition date is changed in the program."
     },
     "undated_one": "{{count}} session without a date",
     "undated_other": "{{count}} sessions without a date",
@@ -505,6 +504,24 @@
         "10": "Nothing left"
       }
     }
+  },
+  "past": {
+    "log": "Log a past workout",
+    "logHint": "Forgotten, or not written down at the time? Pick the day you did it.",
+    "logOn": "Log: {{date}}",
+    "already": "Already done",
+    "yesterday": "Yesterday",
+    "dayBefore": "2 days ago",
+    "otherDay": "Another day",
+    "badDay": "Pick a past day",
+    "doneThatDay": "I did it that day",
+    "sessionThatDay": "Program session done that day",
+    "freeThatDay": "Log a free workout that day",
+    "tapToLog": "That day has passed. If you did it, tap it to log it.",
+    "toFill": "Past workout, to fill in",
+    "change": "Change the date",
+    "changeHint": "Put the workout on the day you really did it.",
+    "moveTo": "Move to {{date}}"
   },
   "sheet": {
     "back": "Back to exercises",

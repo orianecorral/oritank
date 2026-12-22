@@ -8,7 +8,8 @@ import { longDay, sessionName, shortDay, weekName, weekTag } from "./text";
 
 /** What a sheet can ask the calendar to do; each closes the sheet. */
 export type ItemActions = {
-  start: (sessionId: string) => void;
+  /** Do it now, or say it was done on an earlier `day`. */
+  start: (sessionId: string, day?: string) => void;
   move: (placed: PlacedSession, day: string) => void;
   swap: (a: PlacedSession, b: PlacedSession) => void;
   shift: (from: string, by: number) => void;
@@ -41,8 +42,13 @@ export function ItemSheet({ item, title, calendar, programId, actions, onClose }
           {placed.prescriptions.map((rx) => exercises.get(rx.exercise_id)?.name ?? t("workout.unknownExercise")).join(" · ")}
         </p>
       )}
+      {free && day < calendar.today && (
+        <button type="button" className="btn-primary" onClick={act(() => actions.start(item.id, day))}>
+          {t("past.doneThatDay")}
+        </button>
+      )}
       {free && (
-        <button type="button" className="btn-primary" onClick={act(() => actions.start(item.id))}>
+        <button type="button" className={day < calendar.today ? "btn-secondary" : "btn-primary"} onClick={act(() => actions.start(item.id))}>
           {t(item.status === "missed" ? "calendar.catchUp" : "calendar.start")}
         </button>
       )}
@@ -72,7 +78,6 @@ export function ItemSheet({ item, title, calendar, programId, actions, onClose }
                 key={by}
                 type="button"
                 className="btn-secondary text-sm"
-                disabled={addDays(day, by) < calendar.today}
                 onClick={act(() => moveDay(addDays(day, by)))}
               >
                 {t(by < 0 ? "calendar.dayEarlier" : "calendar.dayLater")}
@@ -84,9 +89,10 @@ export function ItemSheet({ item, title, calendar, programId, actions, onClose }
             <input
               type="date"
               className="field"
-              min={calendar.today}
+              min={calendar.weeks[0]!.monday}
               defaultValue={day}
-              onChange={(e) => e.target.value >= calendar.today && act(() => moveDay(e.target.value))()}
+              // A year typed digit by digit goes through 0002: only a day the calendar can reach counts.
+              onChange={(e) => e.target.value >= calendar.weeks[0]!.monday && act(() => moveDay(e.target.value))()}
             />
           </label>
           {others.length > 0 && (

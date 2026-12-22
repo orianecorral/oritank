@@ -244,7 +244,7 @@ describe("dragging", () => {
     await waitFor(() => expect(document.querySelector(".cal-ghost")).toBeNull());
   });
 
-  it("lets a quick swipe scroll, and refuses the past, a done Session and nowhere", async () => {
+  it("lets a quick swipe scroll, and refuses a done Session and nowhere, and takes a day gone by", async () => {
     const user = userEvent.setup();
     const { ids } = await program();
     await plan(ids, [day(0), day(3)]);
@@ -283,8 +283,11 @@ describe("dragging", () => {
       pointer(window, "pointermove", at(10, 60));
       pointer(window, "pointerup", at(10, 60));
       expect(await screen.findByText(/Ce jour est passé/)).toBeInTheDocument();
-    } else pointer(window, "pointercancel", at(10, 60));
-    expect(await plannedOn(ids[0]!)).toBe(day(0));
+      await waitFor(async () => expect(await plannedOn(ids[0]!)).toBe(past));
+    } else {
+      pointer(window, "pointercancel", at(10, 60));
+      expect(await plannedOn(ids[0]!)).toBe(day(0));
+    }
   });
 });
 

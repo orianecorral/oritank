@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { localDate } from "./logic";
 import type { Workout } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -13,10 +14,22 @@ export function formatClock(ms: number): string {
   return hours > 0 ? `${hours}:${two(minutes)}:${seconds}` : `${minutes}:${seconds}`;
 }
 
+/** Written down after the day it was done: dated before the day its row was made. */
+export function isBackfilled(workout: Pick<Workout, "started_at" | "created_at">): boolean {
+  return localDate(new Date(workout.started_at)) < localDate(new Date(workout.created_at));
+}
+
+/** When a Workout was done, "lundi 21 décembre 2026 à 18:05"; the day alone when its time is not known (noon sharp). */
+export function startedText(workout: Workout, lang: string): string {
+  const at = new Date(workout.started_at);
+  const timeless = at.getHours() === 12 && at.getMinutes() + at.getSeconds() + at.getMilliseconds() === 0;
+  return new Intl.DateTimeFormat(lang, { dateStyle: "full", ...(timeless ? {} : { timeStyle: "short" }) }).format(at);
+}
+
 /** Whether a training Workout is being done now: still open, and not one forgotten for a day. */
 export function isRunning(workout: Workout, now: number): boolean {
   return (
-    workout.finished_at === null && workout.ruleset === null && now - Date.parse(workout.started_at) < DAY_MS
+    workout.finished_at === null && workout.ruleset === null && !isBackfilled(workout) && now - Date.parse(workout.started_at) < DAY_MS
   );
 }
 

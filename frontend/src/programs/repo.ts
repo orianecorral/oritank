@@ -13,7 +13,7 @@ import type { CatalogExercise } from "../catalog/types";
 import type { LocalDb } from "../db/local";
 import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
-import { emomSetCount, latestWeighIn, loadWorkout, logTables, newSets } from "../workouts/repo";
+import { emomSetCount, latestWeighIn, loadWorkout, logTables, newSets, startOn, weighInFor } from "../workouts/repo";
 import type { SyncRow, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 import { NOT_A_COMPETITION } from "../workouts/types";
 import type { ImportDraft } from "./importDraft";
@@ -517,6 +517,8 @@ export async function startSession(
   sessionId: string,
   exercises: ReadonlyMap<string, Pick<CatalogExercise, "load_kind" | "load_step">>,
   now: Date,
+  /** The day it was done, when it was not logged at the time. */
+  day?: string,
 ): Promise<Workout> {
   return db.transaction(
     "rw",
@@ -525,10 +527,10 @@ export async function startSession(
       await mustGet(db.programSessions, sessionId);
       const rxs = await livePrescriptions(db, sessionId);
       const maxes = await referenceMaxes(db);
-      const bodyweight = (await latestWeighIn(db))?.bodyweight_kg ?? null;
+      const bodyweight = (await (day === undefined ? latestWeighIn(db) : weighInFor(db, day)))?.bodyweight_kg ?? null;
       const workout: Workout = {
         ...stamp(now),
-        started_at: now.toISOString(),
+        started_at: startOn(day, now),
         finished_at: null,
         note: null,
         session_id: sessionId,

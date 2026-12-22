@@ -22,7 +22,7 @@ type Props = {
   view: ProgramView;
   mode: "week" | "wall";
   /** Start or resume a Session. */
-  onStart: (sessionId: string) => void;
+  onStart: (sessionId: string, day?: string) => void;
   /** Show the rack (the wall's Weeks lead to it). */
   onWeekMode: () => void;
 };
@@ -67,12 +67,13 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
 
   // --- changes: each says what it did, what to watch, and how to undo it ---
 
-  function change(changes: DayChanges, text: string): Promise<void> {
+  function change(changes: DayChanges, text: string, hint: string | null = null): Promise<void> {
     const warning = warningFor(view.sessions, view.logs, calendar, changes, goal);
     return write(() => setPlannedDays(localDb, changes, new Date())).then((before) => {
       setToast({
         text,
-        warning: warning && say(warning),
+        // On a day gone by there is one thing to do: say it was done.
+        warning: hint ?? (warning && say(warning)),
         undo: () => {
           remember();
           return write(() => setPlannedDays(localDb, before, new Date()));
@@ -94,6 +95,7 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
       swapped
         ? t("calendar.swapped", { a: sessionName(placed.session, t), b: sessionName(swapped.session, t) })
         : t("calendar.moved", { name: sessionName(placed.session, t), date: longDay(day, lang) }),
+      day < today ? t("past.tapToLog") : null,
     );
   }
 
@@ -144,10 +146,6 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
   function drop(id: string, day: string): Promise<unknown> | null {
     const item = items.find((i) => i.id === id);
     if (item?.day === day) return null;
-    if (day < today) {
-      refuse(id, t("calendar.refused.past"));
-      return null;
-    }
     if (item?.entry) return moveActivity(id, day);
     const placed = view.sessions.find((s) => s.session.id === id);
     return placed ? move(placed, day) : null;
@@ -276,7 +274,8 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
           calendar={calendar}
           onClose={close}
           actions={{
-            startFree: () => void write(() => startWorkout(localDb, new Date())).then((w) => navigate(`/workout/${w.id}`)),
+            log: onStart,
+            startFree: (day) => void write(() => startWorkout(localDb, new Date(), day)).then((w) => navigate(`/workout/${w.id}`)),
             move: (placed, day) => fromSheet(day, () => move(placed, day)),
             addActivity: (day, title) => void write(() => repo.addActivity(localDb, day, title, new Date())),
             markOff: async (from, to, reason) => void (await write(() => repo.markOff(localDb, from, to, reason, new Date()))),

@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlacedSession } from "../programs/repo";
-import { type Calendar, addDays, daysBetween } from "./logic";
+import { type Calendar, addDays, daysBetween, unlogged } from "./logic";
 import { MAX_OFF_DAYS, MAX_TITLE } from "./repo";
 import { Sheet } from "./Sheet";
-import { longDay, sessionName } from "./text";
+import { longDay, sessionName, weekTag } from "./text";
 
 export type DayActions = {
-  startFree: () => void;
+  /** An empty Workout, on `day`. */
+  startFree: (day: string) => void;
+  /** A Session of the Program done on an earlier `day`. */
+  log: (sessionId: string, day: string) => void;
   move: (placed: PlacedSession, day: string) => void;
   addActivity: (day: string, title: string) => void;
   markOff: (from: string, to: string, reason: string) => Promise<void>;
@@ -68,9 +71,22 @@ export function DaySheet({ day, calendar, actions, onClose }: Props) {
 
   return (
     <Sheet title={longDay(day, lang)} onClose={onClose}>
-      {day === calendar.today && (
-        <button type="button" className="btn-secondary" onClick={actions.startFree}>
-          {t("workout.start")}
+      {past && unlogged(calendar).length > 0 && (
+        <label className="flex flex-col gap-1 text-sm font-semibold">
+          {t("past.sessionThatDay")}
+          <select className="field font-normal" value="" onChange={(e) => e.target.value && actions.log(e.target.value, day)}>
+            <option value="">{t("calendar.choose")}</option>
+            {unlogged(calendar).map((s) => (
+              <option key={s.session.id} value={s.session.id}>
+                {`${weekTag(s, t)} · ${sessionName(s.session, t)}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {day <= calendar.today && (
+        <button type="button" className="btn-secondary" onClick={() => actions.startFree(day)}>
+          {t(past ? "past.freeThatDay" : "workout.start")}
         </button>
       )}
       {!past && calendar.undated.length > 0 && (

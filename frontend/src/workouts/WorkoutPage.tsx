@@ -16,12 +16,13 @@ import { type BlockActions, type BlockTarget, BlockNode } from "./BlockNode";
 import { ConfirmButton } from "./ConfirmButton";
 import { EmomNode } from "./EmomNode";
 import { ExercisePicker } from "./ExercisePicker";
-import { durationText } from "./elapsed";
+import { DateSheet } from "./DateSheet";
+import { durationText, isBackfilled, startedText } from "./elapsed";
 import { formatNumber } from "./format";
 import { GroupBuilder } from "./GroupBuilder";
 import { type EmomMinute, type MinuteState, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
-import { setRows } from "./logic";
+import { localDate, setRows } from "./logic";
 import { type SetOption, VideoSheet } from "../videos/VideoSheet";
 import { useWakeLock } from "./useWakeLock";
 import { WorkoutClockBar } from "./WorkoutClock";
@@ -39,13 +40,15 @@ export function WorkoutPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const view = useWorkout(workoutId);
-  const weighIn = useLatestWeighIn();
+  const past = view.data && isBackfilled(view.data.workout) ? localDate(new Date(view.data.workout.started_at)) : undefined;
+  const weighIn = useLatestWeighIn(past);
   const exercises = useExerciseLookup();
   const write = useLogWrite();
   /** undefined: follow the first block not done; null: everything closed. */
   const [chosenOpen, setChosenOpen] = useState<string | null | undefined>(undefined);
   /** The set whose Lift Videos are open (#40). */
   const [videoSet, setVideoSet] = useState<string | null>(null);
+  const [dating, setDating] = useState(false);
   const bodyweight = weighIn.data?.bodyweight_kg ?? null;
   const targetOf = useTargets(view.data?.maxes, bodyweight);
   useWakeLock(view.data?.running ?? false);
@@ -156,9 +159,7 @@ export function WorkoutPage() {
     }));
   });
 
-  const started = new Intl.DateTimeFormat(i18n.language, { dateStyle: "full", timeStyle: "short" }).format(
-    new Date(workout.started_at),
-  );
+  const started = startedText(workout, i18n.language);
   const competition = isCompetition(workout);
   const duration = durationText(workout, t);
   const meetDate = workout.competition_date
@@ -173,7 +174,7 @@ export function WorkoutPage() {
         </Link>
         <h1 className="title first-letter:uppercase">{competition ? workout.competition_name : started}</h1>
         <p className="text-sm text-muted">
-          {workout.finished_at ? t("workout.finished") : t("workout.inProgress")}
+          {t(workout.finished_at ? "workout.finished" : past ? "past.toFill" : "workout.inProgress")}
           {competition
             ? ` · ${t("competition.summary", {
                 federation: federationName(workout.ruleset as string),
@@ -183,6 +184,24 @@ export function WorkoutPage() {
             : bodyweight !== null && ` · ${t("workout.bodyweightNow", { kg: formatNumber(bodyweight, i18n.language) })}`}
           {duration && ` · ${duration}`}
         </p>
+        {!competition && (
+          <button type="button" className="min-h-11 text-sm text-accent underline" onClick={() => setDating(true)}>
+            {t("past.change")}
+          </button>
+        )}
+        {dating && (
+          <DateSheet
+            title={t("past.change")}
+            hint={t("past.changeHint")}
+            initial={localDate(new Date(workout.started_at))}
+            action={(date) => t("past.moveTo", { date })}
+            onPick={(day) => {
+              setDating(false);
+              void write(() => repo.moveWorkout(localDb, workout.id, day, now()));
+            }}
+            onClose={() => setDating(false)}
+          />
+        )}
       </div>
 
       {view.data.running && (
