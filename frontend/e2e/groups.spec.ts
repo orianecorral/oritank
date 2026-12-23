@@ -29,14 +29,15 @@ test("logs a Superset and an EMOM with the network off", async ({ page, context 
   await page.getByLabel("E-mail").fill(email!);
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Exercices" }).click();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,
   });
 
   await context.setOffline(true);
   await page.getByRole("link", { name: "Séance", exact: true }).click();
-  await page.getByRole("button", { name: "Commencer une séance vide" }).click();
+  await page.getByRole("button", { name: "Séance libre" }).click();
 
   // A Superset of two Exercises: A and B tables on one rail, a round added.
   await buildGroup(page, "Superset", ["squat", "tractions lestees"]);

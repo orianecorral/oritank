@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "../api/client";
 import { localDb } from "../db/local";
 import { backend, server } from "../test/server";
-import { forgetAccount, ME_META_KEY, UNSYNCED_OWNER_META_KEY, useMe } from "./useMe";
+import { forgetAccount, ME_KEY, ME_META_KEY, startFromMemory, UNSYNCED_OWNER_META_KEY, useMe } from "./useMe";
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -78,6 +78,38 @@ describe("an expired session with unsynced changes (#31)", () => {
     const { result } = renderHook(() => useMe(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(await localDb.outbox.count()).toBe(0);
+  });
+});
+
+describe("startFromMemory", () => {
+  it("opens on the remembered Account while the server has not answered", async () => {
+    await localDb.meta.put({ key: ME_META_KEY, value: ME });
+    server.use(http.get("*/api/auth/me", () => new Promise<never>(() => {})));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await startFromMemory(client);
+    const { result } = renderHook(() => useMe(), {
+      wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+    expect(result.current.data).toEqual(ME);
+    expect(result.current.isFetching).toBe(true);
+  });
+
+  it("opens signed out when nobody is remembered, then lets the server correct it", async () => {
+    backend.signedIn = true;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await startFromMemory(client);
+    expect(client.getQueryData(ME_KEY)).toBeNull();
+    const { result } = renderHook(() => useMe(), {
+      wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+  });
+
+  it("leaves the question to the server when the phone's storage fails", async () => {
+    const client = new QueryClient();
+    const broken = { meta: { get: () => Promise.reject(new Error("no storage")) } } as unknown as typeof localDb;
+    await startFromMemory(client, broken);
+    expect(client.getQueryData(ME_KEY)).toBeUndefined();
   });
 });
 

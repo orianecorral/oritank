@@ -7,9 +7,14 @@
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>oritank</title>
+    <style>
+      #splash { position: fixed; inset: 0; display: grid; place-items: center; font: 900 2rem/1 system-ui, sans-serif; background: #f2f0eb; color: #0b0a0a; }
+      #splash span { border-left: 6px solid #d60a02; padding-left: 0.6rem; }
+      @media (prefers-color-scheme: dark) { #splash { background: #000; color: #f2f0eb; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="splash"><span>oritank</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

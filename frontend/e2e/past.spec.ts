@@ -18,7 +18,8 @@ test("logs a forgotten Workout on its day with the network off", async ({ page, 
   await page.getByLabel("E-mail").fill(email!);
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await page.getByRole("link", { name: "Exercices" }).click();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Tout est synchronisé" })).toBeVisible({ timeout: 15_000 });
   const ago = (n: number) =>
@@ -31,6 +32,7 @@ test("logs a forgotten Workout on its day with the network off", async ({ page, 
 
   await context.setOffline(true);
   await page.getByRole("link", { name: "Séance", exact: true }).tap();
+  await page.getByRole("button", { name: "Autre séance" }).tap();
   await page.getByRole("button", { name: "Noter une séance passée" }).tap();
   await page.getByLabel("Un autre jour").fill(await ago(12));
   await page.getByRole("button", { name: /^Noter : / }).tap();

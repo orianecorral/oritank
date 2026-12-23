@@ -23,7 +23,8 @@ describe("starting a Competition", () => {
   it("logs name, date, federation and weigh-in, then shows the four lifts", async () => {
     const user = userEvent.setup();
     renderApp("/workout");
-    await user.click(await screen.findByRole("link", { name: "Nouvelle compétition" }));
+    await user.click(await screen.findByRole("button", { name: "Autre séance" }));
+    await user.click(screen.getByRole("link", { name: "Nouvelle compétition" }));
     await user.type(await screen.findByLabelText("Nom de la compétition"), "Open de test");
     fireEvent.change(screen.getByLabelText("Date de la compétition"), { target: { value: "2026-05-09" } });
     await user.selectOptions(screen.getByLabelText("Fédération"), "FNSL");
@@ -152,7 +153,7 @@ describe("a Competition", () => {
 
   it("is listed with its name and federation", async () => {
     await startCompetition(localDb, meet, new Date());
-    renderApp("/workout");
+    renderApp("/history");
     expect(await screen.findByText("Open de test · FNSL")).toBeInTheDocument();
   });
 });

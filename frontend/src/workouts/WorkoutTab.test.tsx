@@ -1,11 +1,12 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { CATALOG, SQUAT } from "../catalog/fixtures";
+import { CATALOG } from "../catalog/fixtures";
 import { localDb } from "../db/local";
 import { renderApp } from "../test/render";
 import { backend } from "../test/server";
-import { addBlock, addWeighIn, finishWorkout, liveSets, startWorkout, tickSet } from "./repo";
+import { addWeighIn, startWorkout } from "./repo";
+import { LAST_SYNC_META_KEY } from "../sync/sync";
 import { localDate } from "./logic";
 
 beforeEach(async () => {
@@ -15,18 +16,27 @@ beforeEach(async () => {
 });
 
 describe("Workout tab", () => {
+  it("says there is no Program and links to the list, without listing past Workouts", async () => {
+    await localDb.meta.put({ key: LAST_SYNC_META_KEY, value: "2026-03-01T00:00:00Z" });
+    await startWorkout(localDb, new Date("2026-03-01T18:00:00Z"));
+    renderApp("/workout");
+    expect(await screen.findByRole("link", { name: "En choisir un" })).toHaveAttribute("href", "/program/list");
+    expect(screen.queryByRole("list", { name: "Séances passées" })).not.toBeInTheDocument();
+  });
+
   it("nudges for a Weigh-in and records one with a French comma", async () => {
     const user = userEvent.setup();
     renderApp("/workout");
     expect(await screen.findByText("Aucune pesée enregistrée.")).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Pèse-toi pour des charges totales justes.");
+    await user.click(screen.getByRole("button", { name: "Me peser" }));
     await user.type(screen.getByLabelText("Poids du corps (kg)"), "72,5");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByText(/Dernière pesée : 72,5 kg/)).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     const [row] = await localDb.weighIns.toArray();
     expect([row?.bodyweight_kg, row?.measured_on]).toEqual([72.5, localDate(new Date())]);
-    expect(screen.getByLabelText("Poids du corps (kg)")).toHaveValue("");
+    expect(screen.queryByLabelText("Poids du corps (kg)")).not.toBeInTheDocument();
   });
 
   it("nudges again when the latest Weigh-in is older than 7 days", async () => {
@@ -39,7 +49,8 @@ describe("Workout tab", () => {
   it("refuses a Weigh-in that is not a weight", async () => {
     const user = userEvent.setup();
     renderApp("/workout");
-    const field = await screen.findByLabelText("Poids du corps (kg)");
+    await user.click(await screen.findByRole("button", { name: "Me peser" }));
+    const field = screen.getByLabelText("Poids du corps (kg)");
     for (const bad of ["abc", "0"]) {
       await user.clear(field);
       await user.type(field, bad);
@@ -55,33 +66,10 @@ describe("Workout tab", () => {
   it("starts an empty Workout and opens it", async () => {
     const user = userEvent.setup();
     renderApp("/workout");
-    expect(await screen.findByText("Aucune séance pour l'instant.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Commencer une séance vide" }));
+    await user.click(await screen.findByRole("button", { name: "Séance libre" }));
     expect(await screen.findByRole("button", { name: "Terminer la séance" })).toBeInTheDocument();
     expect(screen.getByText("Aucun exercice pour l'instant.")).toBeInTheDocument();
     expect(screen.getByText("En cours")).toBeInTheDocument();
     expect(await localDb.workouts.count()).toBe(1);
-  });
-
-  it("lists past Workouts newest first with their Exercises", async () => {
-    const old = await startWorkout(localDb, new Date("2026-03-01T18:00:00Z"));
-    const blk = await addBlock(localDb, old.id, SQUAT.id, new Date());
-    const [first] = await liveSets(localDb, blk.id);
-    await tickSet(localDb, first!.id, "external", new Date());
-    await finishWorkout(localDb, old.id, new Date());
-    const unknown = await startWorkout(localDb, new Date("2026-03-03T18:00:00Z"));
-    await addBlock(localDb, unknown.id, "gone", new Date());
-    await startWorkout(localDb, new Date("2026-03-05T18:00:00Z"));
-    renderApp("/workout");
-    const list = await screen.findByRole("list", { name: "Séances passées" });
-    const items = within(list).getAllByRole("listitem");
-    expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent("Aucun exercice pour l'instant.");
-    expect(items[0]).toHaveTextContent("En cours");
-    expect(items[1]).toHaveTextContent("Exercice inconnu");
-    expect(items[2]).toHaveTextContent("Squat");
-    expect(items[2]).toHaveTextContent("1 série faite");
-    expect(items[2]).not.toHaveTextContent("En cours");
-    await waitFor(() => expect(within(items[2]!).getByRole("link")).toHaveAttribute("href", `/workout/${old.id}`));
   });
 });

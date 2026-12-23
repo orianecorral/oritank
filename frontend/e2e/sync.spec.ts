@@ -23,10 +23,11 @@ test("rows logged offline reach the server on reconnect", async ({ page, context
 
   await context.setOffline(true);
   // An invented bodyweight, and an empty Workout started and finished.
+  await page.getByRole("button", { name: "Me peser" }).click();
   await page.getByLabel("Poids du corps (kg)").fill("61,3");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText(/Dernière pesée : 61,3 kg/)).toBeVisible();
-  await page.getByRole("button", { name: "Commencer une séance vide" }).click();
+  await page.getByRole("button", { name: "Séance libre" }).click();
   await page.getByRole("button", { name: "Terminer la séance" }).click();
   await expect(page.getByRole("button", { name: /^\d+ modifications? en attente de synchronisation$/ })).toBeVisible();
 

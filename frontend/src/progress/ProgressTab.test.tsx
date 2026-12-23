@@ -62,7 +62,7 @@ describe("Progress tab", () => {
     expect(within(squat).getByText("Max de référence").nextSibling).toHaveTextContent("120 kg");
     // 105 kg ÷ the 80 kg Weigh-in nearest to the PR set.
     expect(within(squat).getByText("PR entraînement").nextSibling).toHaveTextContent("×1,31 PDC");
-    expect(within(squat).getByRole("img", { name: "e1RM de Squat sur 6 mois" })).toBeInTheDocument();
+    expect(within(squat).getByRole("img", { name: "e1RM de Squat sur la période" })).toBeInTheDocument();
     expect(within(squat).getByRole("link", { name: "Squat" })).toHaveAttribute("href", "/exercises/sq");
 
     const pull = card("Weighted pull-up");
@@ -86,28 +86,37 @@ describe("Progress tab", () => {
     await seedLog();
     const user = userEvent.setup();
     renderApp("/progress");
+    await user.click(await screen.findByRole("button", { name: "Volume" }));
     const hard = await screen.findByRole("region", { name: "Séries difficiles par semaine" });
     // 6 months: two squat sets (the warm-up is out), one pull-up set on three Tags.
     expect(await within(hard).findByRole("img", { name: "Bas du corps : 2 séries sur la période" })).toBeInTheDocument();
     expect(within(hard).getByRole("img", { name: "Dos : 1 série sur la période" })).toBeInTheDocument();
     expect(within(hard).getByRole("img", { name: "Tractions : 1 série sur la période" })).toBeInTheDocument();
-    expect(within(card("Poids du corps")).getByRole("img", { name: /1 pesée, dernière 80 kg/ })).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "6 mois" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "1 an" }));
     expect(await within(hard).findByRole("img", { name: "Bas du corps : 3 séries sur la période" })).toBeInTheDocument();
-    expect(within(card("Poids du corps")).getByRole("img", { name: /2 pesées/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "3 mois" }));
+    await user.click(screen.getByRole("button", { name: "1 mois" }));
     expect(await within(hard).findByRole("img", { name: "Bas du corps : 2 séries sur la période" })).toBeInTheDocument();
+
+    // The range stays when the part changes.
+    await user.click(screen.getByRole("button", { name: "Poids" }));
+    expect(screen.queryByRole("region", { name: "Séries difficiles par semaine" })).not.toBeInTheDocument();
+    expect(within(card("Poids du corps")).getByRole("img", { name: /1 pesée, dernière 80 kg/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "1 an" }));
+    expect(within(card("Poids du corps")).getByRole("img", { name: /2 pesées/ })).toBeInTheDocument();
   });
 
   it("explains every empty view before anything is logged", async () => {
+    const user = userEvent.setup();
     renderApp("/progress");
-    expect(await screen.findByText("Aucune série difficile sur cette période.")).toBeInTheDocument();
-    expect(screen.getByText("Aucune pesée sur cette période.")).toBeInTheDocument();
-    expect(within(card("Squat")).getByText("Pas d'e1RM ces 6 derniers mois.")).toBeInTheDocument();
+    expect(within(await screen.findByRole("region", { name: "Squat" })).getByText("Pas d'e1RM sur cette période.")).toBeInTheDocument();
     expect(within(card("Total")).getByText("Total estimé (e1RM)").nextSibling).toHaveTextContent("—");
+    await user.click(screen.getByRole("button", { name: "Volume" }));
+    expect(screen.getByText("Aucune série difficile sur cette période.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Poids" }));
+    expect(screen.getByText("Aucune pesée sur cette période.")).toBeInTheDocument();
   });
 
   it("names the lifts the estimated Total is missing", async () => {
@@ -127,7 +136,7 @@ describe("Progress tab", () => {
     await localDb.workouts.put(w);
     await localDb.workoutBlocks.put(b);
     await localDb.workoutSets.put(set(b, { load_kg: 20, reps: 8 }));
-    renderApp("/progress");
+    renderApp("/progress?part=volume");
     expect(await screen.findByRole("img", { name: "Sans tag : 1 série sur la période" })).toBeInTheDocument();
   });
 

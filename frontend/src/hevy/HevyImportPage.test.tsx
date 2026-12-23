@@ -37,8 +37,8 @@ async function review(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("Hevy history import", () => {
-  it("is reached from the Workout tab", async () => {
-    renderApp("/workout");
+  it("is reached from the History tab", async () => {
+    renderApp("/history");
     expect(await screen.findByRole("link", { name: "Importer l'historique Hevy" })).toHaveAttribute("href", "/workout/import-hevy");
   });
 
@@ -100,7 +100,7 @@ describe("Hevy history import", () => {
     });
     // The server wrote the Workouts; the phone pulled them.
     await waitFor(async () => expect(await localDb.workouts.get("imported")).toMatchObject({ note: "Invented" }));
-    expect(screen.getByRole("link", { name: "Voir les séances" })).toHaveAttribute("href", "/workout");
+    expect(screen.getByRole("link", { name: "Voir les séances" })).toHaveAttribute("href", "/history");
   });
 
   it("refuses a bodyweight it cannot read and imports nothing", async () => {

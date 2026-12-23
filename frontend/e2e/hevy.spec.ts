@@ -95,12 +95,13 @@ test("imports a Hevy export, reviewed, and a second run adds nothing", async ({ 
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
   // One visit caches the catalog, which the load kind step reads.
-  await page.getByRole("link", { name: "Exercices" }).click();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,
   });
 
-  await page.getByRole("link", { name: "Séance", exact: true }).click();
+  await page.getByRole("link", { name: "Historique", exact: true }).click();
   await page.getByRole("link", { name: "Importer l'historique Hevy" }).click();
   await page.getByLabel("Fichier .json").setInputFiles(file);
 
@@ -132,6 +133,7 @@ test("imports a Hevy export, reviewed, and a second run adds nothing", async ({ 
 
   // The server wrote them; the phone pulled them into its history.
   await page.getByRole("link", { name: "Voir les séances" }).click();
+  await page.getByRole("searchbox").fill(weighted);
   await expect(page.getByRole("list", { name: "Séances passées" })).toContainText(weighted);
 
   const listed = (await (await page.request.get("/api/workouts?limit=500")).json()) as { id: string; started_at: string; note: string | null }[];

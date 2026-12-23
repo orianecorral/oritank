@@ -14,7 +14,7 @@ describe("app shell", () => {
     for (const [tab, heading] of [
       ["Programme", "Programme"],
       ["Progrès", "Progrès"],
-      ["Exercices", "Exercices"],
+      ["Historique", "Historique"],
       ["Séance", "Séance"],
     ]) {
       await user.click(within(nav).getByRole("link", { name: tab }));

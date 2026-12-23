@@ -98,7 +98,8 @@ describe("logging never waits on the network", () => {
     fakeSync.holding = true;
     const user = userEvent.setup();
     renderApp("/workout");
-    await user.type(await screen.findByLabelText("Poids du corps (kg)"), "72,5");
+    await user.click(await screen.findByRole("button", { name: "Me peser" }));
+    await user.type(screen.getByLabelText("Poids du corps (kg)"), "72,5");
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByText(/Dernière pesée : 72,5 kg/)).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "1 modification en attente de synchronisation" })).toBeInTheDocument();

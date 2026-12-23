@@ -23,7 +23,8 @@ test("logs a Competition offline and syncs its Attempts", async ({ page, context
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page.getByRole("button", { name: "Tout est synchronisé" })).toBeVisible({ timeout: 15_000 });
   // One online visit caches the catalog, so the lifts have their names offline.
-  await page.getByRole("link", { name: "Exercices" }).click();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,
   });
@@ -31,6 +32,7 @@ test("logs a Competition offline and syncs its Attempts", async ({ page, context
 
   await context.setOffline(true);
   await page.getByRole("link", { name: "Séance", exact: true }).click();
+  await page.getByRole("button", { name: "Autre séance" }).click();
   await page.getByRole("link", { name: "Nouvelle compétition" }).click();
   await page.getByLabel("Nom de la compétition").fill("Open e2e");
   await page.getByLabel("Fédération").selectOption({ label: "Final Rep" });

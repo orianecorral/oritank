@@ -25,10 +25,11 @@ test("dictates a set and its RPE in Gym Mode", async ({ page }) => {
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Essayer sans compte" }).tap();
-  await page.getByRole("link", { name: "Exercices" }).tap();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Séance", exact: true }).tap();
-  await page.getByRole("button", { name: "Commencer une séance vide" }).tap();
+  await page.getByRole("button", { name: "Séance libre" }).tap();
   await page.getByRole("searchbox").fill("squat");
   await page.getByRole("list", { name: "Résultats" }).getByRole("button", { name: /^Squat/ }).first().tap();
   await page.getByRole("link", { name: "Mode salle" }).tap();

@@ -80,6 +80,23 @@ export async function listWorkouts(db: LocalDb): Promise<Workout[]> {
   return rows.filter(live);
 }
 
+export type WorkoutSummary = { workout: Workout; exerciseIds: string[]; doneSets: number };
+
+/** Every live Workout, newest first, with its Exercises in order. Three reads, however long the history is. */
+export async function workoutSummaries(db: LocalDb): Promise<WorkoutSummary[]> {
+  const [workouts, allBlocks, sets] = await Promise.all([listWorkouts(db), db.workoutBlocks.toArray(), db.workoutSets.toArray()]);
+  const done = new Map<string, number>();
+  for (const s of sets) if (live(s) && s.done_at !== null) done.set(s.block_id, (done.get(s.block_id) ?? 0) + 1);
+  const blocks = new Map<string, WorkoutBlock[]>();
+  for (const b of allBlocks) if (live(b)) blocks.set(b.workout_id, [...(blocks.get(b.workout_id) ?? []), b]);
+  return workouts.map((workout) => {
+    const mine = (blocks.get(workout.id) ?? []).sort(inOrder);
+    return { workout, exerciseIds: mine.map((b) => b.exercise_id), doneSets: mine.reduce((sum, b) => sum + (done.get(b.id) ?? 0), 0) };
+  });
+}
+
+const inOrder = (a: WorkoutBlock, b: WorkoutBlock) => a.position - b.position || a.created_at.localeCompare(b.created_at);
+
 export type LoadedBlock = { block: WorkoutBlock; sets: WorkoutSet[] };
 export type LoadedWorkout = { workout: Workout; blocks: LoadedBlock[] };
 
@@ -89,7 +106,7 @@ export async function loadWorkout(db: LocalDb, workoutId: string): Promise<Loade
   if (!live(workout)) return null;
   const blocks = (await db.workoutBlocks.where("workout_id").equals(workoutId).toArray())
     .filter(live)
-    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
+    .sort(inOrder);
   const loaded = await Promise.all(blocks.map(async (block) => ({ block, sets: await liveSets(db, block.id) })));
   return { workout, blocks: loaded };
 }

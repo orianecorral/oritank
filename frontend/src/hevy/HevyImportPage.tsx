@@ -234,8 +234,8 @@ export function HevyImportPage() {
 
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <Link to="/workout" className="text-sm text-muted">
-        {t("workout.back")}
+      <Link to="/history" className="text-sm text-muted">
+        {t("history.back")}
       </Link>
       <h1 className="title">{t("hevy.title")}</h1>
 
@@ -292,7 +292,7 @@ export function HevyImportPage() {
             <p className="text-sm text-muted">{t("hevy.alreadyImported", { count: result.already_imported })}</p>
           )}
           <Report items={result.report} />
-          <Link to="/workout" className="btn-primary text-center">
+          <Link to="/history" className="btn-primary text-center">
             {t("hevy.toWorkouts")}
           </Link>
         </>

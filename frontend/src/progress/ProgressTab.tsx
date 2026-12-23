@@ -1,6 +1,6 @@
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useCatalog } from "../catalog/useCatalog";
 import { formatNumber } from "../workouts/format";
 import { useExerciseLookup } from "../workouts/hooks";
@@ -42,11 +42,15 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The Progress tab: Competition Lift cards, the Total, weekly hard sets per Tag, bodyweight. */
+const PARTS = ["strength", "volume", "bodyweight"] as const;
+
+/** The Progress tab, one part at a time: Competition Lifts and the Total, weekly hard sets per Tag, or bodyweight. */
 export function ProgressTab() {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const [range, setRange] = useState<Range>(DEFAULT_RANGE);
+  const [params, setParams] = useSearchParams();
+  const part = PARTS.find((p) => p === params.get("part")) ?? "strength";
   const progress = useProgress();
   const catalog = useCatalog();
   const lookup = useExerciseLookup();
@@ -57,7 +61,7 @@ export function ProgressTab() {
     if (!snapshot) return null;
     const now = new Date();
     const start = rangeStart(range, now);
-    const cards = lifts.map((e) => exerciseCard(e, snapshot.data, now));
+    const cards = lifts.map((e) => exerciseCard(e, snapshot.data, now, start));
     return {
       liftGroups: snapshot.liftGroups,
       cards,
@@ -69,12 +73,38 @@ export function ProgressTab() {
   }, [snapshot, lifts, lookup, range]);
 
   if (!view) return <p className="pt-2 text-muted">{t("common.loading")}</p>;
+  type View = NonNullable<typeof view>;
   const nameOf = (id: string) => lookup.get(id)?.name ?? t("workout.unknownExercise");
 
   return (
     <section className="flex flex-col gap-4 pt-2">
       <PageTitle>{t("nav.progress")}</PageTitle>
+      <div className="flex flex-col gap-2">
+        <div role="group" aria-label={t("progress.parts")} className="grid grid-cols-3 border border-border">
+          {PARTS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={part === p}
+              className={`min-h-12 text-sm font-bold ${part === p ? "bg-hot-fill text-accent-text" : "text-muted"}`}
+              onClick={() => setParams(p === "strength" ? {} : { part: p }, { replace: true })}
+            >
+              {t(`progress.part.${p}`)}
+            </button>
+          ))}
+        </div>
+        <RangePicker value={range} onChange={setRange} />
+      </div>
 
+      {part === "strength" && strength(view)}
+      {part === "volume" && volume(view)}
+      {part === "bodyweight" && bodyweight(view)}
+    </section>
+  );
+
+  function strength(view: View) {
+    return (
+      <>
       {view.cards.length === 0 ? (
         <p className="text-muted">{t("progress.noLifts")}</p>
       ) : (
@@ -96,9 +126,12 @@ export function ProgressTab() {
           <p className="text-xs text-muted">{t("progress.total.missing", { names: view.estimated.missing.map(nameOf).join(", ") })}</p>
         )}
       </Card>
+      </>
+    );
+  }
 
-      <RangePicker value={range} onChange={setRange} />
-
+  function volume(view: View) {
+    return (
       <Card title={t("progress.hardSets.title")}>
         {view.hard.tags.length === 0 ? (
           <p className="text-sm text-muted">{t("progress.hardSets.none")}</p>
@@ -118,7 +151,11 @@ export function ProgressTab() {
         )}
         <p className="text-xs text-muted">{t("progress.hardSets.rule")}</p>
       </Card>
+    );
+  }
 
+  function bodyweight(view: View) {
+    return (
       <Card title={t("progress.bodyweight.title")}>
         {view.bodyweight.length === 0 ? (
           <p className="text-sm text-muted">{t("progress.bodyweight.none")}</p>
@@ -133,8 +170,8 @@ export function ProgressTab() {
           />
         )}
       </Card>
-    </section>
-  );
+    );
+  }
 }
 
 function LiftCard({ card }: { card: ExerciseCard }) {

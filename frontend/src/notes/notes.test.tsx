@@ -137,6 +137,7 @@ describe("notes in a Workout", () => {
     await user.type(screen.getByLabelText("Note de séance"), "Bien dormi");
     await user.click(screen.getByRole("link", { name: "← Séances" }));
     await waitFor(async () => expect((await localDb.workouts.get(workout.id))?.note).toBe("Bien dormi"));
+    await user.click(screen.getByRole("link", { name: "Historique" }));
     expect(await screen.findByText("Bien dormi")).toBeInTheDocument();
   });
 
@@ -206,7 +207,7 @@ describe("reading notes back", () => {
     const b = await past(1, CURL.id);
     await repo.setBlockNote(localDb, b.block.id, "Léger", new Date());
     await repo.setWorkoutNote(localDb, b.workout.id, "Mauvaise nuit", new Date());
-    renderApp("/workout");
+    renderApp("/history");
     await user.click(await screen.findByRole("link", { name: "Mes notes" }));
     expect(await screen.findByText("Épaule gênée")).toBeInTheDocument();
     expect(screen.getByText("Mauvaise nuit")).toBeInTheDocument();

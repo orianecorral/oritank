@@ -7,7 +7,8 @@
     "program": "Programme",
     "progress": "Progrès",
     "exercises": "Exercices",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "history": "Historique"
   },
   "login": {
     "title": "Connexion",
@@ -282,7 +283,7 @@
       "minutes": "{{m}} min",
       "hours": "{{h}} h {{m}}"
     },
-    "start": "Commencer une séance vide",
+    "start": "Séance libre",
     "history": "Séances passées",
     "noWorkouts": "Aucune séance pour l'instant.",
     "noExercises": "Aucun exercice pour l'instant.",
@@ -304,7 +305,7 @@
     "seconds": "{{value}} s",
     "bodyweightShort": "PDC",
     "weighIn": {
-      "title": "Pesée",
+      "title": "Poids du corps",
       "latest": "Dernière pesée : {{kg}} kg, le {{date}}",
       "none": "Aucune pesée enregistrée.",
       "stale": "Ta dernière pesée date de plus de 7 jours : pèse-toi pour des charges totales justes.",
@@ -312,7 +313,8 @@
       "label": "Poids du corps (kg)",
       "placeholder": "kg",
       "save": "Enregistrer",
-      "invalid": "Entre un poids en kg, par exemple 72,5."
+      "invalid": "Entre un poids en kg, par exemple 72,5.",
+      "add": "Me peser"
     },
     "block": {
       "close": "Fermer",
@@ -615,7 +617,6 @@
     "planned": {
       "previousWeek": "Semaine précédente",
       "nextWeek": "Semaine suivante",
-      "all": "Tout le programme",
       "next": "Prochaine séance"
     },
     "noActive": "Aucun programme actif. Crée un programme ou active-en un.",
@@ -873,15 +874,16 @@
       "3m": "3 mois",
       "6m": "6 mois",
       "1y": "1 an",
-      "all": "Tout"
+      "all": "Tout",
+      "1m": "1 mois"
     },
     "card": {
       "trainingPr": "PR entraînement",
       "competitionPr": "PR compétition",
       "e1rm": "e1RM",
       "referenceMax": "Max de référence",
-      "sparkline": "e1RM de {{name}} sur 6 mois",
-      "noRecent": "Pas d'e1RM ces 6 derniers mois."
+      "sparkline": "e1RM de {{name}} sur la période",
+      "noRecent": "Pas d'e1RM sur cette période."
     },
     "total": {
       "title": "Total",
@@ -940,6 +942,12 @@
       "prescribed": "Prévu et fait",
       "setsDone": "{{name}} : {{done}} séries faites sur {{prescribed}} prévues",
       "asWritten": "comme prévu"
+    },
+    "parts": "Partie",
+    "part": {
+      "strength": "Force",
+      "volume": "Volume",
+      "bodyweight": "Poids"
     }
   },
   "hevy": {
@@ -1193,5 +1201,40 @@
       "busy": "Trop de demandes d'un coup. Les boutons reviennent tout seuls un peu plus tard.",
       "failed": "Réessaie dans un instant, ou passe par l'appli Spotify."
     }
+  },
+  "today": {
+    "today": "Aujourd'hui",
+    "tomorrow": "demain",
+    "rest": "Repos",
+    "week": "Ta semaine",
+    "days": "Jours de la semaine",
+    "session": "Séance",
+    "nextOn": "Prochaine séance : {{date}}",
+    "see": "Voir la séance",
+    "details": "Détails, ou déjà faite",
+    "other": "Autre séance",
+    "noProgram": "Pas de programme en cours.",
+    "pickProgram": "En choisir un",
+    "firstSync": "Je récupère tes séances…"
+  },
+  "history": {
+    "search": "Exercice, note, compétition…",
+    "back": "← Historique",
+    "kinds": "Type de séance",
+    "kind": {
+      "all": "Toutes",
+      "program": "Programme",
+      "free": "Libres",
+      "competition": "Compétitions"
+    },
+    "found_one": "{{count}} séance trouvée",
+    "found_other": "{{count}} séances trouvées",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "days": "Jours du mois",
+    "workouts_one": "{{count}} séance",
+    "workouts_other": "{{count}} séances",
+    "sets_one": "{{count}} série",
+    "sets_other": "{{count}} séries"
   }
 }

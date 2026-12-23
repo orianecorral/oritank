@@ -53,10 +53,10 @@ const live = (row: SyncRow): boolean => row.deleted_at === null;
 
 // --- ranges and dates ---------------------------------------------------------------------------
 
-export type Range = "3m" | "6m" | "1y" | "all";
-export const RANGES: readonly Range[] = ["3m", "6m", "1y", "all"];
+export type Range = "1m" | "3m" | "6m" | "1y" | "all";
+export const RANGES: readonly Range[] = ["1m", "3m", "6m", "1y", "all"];
 export const DEFAULT_RANGE: Range = "6m";
-const RANGE_MONTHS: Record<Exclude<Range, "all">, number> = { "3m": 3, "6m": 6, "1y": 12 };
+const RANGE_MONTHS: Record<Exclude<Range, "all">, number> = { "1m": 1, "3m": 3, "6m": 6, "1y": 12 };
 
 /** The first instant a range shows, counted back in calendar months; null for All. */
 export function rangeStart(range: Range, now: Date): Date | null {
@@ -258,12 +258,17 @@ export type ExerciseCard = {
   referenceMaxKg: number | null;
   /** The Training PR's load ÷ the Weigh-in nearest to it. */
   relative: number | null;
-  /** The last 6 months of the e1RM curve. */
+  /** The e1RM curve over the range shown. */
   sparkline: CurvePoint[];
 };
 
 /** One Progress tab card. */
-export function exerciseCard(exercise: CatalogExercise, data: ProgressData, now: Date): ExerciseCard {
+export function exerciseCard(
+  exercise: CatalogExercise,
+  data: ProgressData,
+  now: Date,
+  start: Date | null = rangeStart(DEFAULT_RANGE, now),
+): ExerciseCard {
   const history = exerciseHistory(exercise, data);
   const records: PersonalRecords = personalRecords(exercise.id, exercise.load_kind, history);
   const dateOf = new Map(history.map((s) => [s.id, s.date]));
@@ -286,7 +291,7 @@ export function exerciseCard(exercise: CatalogExercise, data: ProgressData, now:
     e1rm: records.best_e1rm,
     referenceMaxKg: data.maxes.get(exercise.id)?.max_kg ?? null,
     relative: trainingPr ? relativeLoad(exercise.load_kind, trainingPr.load_kg, bodyweight) : null,
-    sparkline: e1rmCurve(exercise, history, rangeStart("6m", now)),
+    sparkline: e1rmCurve(exercise, history, start),
   };
 }
 
