@@ -17,6 +17,7 @@ import { emomSetCount, latestWeighIn, loadWorkout, logTables, newSets, startOn, 
 import type { SyncRow, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 import { NOT_A_COMPETITION } from "../workouts/types";
 import type { ImportDraft } from "./importDraft";
+import { type BaseSession, type BaseWeek, type Line, type Revision, type SessionContent, fileWeeks } from "./revision";
 import { type SessionLog, prefillReps, targetLoad, validRanges } from "./logic";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "./types";
 
@@ -417,11 +418,6 @@ export async function deleteAttemptPlan(db: LocalDb, attemptId: string, now: Dat
 
 const cut = (text: string | null, max: number) => (text ? text.slice(0, max) : null);
 
-/** A range whose top is missing its bottom, or below it, keeps only the bottom. */
-function range(min: number | null, max: number | null): [number | null, number | null] {
-  return [min, min !== null && max !== null && max >= min ? max : null];
-}
-
 /**
  * Create the Program an import draft describes, once the Athlete has reviewed it: a new,
  * inactive Program (decision I3) with its Weeks (position = written number − 1), Sessions,
@@ -452,37 +448,13 @@ export async function importProgram(
     const weeks: ProgramWeek[] = [];
     const sessions: ProgramSession[] = [];
     const prescriptions: Prescription[] = [];
-    for (const draftWeek of [...draft.weeks].sort((a, b) => a.number - b.number)) {
-      const week: ProgramWeek = { ...stamp(now), program_id: program.id, position: draftWeek.number - 1, phase: cut(draftWeek.phase, 40) };
+    for (const fileWeek of fileWeeks(draft, exerciseId)) {
+      const week: ProgramWeek = { ...stamp(now), program_id: program.id, position: fileWeek.number - 1, phase: fileWeek.phase };
       weeks.push(week);
-      for (const [position, draftSession] of draftWeek.sessions.entries()) {
-        const name = [draftSession.label, draftSession.rest].filter(Boolean).join(" · ");
-        const session: ProgramSession = { ...stamp(now), week_id: week.id, position, weekday: draftSession.weekday, name: cut(name, 80), planned_on: null };
+      for (const [position, { name, weekday, lines }] of fileWeek.sessions.entries()) {
+        const session: ProgramSession = { ...stamp(now), week_id: week.id, position, weekday, name, planned_on: null };
         sessions.push(session);
-        for (const [index, row] of draftSession.rows.entries()) {
-          const [reps_min, reps_max] = range(row.reps_min, row.reps_max);
-          const [percent_min, percent_max] = range(row.percent_min, row.percent_max);
-          const [rpe_min, rpe_max] = range(row.rpe_min, row.rpe_max);
-          prescriptions.push({
-            ...stamp(now),
-            session_id: session.id,
-            position: index,
-            exercise_id: exerciseId(row.exercise),
-            sets: row.sets,
-            reps_min,
-            reps_max,
-            amrap: row.amrap,
-            per_side: row.per_side,
-            percent_min,
-            percent_max,
-            rpe_min,
-            rpe_max,
-            load_kg: row.load_kg,
-            emom_minutes: row.emom_minutes,
-            superset_group: row.superset_group,
-            note: cut(row.note, 2000),
-          });
-        }
+        prescriptions.push(...rowsOf(session.id, lines, now));
       }
     }
     const attemptPlans: AttemptPlan[] = draft.attempts.map((a, position) => ({
@@ -502,6 +474,82 @@ export async function importProgram(
     await add(db.attemptPlans, attemptPlans, now);
     return program;
   });
+}
+
+const rowsOf = (sessionId: string, lines: readonly Line[], now: Date): Prescription[] =>
+  lines.map((line, position) => ({ ...line, ...stamp(now), session_id: sessionId, position }));
+
+/**
+ * Bring the accepted changes of a new version of the file into the Program, all or nothing.
+ * A Session keeps its row, so its planned day; one with a Workout by now is left alone.
+ * Returns the file as seen, for the next comparison: a change turned down is not offered again.
+ */
+export async function applyRevision(
+  db: LocalDb,
+  programId: string,
+  base: readonly BaseWeek[],
+  revision: Revision,
+  accepted: ReadonlySet<string>,
+  now: Date,
+): Promise<BaseWeek[]> {
+  return db.transaction("rw", programTables(db), async () => {
+    await mustGet(db.programs, programId);
+    const changes = new Map(revision.changes.filter((c) => accepted.has(c.key)).map((c) => [c.key, c]));
+    const isLogged = async (id: string) => (await db.workouts.where("session_id").equals(id).toArray()).some(live);
+    const seen: BaseWeek[] = [];
+    for (const fileWeek of revision.next) {
+      const weeks = await liveWeeks(db, programId);
+      let week = weeks.find((w) => w.id === fileWeek.id) ?? weeks.find((w) => w.position === fileWeek.number - 1) ?? null;
+      const sessions: BaseSession[] = [];
+      for (const [place, content] of fileWeek.sessions.entries()) {
+        const change = changes.get(`${fileWeek.number}:${place}`);
+        let id = content.id;
+        if (change?.kind === "changed" && id !== null && live(await db.programSessions.get(id)) && !(await isLogged(id))) {
+          await patch(db.programSessions, id, { name: content.name, weekday: content.weekday }, now);
+          await tombstone(db.prescriptions, await livePrescriptions(db, id), now);
+          await add(db.prescriptions, rowsOf(id, content.lines, now), now);
+        } else if (change?.kind === "added") {
+          week ??= await insertWeek(db, programId, fileWeek.number - 1, now);
+          id = await insertFileSession(db, week.id, content, sessions, now);
+        }
+        sessions.push({ ...content, id });
+      }
+      const phaseBefore = base.find((w) => w.number === fileWeek.number)?.phase ?? null;
+      if (week && fileWeek.phase !== phaseBefore && week.phase === phaseBefore) {
+        await patch(db.programWeeks, week.id, { phase: fileWeek.phase }, now);
+      }
+      seen.push({ ...fileWeek, id: week?.id ?? null, sessions });
+    }
+    for (const change of changes.values()) {
+      const session = change.kind === "removed" ? await db.programSessions.get(change.sessionId as string) : undefined;
+      if (!live(session) || (await isLogged(session.id))) continue;
+      await tombstone(db.prescriptions, await livePrescriptions(db, session.id), now);
+      await tombstone(db.programSessions, [session], now);
+      const rest = await liveSessions(db, session.week_id);
+      const week = await db.programWeeks.get(session.week_id);
+      if (rest.length === 0 && live(week) && !revision.next.some((w) => w.number === change.week)) await tombstone(db.programWeeks, [week], now);
+      else await renumber(db.programSessions, rest, now, (_s, i) => i);
+    }
+    return seen;
+  });
+}
+
+/** Insert a Session right after the one it follows in the file. */
+async function insertFileSession(
+  db: LocalDb,
+  weekId: string,
+  content: SessionContent,
+  earlier: readonly BaseSession[],
+  now: Date,
+): Promise<string> {
+  const rows = await liveSessions(db, weekId);
+  const at = Math.max(-1, ...earlier.map((s) => rows.findIndex((r) => r.id === s.id))) + 1;
+  await renumber(db.programSessions, rows, now, (_s, i) => (i < at ? i : i + 1));
+  const { name, weekday, lines } = content;
+  const session: ProgramSession = { ...stamp(now), week_id: weekId, position: at, weekday, name, planned_on: null };
+  await add(db.programSessions, [session], now);
+  await add(db.prescriptions, rowsOf(session.id, lines, now), now);
+  return session.id;
 }
 
 // --- running a Session -------------------------------------------------------------------------

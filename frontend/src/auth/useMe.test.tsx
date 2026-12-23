@@ -155,6 +155,7 @@ describe("useMe", () => {
       { key: "catalog", value: { etag: "x" } },
       { key: "device", value: "phone" },
       { key: "garmin:link", value: { key: "a-key" } },
+      { key: "drive:link", value: { token: "a-token" } },
       { key: "syncCursor", value: "s.9" },
       { key: "lastSyncAt", value: "2026-03-02T18:00:00.000Z" },
     ]);

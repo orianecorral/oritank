@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { isGuest, useMe } from "../auth/useMe";
 import { Sheet } from "../calendar/Sheet";
 import { localDb } from "../db/local";
+import { DriveNews } from "../drive/DriveNews";
 import { LastNight } from "../health/LastNight";
 import { useProgramView } from "../programs/hooks";
 import { TodayPlan } from "../programs/TodayPlan";
@@ -59,6 +60,7 @@ export function WorkoutTab() {
     <section className="flex flex-col gap-4 pt-2">
       <PageTitle>{t("nav.workout")}</PageTitle>
       {welcome.show && <WelcomeCard guest={welcome.guest} onDismiss={welcome.dismiss} />}
+      {view && <DriveNews programId={view.loaded.program.id} />}
       {view && <TodayPlan view={view} />}
       {!view && !isPending && !welcome.show && (
         <p className="text-muted">

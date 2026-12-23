@@ -4,6 +4,7 @@ import { ExportButton } from "../exports/ExportButton";
 import { Link, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { localDb } from "../db/local";
+import { DriveSetting } from "../drive/DriveSetting";
 import { ConfirmButton } from "../workouts/ConfirmButton";
 import { ExercisePicker } from "../workouts/ExercisePicker";
 import { formatNumber } from "../workouts/format";
@@ -82,6 +83,7 @@ export function ProgramEditor() {
         </button>
       )}
       <ExportButton path={`/programs/${program.id}/export`} fallbackName={`${program.name}.xlsx`} label={t("program.editor.export")} />
+      <DriveSetting program={program} />
 
       {loaded.weeks.map((loadedWeek) => (
         <WeekCard key={loadedWeek.week.id} loadedWeek={loadedWeek} write={write} />

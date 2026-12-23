@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     invite_max: int = 10
     invite_days: int = 7
 
+    # The Program's spreadsheet in Google Drive: an OAuth client of type "Web application".
+    google_client_id: str = ""
+    google_client_secret: str = ""
+
     # Lift Videos (#40). "local" keeps files on disk behind /api/video-blobs (dev and tests);
     # "s3" is any S3-compatible private bucket (Cloudflare R2 in production). Keys and secrets
     # come only from the environment.

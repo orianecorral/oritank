@@ -54,6 +54,20 @@ setting**. A key lasts a year at most, and creating one replaces the one before.
 What comes back (sleep, resting heart rate, Body Battery, heart rate during Workouts) is stored in the database like
 the training. Settings can erase it everywhere.
 
+## A Program from Google Drive
+
+Optional, and absent from the app until it is set. In the [Google Cloud console](https://console.cloud.google.com), free:
+
+1. Create a project, then enable the **Google Drive API** and the **Google Picker API**.
+2. Under **Google Auth Platform**, choose the audience **External**, add the scope `.../auth/drive.file` only, and
+   **publish the app** ("In production"): while it is in testing, Google signs everybody out after seven days.
+3. Create a client of type **Web application** with the redirect URI `https://<the app's address>/drive`.
+4. Set `ORITANK_GOOGLE_CLIENT_ID` and `ORITANK_GOOGLE_CLIENT_SECRET` in Vercel for the API, then redeploy. The secret
+   goes nowhere else.
+
+Each person picks one file at Google; the app can only access that file, and only reads it. Their permission stays on
+their phone, which sends it with each check; the server uses it without storing it.
+
 ## Later changes
 
 - A merge to `main` deploys by itself, **migrations and Exercise Catalog included**: the API's build runs

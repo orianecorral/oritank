@@ -4,6 +4,7 @@ import { CalendarView } from "../calendar/CalendarView";
 import { PlanForm } from "../calendar/PlanForm";
 import { shortDay } from "../calendar/text";
 import { localDb } from "../db/local";
+import { DriveNews } from "../drive/DriveNews";
 import { dayTitle, describePrescription, sessionTitle } from "./format";
 import { useExerciseLookup, useProgramView, useProgramWrite } from "./hooks";
 import { useWorkoutList } from "../workouts/hooks";
@@ -97,6 +98,8 @@ export function ProgramTab() {
           )}
         </div>
       </div>
+
+      <DriveNews programId={program.id} />
 
       {planning ? (
         <section aria-labelledby="plan" className="flex flex-col gap-3">
