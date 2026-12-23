@@ -6,7 +6,9 @@ their own database, where every request commits, and empty it after each test.
 """
 
 import re
+import uuid
 from collections.abc import Iterator
+from datetime import date, timedelta
 
 import pytest
 from alembic import command
@@ -18,6 +20,7 @@ from oritank.api.sync import SYNCED
 from oritank.catalog.seeding import seed_catalog
 from oritank.changes import track_ddl, untrack_ddl
 from oritank.db import get_db
+from oritank.health.models import HealthDay, WorkoutHeart
 from oritank.main import create_app
 from tests.api_helpers import at, new_id, sign_in
 from tests.conftest import alembic_config, fresh_database
@@ -58,13 +61,17 @@ def live_app(live_engine, live_db):
 
 
 @pytest.fixture
-def me(live_app, live_db) -> TestClient:
-    return sign_in(live_app, live_db, "me@example.com")
+def me(live_app, live_db, live_engine) -> TestClient:
+    client = sign_in(live_app, live_db, "me@example.com")
+    client.engine = live_engine  # type: ignore[attr-defined]
+    return client
 
 
 @pytest.fixture
-def other(live_app, live_db, me) -> TestClient:
-    return sign_in(live_app, live_db, "other@example.com")
+def other(live_app, live_db, live_engine, me) -> TestClient:
+    client = sign_in(live_app, live_db, "other@example.com")
+    client.engine = live_engine  # type: ignore[attr-defined]
+    return client
 
 
 def pull(client: TestClient, cursor: str | None = None, limit: int | None = None) -> dict:
@@ -113,6 +120,20 @@ def plan_one(client: TestClient, exercise_id: str) -> dict[str, str]:
 _REF_CALLS: list[str] = []
 
 
+def measure_one(client: TestClient, workout_id: str) -> dict[str, str]:
+    """A night and a Workout's heart rate, as the server writes them from Garmin."""
+    day = date(2026, 3, 2) + timedelta(days=len(_REF_CALLS))
+    owned = {"athlete_id": client.athlete.id}
+    with Session(client.engine) as db:
+        night = HealthDay(day=day, sleep_s=25_000, **owned)
+        heart = WorkoutHeart(
+            workout_id=uuid.UUID(workout_id), avg_bpm=110, max_bpm=150, samples=[[0, 95]], **owned
+        )
+        db.add_all([night, heart])
+        db.commit()
+        return {"health_days": str(night.id), "workout_hearts": str(heart.id)}
+
+
 def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str]:
     """A Program (see ``plan_one``) and a Workout following its Session, with one block, one
     set, and a Weigh-in."""
@@ -147,6 +168,7 @@ def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str
         "workout_blocks": bid,
         "workout_sets": sid,
         "weigh_ins": weigh,
+        **measure_one(client, wid),
         **planned,
     }
 
@@ -168,6 +190,8 @@ def test_the_registry_is_parent_first():
         "lift_videos",
         "exercise_notes",
         "day_entries",
+        "health_days",
+        "workout_hearts",
     ]
 
 

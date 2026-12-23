@@ -947,7 +947,8 @@
     "part": {
       "strength": "Force",
       "volume": "Volume",
-      "bodyweight": "Poids"
+      "bodyweight": "Poids",
+      "health": "Forme"
     }
   },
   "hevy": {
@@ -1275,6 +1276,65 @@
     "progress": {
       "title": "Progrès",
       "text": "Tes records, tes maxis estimés, ton volume et ton poids. Tout se remplit avec les séances que tu notes."
+    }
+  },
+  "health": {
+    "duration": "{{h}} h {{min}}",
+    "slept": "{{time}} de sommeil",
+    "score": "score {{n}}",
+    "resting": "{{n}} bpm au repos",
+    "bpm": "{{n}} bpm",
+    "lastNight": "Cette nuit",
+    "nightBefore": "La nuit d'avant :",
+    "watch": "Côté montre",
+    "avg": "Cœur, moyenne",
+    "max": "Cœur, maximum",
+    "heartChart": "Fréquence cardiaque pendant la séance : {{avg}} bpm en moyenne, {{max}} au maximum",
+    "average": "en moyenne",
+    "none": "Aucune mesure sur cette période.",
+    "chart": "{{name}} : {{average}} en moyenne sur {{count}} jours",
+    "measure": {
+      "sleep_s": "Sommeil",
+      "sleep_score": "Score de sommeil",
+      "resting_bpm": "Cœur au repos",
+      "body_battery": "Body Battery, au plus haut"
+    },
+    "unit": {
+      "sleep_score": "{{n}}/100",
+      "resting_bpm": "{{n}} bpm",
+      "body_battery": "{{n}}/100"
+    }
+  },
+  "garmin": {
+    "title": "Montre Garmin",
+    "pitch": "Ton sommeil et ton cœur à côté de tes séances, sans lancer d'activité sur la montre.",
+    "done": "Dernière mise à jour : {{at}}",
+    "first": "Première récupération en cours : jusqu'à 12 semaines.",
+    "expires": "Ta clé marche jusqu'au {{date}}.",
+    "expired": "Ta clé a expiré. Crées-en une autre chez Garmin.",
+    "replace": "Changer de clé",
+    "update": "Mettre à jour maintenant",
+    "updating": "Mise à jour…",
+    "disconnect": "Retirer la clé",
+    "erase": "Effacer les données de la montre",
+    "confirmErase": "Tout effacer, ici et en ligne ?",
+    "eraseFailed": "Rien n'a été effacé en ligne. Réessaie avec du réseau.",
+    "step1": "Ouvre la page des clés de Garmin Connect",
+    "step2": "Crée une clé, choisis sa durée et copie-la : Garmin ne la montre qu'une fois.",
+    "step3": "Colle-la ici.",
+    "key": "Ta clé Garmin",
+    "lifetime": "Durée choisie chez Garmin",
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "privacy": "En reliant ta montre, tu acceptes que ton sommeil, ta fréquence cardiaque et ta Body Battery soient enregistrés dans ton compte oritank, en ligne et sur tes appareils. Ta clé reste sur ce téléphone : le serveur s'en sert à chaque mise à jour sans la garder. Rien de ton entraînement ne part chez Garmin.",
+    "offline": "Il faut du réseau pour relier la montre.",
+    "connect": "Relier ma montre",
+    "connecting": "Vérification auprès de Garmin…",
+    "result": {
+      "done": "C'est à jour.",
+      "refused": "Garmin refuse cette clé. Vérifie-la ou crées-en une autre.",
+      "busy": "Garmin est occupé. Réessaie dans quelques minutes.",
+      "failed": "Garmin n'a pas répondu. Réessaie plus tard."
     }
   }
 }

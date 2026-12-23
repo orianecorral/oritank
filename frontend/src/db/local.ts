@@ -4,6 +4,7 @@ import type { SyncedStore } from "../sync/registry";
 import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, ReferenceMax } from "../programs/types";
 import type { LiftVideo, VideoBlob, VideoFile } from "../videos/types";
 import type { DayEntry } from "../calendar/types";
+import type { HealthDay, WorkoutHeart } from "../health/types";
 import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 /**
@@ -13,7 +14,7 @@ import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from ".
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -42,6 +43,9 @@ export class LocalDb extends Dexie {
   attemptPlans!: Table<AttemptPlan, string>;
   /** Days off and other activities. `calendar/repo.ts` is the only code that writes them. */
   dayEntries!: Table<DayEntry, string>;
+  /** What the watch measured. Written by the server only; the phone reads its copy. */
+  healthDays!: Table<HealthDay, string>;
+  workoutHearts!: Table<WorkoutHeart, string>;
   /** Lift Videos (#40): synced metadata, and the originals waiting for their upload. */
   videoFiles!: Table<VideoFile, string>;
   liftVideos!: Table<LiftVideo, string>;
@@ -169,6 +173,10 @@ export class LocalDb extends Dexie {
     // set on another device; `loadProgram` reads it as null.
     this.version(10)
       .stores({ dayEntries: "id, day" })
+      .upgrade((tx) => tx.table("meta").delete("syncCursor"));
+    // The watch's data. Another device may have received some already: pull from the start again.
+    this.version(11)
+      .stores({ healthDays: "id, day", workoutHearts: "id, workout_id" })
       .upgrade((tx) => tx.table("meta").delete("syncCursor"));
   }
 }

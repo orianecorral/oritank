@@ -1,0 +1,234 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { HttpResponse, http } from "msw";
+import { beforeEach, describe, expect, it } from "vitest";
+import { addDays } from "../calendar/logic";
+import { CATALOG } from "../catalog/fixtures";
+import { localDb } from "../db/local";
+import { fakeSync } from "../test/fakeSync";
+import { renderApp } from "../test/render";
+import { backend, server } from "../test/server";
+import { localDate } from "../workouts/logic";
+import { finishWorkout, startWorkout } from "../workouts/repo";
+import { connect, eraseMeasures, GARMIN_KEY, type GarminLink, isDue, readLink, refresh, spans } from "./link";
+
+const NOW = new Date("2026-03-20T12:00:00Z");
+const LINK: GarminLink = { key: "a-garmin-key", expires_on: "2027-01-01", done_at: null, tried_at: null, refused: false };
+const keep = (changes: Partial<GarminLink> = {}) => localDb.meta.put({ key: GARMIN_KEY, value: { ...LINK, ...changes } });
+
+const day = (date: string, values: object = {}) => ({
+  id: `day-${date}`,
+  day: date,
+  sleep_s: 7 * 3600 + 12 * 60,
+  deep_s: null,
+  light_s: null,
+  rem_s: null,
+  awake_s: null,
+  sleep_score: 81,
+  resting_bpm: 52,
+  body_battery: 88,
+  created_at: "2026-03-20T08:00:00Z",
+  updated_at: "2026-03-20T08:00:00Z",
+  deleted_at: null,
+  ...values,
+});
+
+/** What the phone asked our server to fetch, and what it answers. */
+let asked: { api_key: string; start: string; end: string }[];
+let refusal: { status: number; code: string } | null;
+beforeEach(async () => {
+  asked = [];
+  refusal = null;
+  backend.signedIn = true;
+  backend.catalog = { version: "v1", attribution: null, exercises: CATALOG };
+  await localDb.catalogExercises.bulkPut(CATALOG);
+  server.use(
+    http.post("*/api/garmin/sync", async ({ request }) => {
+      asked.push((await request.json()) as (typeof asked)[number]);
+      if (refusal) return HttpResponse.json({ detail: { code: refusal.code } }, { status: refusal.status });
+      fakeSync.write("health_days", day(asked[0]!.end));
+      return HttpResponse.json({ nights: 1, hearts: 0 });
+    }),
+    http.delete("*/api/garmin/data", () => {
+      for (const row of fakeSync.rows("health_days")) fakeSync.write("health_days", { ...row, deleted_at: NOW.toISOString() });
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+});
+
+describe("the spans asked for", () => {
+  it("looks back twelve weeks the first time, latest first, without a gap or an overlap", () => {
+    expect(spans("2026-03-20", null)).toEqual([
+      { start: "2026-02-21", end: "2026-03-20" },
+      { start: "2026-01-24", end: "2026-02-20" },
+      { start: "2025-12-27", end: "2026-01-23" },
+    ]);
+  });
+
+  it("then reads the last days again, and no more than twelve weeks after a long absence", () => {
+    expect(spans("2026-03-20", "2026-03-19T12:00:00Z")).toEqual([{ start: "2026-03-16", end: "2026-03-20" }]);
+    expect(spans("2026-03-20", "2025-01-01T12:00:00Z")).toHaveLength(3);
+  });
+});
+
+describe("the link", () => {
+  it("keeps a key only once Garmin took it", async () => {
+    refusal = { status: 400, code: "garmin_refused" };
+    expect(await connect(localDb, "a-garmin-key", "2027-01-01", NOW)).toBe("refused");
+    expect(await readLink(localDb)).toBeNull();
+    refusal = null;
+    expect(await connect(localDb, "a-garmin-key", "2027-01-01", NOW)).toBe("done");
+    expect(await readLink(localDb)).toEqual(LINK);
+  });
+
+  it("brings the measures onto the phone, one refresh at a time", async () => {
+    await keep();
+    expect(await Promise.all([refresh(localDb, NOW), refresh(localDb, NOW)])).toEqual(["done", "done"]);
+    expect(asked).toHaveLength(3);
+    expect((await localDb.healthDays.toArray()).map((d) => d.day)).toEqual(["2026-03-20"]);
+    expect((await readLink(localDb))?.done_at).toBe(NOW.toISOString());
+    expect(await localDb.outbox.count()).toBe(0);
+  });
+
+  it("stops asking once the key is refused, and tries again later when Garmin is only busy", async () => {
+    await keep();
+    refusal = { status: 503, code: "garmin_busy" };
+    expect(await refresh(localDb, NOW)).toBe("busy");
+    expect(await readLink(localDb)).toMatchObject({ refused: false, done_at: null });
+    refusal = { status: 400, code: "garmin_refused" };
+    expect(await refresh(localDb, NOW)).toBe("refused");
+    expect((await readLink(localDb))?.refused).toBe(true);
+    asked = [];
+    expect(await refresh(localDb, NOW)).toBe("refused");
+    expect(asked).toEqual([]);
+  });
+
+  it("does not come back when it is removed during a refresh", async () => {
+    await keep();
+    server.use(
+      http.post("*/api/garmin/sync", async () => {
+        asked.push({ api_key: "", start: "", end: "" });
+        await localDb.meta.delete(GARMIN_KEY);
+        return HttpResponse.json({ nights: 0, hearts: 0 });
+      }),
+    );
+    expect(await refresh(localDb, NOW)).toBe("off");
+    expect(asked).toHaveLength(1);
+    expect(await readLink(localDb)).toBeNull();
+  });
+
+  it("is due at most once an hour, never with a refused or expired key", () => {
+    expect(isDue(null, NOW)).toBe(false);
+    expect(isDue(LINK, NOW)).toBe(true);
+    expect(isDue({ ...LINK, tried_at: "2026-03-20T11:30:00Z" }, NOW)).toBe(false);
+    expect(isDue({ ...LINK, tried_at: "2026-03-20T10:30:00Z" }, NOW)).toBe(true);
+    expect(isDue({ ...LINK, refused: true }, NOW)).toBe(false);
+    expect(isDue({ ...LINK, expires_on: "2026-03-19" }, NOW)).toBe(false);
+  });
+
+  it("erases the measures here and online, and keeps them when offline", async () => {
+    await keep();
+    await refresh(localDb, NOW);
+    server.use(http.delete("*/api/garmin/data", () => HttpResponse.error(), { once: true }));
+    await expect(eraseMeasures(localDb)).rejects.toThrow();
+    expect(await localDb.healthDays.count()).toBe(1);
+    await eraseMeasures(localDb);
+    expect((await localDb.healthDays.toArray()).filter((d) => d.deleted_at === null)).toEqual([]);
+  });
+});
+
+describe("Settings", () => {
+  it("is offered to the owner only", async () => {
+    renderApp("/settings");
+    expect(await screen.findByRole("button", { name: "Se déconnecter" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Montre Garmin" })).not.toBeInTheDocument();
+  });
+
+  it("says what is stored, connects, then lets the Athlete remove the key and erase", async () => {
+    backend.me = { can_invite: true };
+    const user = userEvent.setup();
+    renderApp("/settings");
+    const form = within(await screen.findByRole("form", { name: "Relier ma montre" }));
+    expect(form.getByText(/tu acceptes que ton sommeil/)).toBeInTheDocument();
+    await user.type(form.getByLabelText("Ta clé Garmin"), " a-garmin-key ");
+    refusal = { status: 400, code: "garmin_refused" };
+    await user.click(form.getByRole("button", { name: "Relier ma montre" }));
+    expect(await form.findByRole("alert")).toHaveTextContent("Garmin refuse cette clé");
+    refusal = null;
+    await user.selectOptions(form.getByLabelText("Durée choisie chez Garmin"), "30 jours");
+    await user.click(form.getByRole("button", { name: "Relier ma montre" }));
+    expect(await screen.findByText("C'est à jour.")).toBeInTheDocument();
+    expect(asked.at(-1)!.api_key).toBe("a-garmin-key");
+    expect((await readLink(localDb))?.expires_on).toBe(addDays(localDate(new Date()), 30));
+    expect(screen.getByText(/Dernière mise à jour/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Retirer la clé" }));
+    expect(await screen.findByRole("form", { name: "Relier ma montre" })).toBeInTheDocument();
+    expect(await localDb.healthDays.count()).toBe(1);
+    await user.click(screen.getByRole("button", { name: "Effacer les données de la montre" }));
+    await user.click(screen.getByRole("button", { name: /Tout effacer/ }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /effacer/i })).not.toBeInTheDocument());
+  });
+
+  it("asks for a new key when Garmin refuses the old one", async () => {
+    backend.me = { can_invite: true };
+    await keep({ refused: true });
+    renderApp("/settings");
+    expect(await screen.findByText(/Garmin refuse cette clé/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Changer de clé" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mettre à jour maintenant" })).not.toBeInTheDocument();
+  });
+});
+
+describe("the measures in the app", () => {
+  it("asks for news when the app opens with a link, and shows last night", async () => {
+    await keep({ expires_on: "2999-01-01" });
+    renderApp("/workout");
+    const line = await screen.findByRole("link", { name: /Cette nuit/ });
+    expect(line).toHaveTextContent("7 h 12 de sommeil · score 81 · 52 bpm au repos");
+    expect(line).toHaveAttribute("href", "/progress?part=health");
+  });
+
+  it("does not show an older night as last night", async () => {
+    await localDb.healthDays.put(day(addDays(localDate(new Date()), -1)));
+    renderApp("/workout");
+    expect(await screen.findByText("Aucune pesée enregistrée.")).toBeInTheDocument();
+    expect(screen.queryByText("Cette nuit")).not.toBeInTheDocument();
+  });
+
+  it("adds a part to Progress, only with a watch", async () => {
+    const { unmount } = renderApp("/progress?part=health");
+    expect(await screen.findByRole("button", { name: "Force", pressed: true })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Forme" })).not.toBeInTheDocument();
+    unmount();
+    const today = localDate(new Date());
+    await localDb.healthDays.bulkPut([day(today), day(addDays(today, -1), { sleep_s: 6 * 3600, sleep_score: null, body_battery: null })]);
+    renderApp("/progress?part=health");
+    const sleep = within(await screen.findByRole("region", { name: "Sommeil" }));
+    expect(sleep.getByText("6 h 36")).toBeInTheDocument();
+    expect(sleep.getByRole("img", { name: /6 h 36 en moyenne sur 2 jours/ })).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Score de sommeil" })).getAllByText("81/100")).not.toHaveLength(0);
+  });
+
+  it("shows the heart rate on a finished Workout, with the night before", async () => {
+    const started = new Date();
+    started.setHours(0, 5, 0, 0);
+    const workout = await startWorkout(localDb, started);
+    await finishWorkout(localDb, workout.id, new Date(started.getTime() + 3_600_000));
+    await localDb.healthDays.put(day(localDate(started)));
+    await localDb.workoutHearts.put({
+      ...day("x"),
+      id: "h1",
+      workout_id: workout.id,
+      avg_bpm: 118,
+      max_bpm: 156,
+      samples: [[0, 90], [1800, 156], [3600, 108]],
+    } as never);
+    renderApp(`/workout/${workout.id}`);
+    const card = within(await screen.findByRole("region", { name: "Côté montre" }));
+    expect(card.getByText("118 bpm")).toBeInTheDocument();
+    expect(card.getByText("156 bpm")).toBeInTheDocument();
+    expect(card.getByRole("img", { name: /118 bpm en moyenne, 156 au maximum/ })).toBeInTheDocument();
+    expect(card.getByText(/7 h 12 de sommeil/)).toBeInTheDocument();
+  });
+});

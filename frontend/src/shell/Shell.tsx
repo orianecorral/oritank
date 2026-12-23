@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigationType } from "react-router";
 import { GuestBanner } from "../auth/GuestBanner";
 import { useCatalogSync } from "../catalog/useCatalog";
+import { GarminRunner } from "../health/hooks";
 import { Tour } from "../tour/Tour";
 import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
@@ -87,6 +88,7 @@ export function Shell() {
       <SyncRunner />
       <CatalogSyncRunner />
       <VideoQueueRunner />
+      <GarminRunner />
       {page}
     </>
   );
