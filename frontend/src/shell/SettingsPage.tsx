@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { type AthleteSettings, useSaveSettings, useSettings } from "../auth/settings";
 import { LANGUAGES, setLanguage } from "../i18n";
 import { storageStatus } from "../storage/persist";
@@ -13,6 +14,7 @@ import { localDb } from "../db/local";
 import { ExportButton } from "../exports/ExportButton";
 import { MusicSetting } from "../music/MusicSetting";
 import { VoiceSetting } from "../voice/VoiceSetting";
+import { tourPath } from "../tour/steps";
 import { outboxStatus } from "../sync/outbox";
 import { syncNow } from "../sync/sync";
 
@@ -98,6 +100,9 @@ export function SettingsPage() {
       ) : (
         <p className="text-muted">{t("common.loading")}</p>
       )}
+      <Link to={tourPath(0)} className="btn-secondary">
+        {t("tour.replay")}
+      </Link>
       {!guest && <ChangePassword email={me.data?.email ?? ""} />}
       {me.data?.can_invite && <Invitations />}
       <div className="flex flex-col gap-2">

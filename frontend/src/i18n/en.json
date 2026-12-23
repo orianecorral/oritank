@@ -1236,5 +1236,45 @@
     "workouts_other": "{{count}} workouts",
     "sets_one": "{{count}} set",
     "sets_other": "{{count}} sets"
+  },
+  "tour": {
+    "leave": "Leave the tour",
+    "previous": "Back",
+    "next": "Next",
+    "finish": "Let's go",
+    "start": "Take the tour (1 min)",
+    "replay": "Take the guided tour again",
+    "welcome": {
+      "title": "Welcome",
+      "text": "Take a look around, then pick a program or start a free workout.",
+      "guest": "This demo is already filled in: the tour shows you where things are.",
+      "program": "Pick a program",
+      "dismiss": "No thanks"
+    },
+    "workout": {
+      "title": "Workout",
+      "text": "What you do today. If you follow a program, your week and today's session are here. Otherwise, tap “Free workout”."
+    },
+    "gym": {
+      "title": "Gym mode",
+      "text": "During a workout, tap “Gym mode”: one set at a time, in large type, and the rest starts by itself after each set."
+    },
+    "program": {
+      "title": "Program",
+      "text": "Your weeks ahead. Create your program or import an Excel file, then put the sessions on your days."
+    },
+    "history": {
+      "title": "History",
+      "text": "Your past workouts, month by month. Tap a red day to show it, or search for an exercise."
+    },
+    "offline": {
+      "title": "Even with no network",
+      "text": "Everything is saved on your phone first, then sent online when the network is back. You can take this tour again from the settings."
+    },
+    "count": "{{n}} of {{total}}",
+    "progress": {
+      "title": "Progress",
+      "text": "Your records, estimated maxes, volume and bodyweight. It all fills in from the workouts you log."
+    }
   }
 }
