@@ -1147,5 +1147,51 @@
       "network": "La dictée a besoin d'internet. Note la série avec les boutons.",
       "failed": "La dictée n'a pas marché. Note la série avec les boutons."
     }
+  },
+  "music": {
+    "title": "Ta musique",
+    "nothing": "Rien en lecture",
+    "choose": "Choisir une playlist",
+    "play": "Lecture",
+    "pause": "Pause",
+    "next": "Titre suivant",
+    "previous": "Titre précédent",
+    "on": "Sur {{device}}",
+    "open": "Ouvrir Spotify",
+    "playlists": "Tes playlists",
+    "playList": "Lancer {{name}}",
+    "intro": "Connecte Spotify pour voir le titre en cours, mettre en pause, passer au suivant et lancer une playlist sans quitter ta série. Il faut Spotify Premium, et l'appli Spotify ouverte sur ton téléphone.",
+    "privacy": "oritank n'envoie à Spotify que ces commandes, jamais tes séances. La connexion reste sur ce téléphone et tu peux la couper dans les réglages.",
+    "connect": "Connecter Spotify",
+    "disconnect": "Déconnecter Spotify",
+    "setting": "Musique en mode salle",
+    "connecting": "Connexion à Spotify…",
+    "back": "Revenir",
+    "refused": "Tu n'as pas donné l'accès : rien n'a été connecté.",
+    "connectOffline": "Pas de réseau pour finir la connexion. Reviens en arrière et recommence plus tard.",
+    "connectFailed": "La connexion à Spotify n'a pas marché. Reviens en arrière et recommence.",
+    "state": {
+      "off": "Spotify n'est pas connecté.",
+      "on": "Spotify est connecté sur ce téléphone.",
+      "expired": "Spotify demande de te reconnecter."
+    },
+    "problem": {
+      "offline": "Sans réseau",
+      "expired": "Reconnecter Spotify",
+      "noDevice": "Ouvre d'abord Spotify",
+      "premium": "Spotify Premium requis",
+      "notAllowed": "Compte non autorisé",
+      "busy": "Spotify demande d'attendre",
+      "failed": "Spotify n'a pas répondu"
+    },
+    "help": {
+      "offline": "Les boutons ont besoin du réseau. Ta musique téléchargée continue dans l'appli Spotify, et ta séance s'enregistre comme d'habitude.",
+      "expired": "Spotify demande de te reconnecter de temps en temps, au moins tous les six mois.",
+      "noDevice": "Spotify dort. Ouvre-le sur ton téléphone, lance un titre, puis reviens ici.",
+      "premium": "Spotify ne laisse piloter la musique qu'avec un compte Premium.",
+      "notAllowed": "Ce compte Spotify n'est pas dans la liste des personnes autorisées. Demande à la personne qui gère oritank de t'ajouter.",
+      "busy": "Trop de demandes d'un coup. Les boutons reviennent tout seuls un peu plus tard.",
+      "failed": "Réessaie dans un instant, ou passe par l'appli Spotify."
+    }
   }
 }

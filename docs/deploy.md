@@ -35,6 +35,15 @@ Add these in Vercel for **Production** only, then redeploy:
 
 Any SMTP provider works. Until they are set, "Mot de passe oublié ?" says that e-mail isn't configured.
 
+## Music in Gym Mode (Spotify)
+
+Optional, and absent from the app until it is set. In the [Spotify dashboard](https://developer.spotify.com/dashboard)
+(its owner needs Premium), create an app with the **Web API** and the redirect URI
+`https://<the app's address>/spotify`. Its **Client ID** is public and goes in `VITE_SPOTIFY_CLIENT_ID`, read when
+the frontend is built: in `frontend/.env.production` or in Vercel. The Client Secret is not used: never store it.
+
+Under **User Management**, add each person who may use it, five at most. Everybody signs in again every six months.
+
 ## Later changes
 
 - A merge to `main` deploys by itself, **migrations and Exercise Catalog included**: the API's build runs

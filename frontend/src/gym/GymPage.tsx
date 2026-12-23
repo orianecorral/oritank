@@ -14,6 +14,7 @@ import * as repo from "../workouts/repo";
 import type { WorkoutSet } from "../workouts/types";
 import { useWakeLock } from "../workouts/useWakeLock";
 import { Elapsed } from "../workouts/WorkoutClock";
+import { MusicButton, MusicStrip } from "../music/GymMusic";
 import { useVoice } from "../voice/useVoice";
 import { DEFAULT_PLATES, type PlateSet } from "./plates";
 import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, restKey, restSeconds } from "./rest";
@@ -200,6 +201,7 @@ function Gym({ view }: { view: WorkoutView }) {
         {t("gym.close")}
       </button>
       <Elapsed since={workout.started_at} className="text-2xl" />
+      <MusicButton />
       <button type="button" className="min-h-12 px-3 text-sm font-semibold" onClick={() => setListing(true)}>
         {t("gym.list")}
       </button>
@@ -282,6 +284,7 @@ function Gym({ view }: { view: WorkoutView }) {
       onTouchEnd={swiped}
     >
       {bar}
+      <MusicStrip />
       {body}
       {!resting && rest.ready && step && (
         <footer className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-border bg-bg px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">

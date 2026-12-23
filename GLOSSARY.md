@@ -115,6 +115,10 @@ _Avoid_: Focus mode, player
 Saying a set in **Gym Mode** instead of typing it: load, reps, RPE, and "done". The phone's own recogniser turns the voice into text, only after the **Athlete** agrees on that phone. What is not understood is never guessed.
 _Avoid_: Voice assistant, voice command
 
+**Music**:
+Remote control, in **Gym Mode**, of the Spotify app the **Athlete** already uses: current title, pause, next, playlists. The link to Spotify stays on the phone and is never synced; no training data goes to Spotify.
+_Avoid_: Player, Now playing
+
 **Rest**:
 The countdown between two sets in **Gym Mode**. Its length is the **Athlete**'s own per **Exercise**, kept on the phone and never synced. A Superset rests after the round, not inside it.
 _Avoid_: Pause, break

@@ -69,7 +69,7 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
             <time
               role="timer"
               aria-label={t("gym.rest.left")}
-              className={`figure block text-center text-[8.5rem] leading-[0.85] ${over ? "gym-over" : ""}`}
+              className={`figure block text-center text-[8.5rem] leading-[0.85] [@media(max-height:700px)]:text-[6rem] ${over ? "gym-over" : ""}`}
             >
               {over ? `+${formatClock(-left)}` : formatClock(left + 999)}
             </time>
