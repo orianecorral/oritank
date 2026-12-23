@@ -4,6 +4,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 import oritank.catalog.models  # noqa: F401  (registers the catalog tables)
+import oritank.health.models  # noqa: F401
 import oritank.programs.models  # noqa: F401
 import oritank.videos.models  # noqa: F401
 import oritank.workouts.models  # noqa: F401
@@ -13,6 +14,7 @@ from oritank.api import (
     catalog,
     exercises,
     exports,
+    garmin,
     hevy_import,
     invitations,
     logging,
@@ -47,6 +49,7 @@ def create_app() -> FastAPI:
     api.include_router(program_import.router)
     api.include_router(exports.router)  # before programs: /programs/template is no row id
     api.include_router(programs.router)
+    api.include_router(garmin.router)
     api.include_router(videos.router)
 
     @api.get("/health")

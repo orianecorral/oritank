@@ -154,6 +154,7 @@ describe("useMe", () => {
       { key: ME_META_KEY, value: ME },
       { key: "catalog", value: { etag: "x" } },
       { key: "device", value: "phone" },
+      { key: "garmin:link", value: { key: "a-key" } },
       { key: "syncCursor", value: "s.9" },
       { key: "lastSyncAt", value: "2026-03-02T18:00:00.000Z" },
     ]);
@@ -169,6 +170,8 @@ describe("useMe", () => {
       localDb.programWeeks,
       localDb.programSessions,
       localDb.dayEntries,
+      localDb.healthDays,
+      localDb.workoutHearts,
       localDb.prescriptions,
       localDb.referenceMaxes,
       localDb.attemptPlans,

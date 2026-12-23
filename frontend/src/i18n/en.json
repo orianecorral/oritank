@@ -947,7 +947,8 @@
     "part": {
       "strength": "Strength",
       "volume": "Volume",
-      "bodyweight": "Weight"
+      "bodyweight": "Weight",
+      "health": "Recovery"
     }
   },
   "hevy": {
@@ -1275,6 +1276,65 @@
     "progress": {
       "title": "Progress",
       "text": "Your records, estimated maxes, volume and bodyweight. It all fills in from the workouts you log."
+    }
+  },
+  "health": {
+    "duration": "{{h}} h {{min}}",
+    "slept": "{{time}} of sleep",
+    "score": "score {{n}}",
+    "resting": "{{n}} bpm at rest",
+    "bpm": "{{n}} bpm",
+    "lastNight": "Last night",
+    "nightBefore": "The night before:",
+    "watch": "From the watch",
+    "avg": "Heart, average",
+    "max": "Heart, highest",
+    "heartChart": "Heart rate during the workout: {{avg}} bpm on average, {{max}} at most",
+    "average": "on average",
+    "none": "Nothing measured over this period.",
+    "chart": "{{name}}: {{average}} on average over {{count}} days",
+    "measure": {
+      "sleep_s": "Sleep",
+      "sleep_score": "Sleep score",
+      "resting_bpm": "Resting heart rate",
+      "body_battery": "Body Battery, highest"
+    },
+    "unit": {
+      "sleep_score": "{{n}}/100",
+      "resting_bpm": "{{n}} bpm",
+      "body_battery": "{{n}}/100"
+    }
+  },
+  "garmin": {
+    "title": "Garmin watch",
+    "pitch": "Your sleep and heart rate next to your workouts, without starting an activity on the watch.",
+    "done": "Last update: {{at}}",
+    "first": "First update under way: up to 12 weeks.",
+    "expires": "Your key works until {{date}}.",
+    "expired": "Your key has expired. Create another one at Garmin.",
+    "replace": "Change key",
+    "update": "Update now",
+    "updating": "Updating…",
+    "disconnect": "Remove the key",
+    "erase": "Erase the watch data",
+    "confirmErase": "Erase everything, here and online?",
+    "eraseFailed": "Nothing was erased online. Try again with a connection.",
+    "step1": "Open the Garmin Connect key page",
+    "step2": "Create a key, choose how long it lasts and copy it: Garmin shows it only once.",
+    "step3": "Paste it here.",
+    "key": "Your Garmin key",
+    "lifetime": "How long you chose at Garmin",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "privacy": "By connecting your watch, you agree that your sleep, heart rate and Body Battery are saved in your oritank account, online and on your devices. Your key stays on this phone: the server uses it for each update and does not keep it. None of your training goes to Garmin.",
+    "offline": "You need a connection to link the watch.",
+    "connect": "Connect my watch",
+    "connecting": "Checking with Garmin…",
+    "result": {
+      "done": "Up to date.",
+      "refused": "Garmin refuses this key. Check it or create another one.",
+      "busy": "Garmin is busy. Try again in a few minutes.",
+      "failed": "Garmin did not answer. Try again later."
     }
   }
 }

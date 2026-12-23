@@ -1,6 +1,8 @@
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { HealthPart } from "../health/HealthPart";
+import { useHealthDays } from "../health/hooks";
 import { useCatalog } from "../catalog/useCatalog";
 import { formatNumber } from "../workouts/format";
 import { useExerciseLookup } from "../workouts/hooks";
@@ -42,15 +44,18 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const PARTS = ["strength", "volume", "bodyweight"] as const;
+const PARTS = ["strength", "volume", "bodyweight", "health"] as const;
 
-/** The Progress tab, one part at a time: Competition Lifts and the Total, weekly hard sets per Tag, or bodyweight. */
+/** The Progress tab, one part at a time: Competition Lifts and the Total, weekly hard sets per Tag, bodyweight, or what the watch measured. */
 export function ProgressTab() {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const [range, setRange] = useState<Range>(DEFAULT_RANGE);
   const [params, setParams] = useSearchParams();
-  const part = PARTS.find((p) => p === params.get("part")) ?? "strength";
+  const health = useHealthDays().data;
+  // No watch, no tab for it.
+  const parts = PARTS.filter((p) => p !== "health" || (health && health.length > 0));
+  const part = parts.find((p) => p === params.get("part")) ?? "strength";
   const progress = useProgress();
   const catalog = useCatalog();
   const lookup = useExerciseLookup();
@@ -80,8 +85,8 @@ export function ProgressTab() {
     <section className="flex flex-col gap-4 pt-2">
       <PageTitle>{t("nav.progress")}</PageTitle>
       <div className="flex flex-col gap-2">
-        <div role="group" aria-label={t("progress.parts")} className="grid grid-cols-3 border border-border">
-          {PARTS.map((p) => (
+        <div role="group" aria-label={t("progress.parts")} className="grid auto-cols-fr grid-flow-col border border-border">
+          {parts.map((p) => (
             <button
               key={p}
               type="button"
@@ -99,6 +104,7 @@ export function ProgressTab() {
       {part === "strength" && strength(view)}
       {part === "volume" && volume(view)}
       {part === "bodyweight" && bodyweight(view)}
+      {part === "health" && health && <HealthPart days={health} start={rangeStart(range, new Date())} />}
     </section>
   );
 

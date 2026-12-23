@@ -177,6 +177,14 @@ _Avoid_: Bad set, invalid set
 How the **Athlete**'s logged performance changes over time: PRs and estimated maxes per **Exercise**.
 _Avoid_: Prog, gains
 
+**Health Day**:
+What the **Athlete**'s watch measured on one date: the night that ended that morning, resting heart rate and Body Battery. It is shown as it is, never turned into advice.
+_Avoid_: Recovery score, readiness
+
+**Workout Heart Rate**:
+The heart rate during a **Workout**, cut out of the watch's all-day record between the Workout's start and end. No activity needs to be started on the watch.
+_Avoid_: Cardio, activity
+
 ### Judging
 
 **Competition Lift**:

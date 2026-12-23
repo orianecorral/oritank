@@ -22,6 +22,9 @@ export const SYNCED = [
   // Lift Videos (#40): a clip after its file and its set. The bytes go through the upload queue.
   { store: "videoFiles", server: "video_files", path: "/video-files" },
   { store: "liftVideos", server: "lift_videos", path: "/lift-videos" },
+  // The watch's data: only the server writes it, so it is pulled and never sent.
+  { store: "healthDays", server: "health_days", path: "/health-days" },
+  { store: "workoutHearts", server: "workout_hearts", path: "/workout-hearts" },
 ] as const;
 
 export type SyncedTable = (typeof SYNCED)[number];

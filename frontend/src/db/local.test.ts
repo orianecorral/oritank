@@ -214,7 +214,23 @@ describe("version 9", () => {
     // No `planned_on: null` made up: sent to the server, it would erase another device's day.
     expect(await db.programSessions.get("s1")).toEqual({ id: "s1", week_id: "w1" });
     expect(await db.dayEntries.count()).toBe(0);
-    expect(SCHEMA_VERSION).toBe(10);
+    db.close();
+  });
+
+  it("makes room for the watch's data, keeps the rest and pulls from the start again", async () => {
+    const name = `health-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(10).stores({ meta: "key", workouts: "id, started_at, session_id, program_id" });
+    await old.table("meta").put({ key: "syncCursor", value: "past" });
+    await old.table("workouts").put({ id: "w1", started_at: "2026-03-02T18:00:00Z" });
+    old.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.meta.get("syncCursor")).toBeUndefined();
+    expect(await db.workouts.get("w1")).toEqual({ id: "w1", started_at: "2026-03-02T18:00:00Z" });
+    expect(await db.healthDays.count()).toBe(0);
+    expect(await db.workoutHearts.count()).toBe(0);
+    expect(SCHEMA_VERSION).toBe(11);
     db.close();
   });
 });

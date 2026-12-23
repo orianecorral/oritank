@@ -5,6 +5,7 @@ look like the app in use: two months of Workouts, then a four-week Program in it
 with one Session missed and one planned today.
 """
 
+import math
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
@@ -15,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from oritank.catalog.models import Exercise
+from oritank.health.models import HealthDay, WorkoutHeart
 from oritank.models import Athlete
 from oritank.programs.models import (
     AttemptPlan,
@@ -47,6 +49,7 @@ ATTEMPTS = {
     SQUAT: (127.5, 135.0, 142.5),
 }
 HISTORY_WEEKS = 8
+WATCH_DAYS = 70
 
 
 @dataclass(frozen=True)
@@ -147,11 +150,42 @@ class _Builder:
 
     def workout(self, day: date, session: ProgramSession | None = None) -> Workout:
         started = datetime.combine(day, time(18), self.tz).astimezone(UTC)
-        return self.add(
+        workout = self.add(
             Workout,
             started_at=started,
             finished_at=started + timedelta(minutes=70),
             session_id=session.id if session else None,
+        )
+        # A set every four minutes: the heart rate climbs, then comes down during the rest.
+        samples = [
+            [s, round(92 + s / 150 + 22 * abs(math.sin(s / 240 * math.pi / 2 + day.day)))]
+            for s in range(0, 70 * 60, 120)
+        ]
+        rates = [bpm for _, bpm in samples]
+        self.add(
+            WorkoutHeart,
+            workout_id=workout.id,
+            avg_bpm=round(sum(rates) / len(rates)),
+            max_bpm=max(rates),
+            samples=samples,
+        )
+        return workout
+
+    def night(self, day: date, days_ago: int) -> None:
+        """An ordinary sleeper: seven hours or so, with a short night now and then."""
+        wave = math.sin(days_ago * 1.7) + math.sin(days_ago * 0.45)
+        slept = round(7.2 * 3600 + wave * 2400)
+        self.add(
+            HealthDay,
+            day=day,
+            sleep_s=slept,
+            deep_s=round(slept * 0.17),
+            rem_s=round(slept * 0.21),
+            light_s=slept - round(slept * 0.17) - round(slept * 0.21),
+            awake_s=900,
+            sleep_score=round(76 + wave * 8),
+            resting_bpm=round(54 - wave * 2 + days_ago / 35),
+            body_battery=round(78 + wave * 9),
         )
 
     def block(
@@ -208,6 +242,8 @@ def fill(db: Session, athlete: Athlete, now: datetime) -> None:
             measured_on=today - timedelta(weeks=weeks_ago),
             bodyweight_kg=BODYWEIGHT + (weeks_ago % 3) * 0.3,
         )
+    for days_ago in range(WATCH_DAYS):
+        b.night(today - timedelta(days=days_ago), days_ago)
     for exercise, cue in text["cues"].items():
         if exercise in known:
             b.add(ExerciseNote, exercise_id=exercise, text=cue)

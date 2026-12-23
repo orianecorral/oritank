@@ -44,6 +44,16 @@ the frontend is built: in `frontend/.env.production` or in Vercel. The Client Se
 
 Under **User Management**, add each person who may use it, five at most. Everybody signs in again every six months.
 
+## Watch data (Garmin)
+
+Nothing to set up on the server. The owner creates a [personal key](https://connect.garmin.com/app/settings/personalApiToken)
+in Garmin Connect and pastes it in the app's Settings. The key stays on that phone, which sends it with each refresh;
+the server uses it without storing it. Garmin gives these keys for personal use only, so **only the owner sees this
+setting**. A key lasts a year at most, and creating one replaces the one before.
+
+What comes back (sleep, resting heart rate, Body Battery, heart rate during Workouts) is stored in the database like
+the training. Settings can erase it everywhere.
+
 ## Later changes
 
 - A merge to `main` deploys by itself, **migrations and Exercise Catalog included**: the API's build runs

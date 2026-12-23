@@ -7,6 +7,7 @@ import { isCompetition } from "../competitions/logic";
 import { federationName } from "../competitions/rulesets";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
+import { HeartCard } from "../health/HeartCard";
 import { WorkoutSummary } from "../progress/WorkoutSummary";
 import { useTargets } from "../programs/hooks";
 import { repsText } from "../programs/logic";
@@ -220,6 +221,7 @@ export function WorkoutPage() {
       )}
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
+      {workout.finished_at !== null && <HeartCard workout={workout} />}
 
       {competition ? (
         <CompetitionLifts

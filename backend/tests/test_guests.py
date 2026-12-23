@@ -65,6 +65,9 @@ def test_a_guest_gets_their_own_training(app, db, catalog):
     assert len(rows["program_sessions"]) == 16
     for name in ("workouts", "workout_sets", "weigh_ins", "reference_maxes", "exercise_notes"):
         assert rows[name], name
+    assert len(rows["workout_hearts"]) == len(rows["workouts"])
+    for night in rows["health_days"]:
+        assert 5 * 3600 < night["sleep_s"] < 9 * 3600 and 40 < night["sleep_score"] <= 100
 
 
 def test_two_guests_share_nothing(app, db, catalog):
