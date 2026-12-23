@@ -520,8 +520,9 @@ class _Reader:
     def coach_sheet(self, title, rows) -> None:
         """Weeks, Sessions and rows are told apart by their text. Anything around the tables
         (bests, the weekly questions) is flagged once per stretch of rows."""
-        week_title = title
+        week_title: str | None = title
         week: DraftWeek | None = None
+        last_session = 0
         session: DraftSession | None = None
         columns: dict[str, int] = {}
         names: dict[str, str] = {}
@@ -546,15 +547,17 @@ class _Reader:
                     close_stretch()
                     week_title, week, session, columns = found, None, None, {}
                     continue
-            starts, name = next(
-                (s for s in map(coach_sheet.session_title, texts) if s[0]), (False, None)
-            )
-            if starts:
+            if starts := next(filter(None, map(coach_sheet.session_title, texts)), None):
+                place_in_week, name = starts
                 close_stretch()
+                # Back to "Séance 1" with no title above: the coach copied a Week and went on.
+                if week is not None and place_in_week == 1 and last_session > 1:
+                    week, week_title = None, None
+                last_session = place_in_week
                 if week is None:
                     place = len(self.weeks) + 1
                     week = self.weeks[place] = DraftWeek(place)
-                    written = coach_sheet.phase(week_title, place)
+                    written = week_title and coach_sheet.phase(week_title, place)
                     if written:
                         self.phases[place] = written
                 session = DraftSession(name[:80] if name else None, None)

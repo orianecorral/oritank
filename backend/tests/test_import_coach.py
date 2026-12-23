@@ -139,3 +139,34 @@ def test_a_row_with_sets_but_no_exercise_is_flagged():
     )
     assert [i.code for i in draft.issues] == ["missing_exercise"]
     assert draft.weeks[0].sessions[0].rows == []
+
+
+@pytest.mark.parametrize(
+    "title",
+    ["BLOC 1 Semaine 3", "Semaine 3 - DELOAD", "SEMAINE N°3", "BLOC 1 - Semaine 3 (deload)"],
+)
+def test_a_week_still_being_written_is_read_however_it_is_titled(title):
+    squat = [None, "SQ", None, "SQUAT", 3.0, 5.0]
+    draft = block(
+        [None, "BLOC 1 - Semaine 1"],
+        *session("Séance 1", squat),
+        *session("Séance 2", squat),
+        [None, title],
+        *session("Séance 1", squat, [None, "SQ"]),
+        *session("Séance 2"),
+    )
+    assert [[len(s.rows) for s in w.sessions] for w in draft.weeks] == [[1, 1], [1, 0]]
+
+
+def test_a_week_without_its_title_is_not_added_to_the_one_before():
+    squat = [None, "SQ", None, "SQUAT", 3.0, 5.0]
+    draft = block(
+        [None, "BLOC 1 - TRANSITION"],
+        *session("Séance 1", squat),
+        *session("Séance 2", squat),
+        *session("Séance 1", squat),
+    )
+    assert [(w.number, w.phase, len(w.sessions)) for w in draft.weeks] == [
+        (1, "TRANSITION", 2),
+        (2, None, 1),
+    ]

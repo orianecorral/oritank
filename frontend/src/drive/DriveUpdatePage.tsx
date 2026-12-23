@@ -44,7 +44,7 @@ export function DriveUpdatePage() {
         <h1 className="title">{t("drive.title")}</h1>
         <p role="status">{outcome?.taken ? t("drive.taken", { count: outcome.taken }) : t(outcome ? "drive.ignored" : "drive.upToDate")}</p>
         {outcome?.toPlace && (
-          <Link to="/program?view=plan" className="btn-secondary">
+          <Link to="/program" className="btn-secondary">
             {t("drive.place")}
           </Link>
         )}

@@ -10,7 +10,7 @@ import { localDate } from "../workouts/logic";
 import { finishWorkout } from "../workouts/repo";
 import { addDays, mondayOf, weekdayOf } from "./logic";
 import * as repo from "./repo";
-import { longDay } from "./text";
+import { longDay, shortDay } from "./text";
 
 const KINDS = new Map(CATALOG.map((e) => [e.id, e]));
 const TODAY = localDate(new Date());
@@ -105,6 +105,43 @@ describe("putting a Program on the calendar", () => {
     await user.click(await screen.findByRole("button", { name: "Retirer toutes les dates" }));
     expect(await screen.findByRole("link", { name: "Mettre sur le calendrier" })).toBeInTheDocument();
     expect(await Promise.all(ids.map(plannedOn))).toEqual([null, null, null, null]);
+  });
+});
+
+describe("a Week that came after the calendar was made", () => {
+  it("shows its Sessions, offers the usual days, places them and undoes it", async () => {
+    const user = userEvent.setup();
+    const { ids } = await program();
+    await plan(ids, [day(0), day(3), null, null]);
+    renderApp("/program");
+    const card = within(await screen.findByRole("region", { name: "2 nouvelles séances sans jour" }));
+    expect(card.getByRole("heading", { name: "Semaine 2" })).toBeInTheDocument();
+    expect(card.getByRole("link", { name: /Squat B/ })).toHaveTextContent(shortDay(day(7), "fr"));
+    expect(card.getByRole("link", { name: /Curls B/ })).toHaveTextContent(shortDay(day(10), "fr"));
+    expect(await Promise.all(ids.map(plannedOn))).toEqual([day(0), day(3), null, null]);
+
+    await user.click(card.getByRole("button", { name: "Placer sur ces jours" }));
+    expect(await screen.findByText("2 séances placées.")).toBeInTheDocument();
+    expect(await Promise.all(ids.map(plannedOn))).toEqual([day(0), day(3), day(7), day(10)]);
+    expect(await screen.findByRole("button", { name: `Squat B, prévue, ${longDay(day(7), "fr")}` })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /sans jour/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Annuler" }));
+    await waitFor(async () => expect(await Promise.all(ids.map(plannedOn))).toEqual([day(0), day(3), null, null]));
+  });
+
+  it("says the Program goes on once every dated Session is behind", async () => {
+    const { ids } = await program();
+    await plan(ids, [addDays(TODAY, -9), addDays(TODAY, -8), null, null]);
+    renderApp("/workout");
+    expect(await screen.findByRole("link", { name: "2 nouvelles séances sans jour" })).toHaveAttribute("href", "/program");
+  });
+
+  it("leaves out a Session skipped on the way", async () => {
+    const { ids } = await program();
+    await plan(ids, [null, day(0), day(3), day(4)]);
+    renderApp("/program");
+    expect(await screen.findByText("1 séance sans date")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /sans jour/ })).not.toBeInTheDocument();
   });
 });
 

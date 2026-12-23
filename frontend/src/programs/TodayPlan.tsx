@@ -70,6 +70,8 @@ function ByDay({ view, calendar }: { view: ProgramView; calendar: Calendar }) {
   const items = itemsOn(day);
   const title = day === today ? t("today.today") : longDay(day, lang);
   const next = view.next;
+  /** The last Session has no day yet: the Program goes on. */
+  const waiting = calendar.undated.includes(view.sessions.at(-1) as PlacedSession);
   const cells = Array.from({ length: 7 }, (_, i) => addDays(mondayOf(today), i)).map((d): Cell => {
     const names = itemsOn(d).map(titleOf);
     return {
@@ -98,7 +100,13 @@ function ByDay({ view, calendar }: { view: ProgramView; calendar: Calendar }) {
           <p className="title">{t("today.rest")}</p>
         </div>
       )}
-      {!next && <p className="text-muted">{t("program.finished")}</p>}
+      {!next && !waiting && <p className="text-muted">{t("program.finished")}</p>}
+      {!next && waiting && (
+        <Link to="/program" className="panel flex items-center justify-between gap-3 border-l-4 border-l-hot p-4">
+          <span className="font-semibold">{t("calendar.toPlace.title", { count: calendar.undated.length })}</span>
+          <RowArrow />
+        </Link>
+      )}
       {next?.session.planned_on && next.session.planned_on > today && day === today && (
         <Link to={plannedPage(view, next)} className="flex items-center justify-between gap-3 border-b border-border py-3">
           <span className="min-w-0">

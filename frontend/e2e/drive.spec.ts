@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 test.skip(!process.env.E2E_EMAIL, "needs a running backend and E2E_EMAIL / E2E_PASSWORD");
 
 type Row = { exercise: string; sets: number; note: string | null };
-type Draft = { weeks: { sessions: { rows: Row[] }[] }[] };
+type Draft = { weeks: { number: number; phase: string | null; sessions: { rows: Row[] }[] }[] };
 
 test("follows a Google Drive file and takes its changes with the network off", async ({ page, context }) => {
   const shot = async (name: string) => {
@@ -32,6 +32,10 @@ test("follows a Google Drive file and takes its changes with the network off", a
   const row = draft.weeks.at(-1)!.sessions.at(-1)!.rows[0]!;
   row.sets += 1;
   row.note = "Pause en bas";
+  // And the beginning of a Week the Program does not have yet.
+  const late = structuredClone(draft.weeks.at(-1)!);
+  late.sessions = late.sessions.slice(0, 2);
+  draft.weeks.push({ ...late, number: late.number + 1, phase: "Suite" });
 
   await context.route("**/api/drive/config", (r) => r.fulfill({ json: { client_id: "client-1" } }));
   await context.route("**/api/drive/connect", (r) => r.fulfill({ json: { refresh_token: "invented" } }));
@@ -53,16 +57,24 @@ test("follows a Google Drive file and takes its changes with the network off", a
   await context.setOffline(true);
   await page.getByRole("link", { name: "Séance", exact: true }).tap();
   const news = page.getByRole("link", { name: /Ton programme a changé dans Drive/ });
-  await expect(news).toContainText("1 séance à regarder");
+  await expect(news).toContainText("3 séances à regarder");
   await shot("2-news");
   await news.tap();
   const card = page.getByRole("article");
-  await expect(card).toHaveCount(1);
-  await expect(card).toContainText("Pause en bas");
+  await expect(card).toHaveCount(3);
+  await expect(card.first()).toContainText("Pause en bas");
   await shot("3-review");
-  await page.getByRole("button", { name: "Mettre à jour 1 séance" }).tap();
-  await expect(page.getByText("1 séance mise à jour.")).toBeVisible();
+  await page.getByRole("button", { name: "Mettre à jour 3 séances" }).tap();
+  await expect(page.getByText("3 séances mises à jour.")).toBeVisible();
   await shot("4-done");
+  await page.getByRole("link", { name: "Donner un jour aux nouvelles séances" }).tap();
+  const waiting = page.getByRole("region", { name: "2 nouvelles séances sans jour" });
+  await expect(waiting.getByRole("heading")).toHaveCount(2);
+  await shot("5-new-week");
+  await waiting.getByRole("button", { name: "Placer sur ces jours" }).tap();
+  await expect(page.getByText("2 séances placées.")).toBeVisible();
+  await expect(waiting).toHaveCount(0);
+  await shot("6-placed");
   await context.setOffline(false);
 
   await expect
@@ -71,7 +83,7 @@ test("follows a Google Drive file and takes its changes with the network off", a
         const program = (await (await page.request.get(`/api/programs/${id}`)).json()) as {
           weeks: { sessions: { prescriptions: { sets: number; note: string | null }[] }[] }[];
         };
-        return program.weeks.at(-1)!.sessions.at(-1)!.prescriptions[0];
+        return program.weeks.at(-2)!.sessions.at(-1)!.prescriptions[0];
       },
       { timeout: 15_000 },
     )

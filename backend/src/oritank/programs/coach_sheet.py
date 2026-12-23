@@ -23,10 +23,14 @@ HEADERS = {
     "felt": {"rpe"},
     "notes": {"notes", "note"},
 }
-_BLOCK = re.compile(r"(?P<block>bloc\s*\d{1,2})\s*[-–—:]\s*(?P<week>.+)", re.IGNORECASE)
-_WEEK = re.compile(r"(?:semaine|week)\s*(\d{1,2})", re.IGNORECASE)
+_BLOCK = re.compile(
+    r"(?P<block>(?:bloc|block)\s*\d{1,2})(?:\s*[-–—:]\s*|\s+(?=semaine|week))(?P<week>.+)",
+    re.IGNORECASE,
+)
+_WEEK = re.compile(r"(?:semaine|week)\s*(?:n\s*°\s*)?(\d{1,2})", re.IGNORECASE)
+_NAMED_WEEK = re.compile(_WEEK.pattern + r"\s*[-–—:(]\s*(?P<name>.{1,40})", re.IGNORECASE)
 _SESSION = re.compile(
-    r"(?:s[ée]ance|session)\s*\d{1,2}(?:\s*[-–—:]\s*(?P<name>.+))?", re.IGNORECASE
+    r"(?:s[ée]ance|session)\s*(?P<number>\d{1,2})(?:\s*[-–—:]\s*(?P<name>.+))?", re.IGNORECASE
 )
 _DURATION = re.compile(r"\d+\s*(?:s|sec|secs|secondes?|min|minutes?|\"|'')", re.IGNORECASE)
 _NOTHING = frozenset({"-", "–", "—", "/"})
@@ -39,7 +43,8 @@ def is_header(columns: dict[str, int]) -> bool:
 
 def week_title(text: str) -> str | None:
     """``BLOC 1 - TRANSITION`` → the Week as written; None when the text is no Week title."""
-    return text if _BLOCK.fullmatch(text) or _WEEK.fullmatch(text) else None
+    patterns = (_BLOCK, _WEEK, _NAMED_WEEK)
+    return text if any(p.fullmatch(text) for p in patterns) else None
 
 
 def phase(title: str, number: int) -> str | None:
@@ -53,9 +58,10 @@ def phase(title: str, number: int) -> str | None:
     return None if int(numbered[1]) == number else title[:40]
 
 
-def session_title(text: str) -> tuple[bool, str | None]:
+def session_title(text: str) -> tuple[int, str | None] | None:
+    """The Session's number and name; None when the text is no Session title."""
     m = _SESSION.fullmatch(text)
-    return (True, m["name"]) if m else (False, None)
+    return (int(m["number"]), m["name"]) if m else None
 
 
 def blank(value) -> bool:
