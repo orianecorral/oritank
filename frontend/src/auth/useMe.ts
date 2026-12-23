@@ -5,6 +5,7 @@ import { type LocalDb, localDb } from "../db/local";
 import { clearDrafts } from "../notes/draft";
 import { REST_KEY, REST_LENGTHS_KEY } from "../gym/rest";
 import { MUSIC_KEY, MUSIC_PENDING_KEY } from "../music/session";
+import { TOUR_KEY } from "../tour/steps";
 import { VOICE_KEY } from "../voice/recogniser";
 import { CURSOR_META_KEY } from "../sync/pull";
 import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
@@ -135,7 +136,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
   await syncIdle(db);
   await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {
-    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY, REST_KEY, REST_LENGTHS_KEY, VOICE_KEY, MUSIC_KEY, MUSIC_PENDING_KEY]);
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY, REST_KEY, REST_LENGTHS_KEY, VOICE_KEY, TOUR_KEY, MUSIC_KEY, MUSIC_PENDING_KEY]);
     await Promise.all(owned.map((table) => table.clear()));
   });
 }

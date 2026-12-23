@@ -99,6 +99,10 @@ _Avoid_: User, profile
 Someone trying the app without an **Account** of their own. They get a private, throwaway one filled with invented training, erased after a day or as soon as they leave.
 _Avoid_: Demo user, anonymous
 
+**Guided Tour**:
+A walk through the real tabs with a card on each saying what it is for. Offered to a **Guest** and to an **Athlete** with no **Workout** yet, and always available in the settings. It logs and creates nothing.
+_Avoid_: Onboarding, tutorial
+
 **Invitation**:
 A link the owner of this oritank makes for one person, who creates their own **Account** with it, once. It shares nobody's training.
 _Avoid_: Sign-up code

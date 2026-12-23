@@ -1236,5 +1236,45 @@
     "workouts_other": "{{count}} séances",
     "sets_one": "{{count}} série",
     "sets_other": "{{count}} séries"
+  },
+  "tour": {
+    "leave": "Quitter la visite",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "finish": "C'est parti",
+    "start": "Faire la visite (1 min)",
+    "replay": "Revoir la visite guidée",
+    "welcome": {
+      "title": "Bienvenue",
+      "text": "Fais le tour de l'appli, puis choisis un programme ou lance une séance libre.",
+      "guest": "Cette démo est déjà remplie : la visite te montre où trouver quoi.",
+      "program": "Choisir un programme",
+      "dismiss": "Non merci"
+    },
+    "workout": {
+      "title": "Séance",
+      "text": "Ce que tu fais aujourd'hui. Si tu suis un programme, ta semaine et la séance du jour sont ici. Sinon, touche « Séance libre »."
+    },
+    "gym": {
+      "title": "Mode salle",
+      "text": "Pendant une séance, touche « Mode salle » : une série à la fois, en grand, et le repos se lance tout seul après chaque série."
+    },
+    "program": {
+      "title": "Programme",
+      "text": "Tes semaines à venir. Crée ton programme ou importe un fichier Excel, puis place les séances sur tes jours."
+    },
+    "history": {
+      "title": "Historique",
+      "text": "Tes séances passées, mois par mois. Touche un jour en rouge pour le voir, ou cherche un exercice."
+    },
+    "offline": {
+      "title": "Même sans réseau",
+      "text": "Tout s'enregistre d'abord sur ton téléphone, puis part en ligne quand le réseau revient. Tu peux revoir cette visite dans les réglages."
+    },
+    "count": "{{n}} sur {{total}}",
+    "progress": {
+      "title": "Progrès",
+      "text": "Tes records, tes maxis estimés, ton volume et ton poids. Tout se remplit avec les séances que tu notes."
+    }
   }
 }
