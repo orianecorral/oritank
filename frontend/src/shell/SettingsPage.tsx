@@ -117,6 +117,9 @@ export function SettingsPage() {
         <span className="font-medium">{t("settings.storage")}</span>
         <span className="text-muted">{t(STORAGE_KEYS[storage.data ?? "unknown"])}</span>
       </div>
+      <Link to="/privacy" className="text-sm text-accent underline">
+        {t("privacy.link")}
+      </Link>
       {unsynced > 0 ? (
         <div role="alert" className="flex flex-col gap-3 rounded-lg border border-danger p-3">
           <p className="text-sm">{t("settings.unsynced", { count: unsynced })}</p>

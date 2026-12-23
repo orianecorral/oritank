@@ -61,6 +61,7 @@ Optional, and absent from the app until it is set. In the [Google Cloud console]
 1. Create a project, then enable the **Google Drive API** and the **Google Picker API**.
 2. Under **Google Auth Platform**, choose the audience **External**, add the scope `.../auth/drive.file` only, and
    **publish the app** ("In production"): while it is in testing, Google signs everybody out after seven days.
+   Google first asks for a homepage (the app's address) and a privacy policy (the same address with `/privacy`).
 3. Create a client of type **Web application** with the redirect URI `https://<the app's address>/drive`.
 4. Set `ORITANK_GOOGLE_CLIENT_ID` and `ORITANK_GOOGLE_CLIENT_SECRET` in Vercel for the API, then redeploy. The secret
    goes nowhere else.
