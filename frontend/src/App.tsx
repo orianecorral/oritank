@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "./auth/LoginPage";
 import { ForgotPasswordPage } from "./auth/ForgotPasswordPage";
 import { JoinPage } from "./auth/JoinPage";
+import { DriveCallback } from "./drive/DriveCallback";
+import { DriveUpdatePage } from "./drive/DriveUpdatePage";
+import { DRIVE_CALLBACK } from "./drive/link";
 import { MusicCallback } from "./music/MusicCallback";
 import { MUSIC_CALLBACK } from "./music/session";
 import { RequireAuth } from "./auth/RequireAuth";
@@ -34,6 +37,7 @@ export function AppRoutes() {
       <Route path="/join" element={<JoinPage />} />
       <Route element={<RequireAuth />}>
         <Route path={MUSIC_CALLBACK} element={<MusicCallback />} />
+        <Route path={DRIVE_CALLBACK} element={<DriveCallback />} />
         <Route element={<Shell />}>
           <Route index element={<Navigate to="/workout" replace />} />
           <Route path="/workout" element={<WorkoutTab />} />
@@ -48,6 +52,7 @@ export function AppRoutes() {
           <Route path="/program/list" element={<ProgramListPage />} />
           <Route path="/program/import" element={<ProgramImportPage />} />
           <Route path="/program/:programId/edit" element={<ProgramEditor />} />
+          <Route path="/program/:programId/update" element={<DriveUpdatePage />} />
           <Route path="/program/:programId/sessions/:sessionId" element={<SessionPage />} />
           <Route path="/progress" element={<ProgressTab />} />
           <Route path="/exercises" element={<ExercisesPage />} />

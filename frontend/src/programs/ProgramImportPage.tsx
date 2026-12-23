@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../api/client";
 import { MatchReview, type Resolutions } from "../catalog/MatchReview";
 import { updateExercise } from "../catalog/personal";
 import { syncCatalog } from "../catalog/sync";
+import { DriveImport } from "../drive/DriveImport";
+import { draftToImport, follow } from "../drive/link";
 import { FilePicker } from "../lib/FilePicker";
 import { localDb } from "../db/local";
 import { useExerciseLookup } from "../workouts/hooks";
@@ -75,6 +77,13 @@ export function ProgramImportPage() {
   const [accepted, setAccepted] = useState(false);
   const [resolutions, setResolutions] = useState<Resolutions | null>(null);
 
+  // Back from Google with a file picked there: the Program made from it will follow that file.
+  const [params, setParams] = useSearchParams();
+  const fromDrive = params.get("from") === "drive";
+  useEffect(() => {
+    if (fromDrive) void draftToImport(localDb).then((found) => found && setDraft(found));
+  }, [fromDrive]);
+
   const upload = useMutation({
     mutationFn: uploadWorkbook,
     networkMode: "always",
@@ -94,7 +103,11 @@ export function ProgramImportPage() {
         await syncCatalog(localDb);
         await queryClient.invalidateQueries({ queryKey: ["catalog"] });
       }
-      return write(() => importProgram(localDb, draft, resolutions, new Date()));
+      return write(async () => {
+        const program = await importProgram(localDb, draft, resolutions, new Date());
+        if (fromDrive) await follow(localDb, program.id);
+        return program;
+      });
     },
     onSuccess: (program) => navigate(`/program/${program.id}/edit`),
   });
@@ -103,6 +116,7 @@ export function ProgramImportPage() {
     setDraft(null);
     setAccepted(false);
     setResolutions(null);
+    setParams({}, { replace: true });
     upload.reset();
     create.reset();
   }
@@ -125,6 +139,7 @@ export function ProgramImportPage() {
             disabled={upload.isPending}
             onFile={(file) => upload.mutate(file)}
           />
+          <DriveImport />
           {upload.isPending && <p className="text-muted">{t("program.import.reading")}</p>}
           {upload.isError && (
             <p role="alert" className="text-sm text-danger">

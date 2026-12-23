@@ -55,10 +55,10 @@ async def import_program(
         raise _refused(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "not_xlsx")
     data = await _read_capped(request)
     # Parsing and matching are CPU and database work: keep them off the event loop.
-    return await run_in_threadpool(_draft, data, filename, athlete, db)
+    return await run_in_threadpool(read_draft, data, filename, athlete, db)
 
 
-def _draft(data: bytes, filename: str, athlete, db) -> dict[str, Any]:
+def read_draft(data: bytes, filename: str, athlete, db) -> dict[str, Any]:
     try:
         draft = importer.read_workbook(data, filename)
     except importer.ImportRefused as exc:

@@ -18,6 +18,10 @@ _Avoid_: Routine, template
 Turning a training-split spreadsheet into a **Program** exactly as written, after the **Athlete** reviews anything that couldn't be read.
 _Avoid_: Upload, sync
 
+**Program File**:
+The spreadsheet in Google Drive a **Program** follows. When it changes, the **Athlete** sees which **Sessions** differ and chooses which to take; a Session already logged is never touched.
+_Avoid_: Sync, source, sheet
+
 **Program Generation**:
 Drafting a new **Program** from the **Athlete**'s past Programs, **Progress** and a conversation about their goals.
 _Avoid_: Auto-program, AI coach
