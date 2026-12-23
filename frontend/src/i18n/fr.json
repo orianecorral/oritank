@@ -218,6 +218,14 @@
       "save": "Placer les séances",
       "promise": "Le contenu des séances ne change pas. Tu pourras déplacer chaque séance ensuite.",
       "clear": "Retirer toutes les dates"
+    },
+    "toPlace": {
+      "title_one": "{{count}} nouvelle séance sans jour",
+      "title_other": "{{count}} nouvelles séances sans jour",
+      "place": "Placer sur ces jours",
+      "other": "Choisir d'autres jours",
+      "done_one": "{{count}} séance placée.",
+      "done_other": "{{count}} séances placées."
     }
   },
   "notes": {

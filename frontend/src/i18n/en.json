@@ -218,6 +218,14 @@
       "save": "Place the sessions",
       "promise": "The content of the sessions does not change. You can move each one afterwards.",
       "clear": "Remove all the dates"
+    },
+    "toPlace": {
+      "title_one": "{{count}} new session without a day",
+      "title_other": "{{count}} new sessions without a day",
+      "place": "Use these days",
+      "other": "Choose other days",
+      "done_one": "{{count}} session placed.",
+      "done_other": "{{count}} sessions placed."
     }
   },
   "notes": {

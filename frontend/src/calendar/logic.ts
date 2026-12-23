@@ -217,6 +217,33 @@ export function usualWeekdays(sessions: readonly PlacedSession[], workouts: read
   return Array.from({ length: wanted }, (_, i) => Math.floor((i * 7) / wanted));
 }
 
+/**
+ * The Sessions without a day that follow everything already on the calendar, with a day offered
+ * for each: on the weekdays of the last Week that has days, after its last one. Those skipped on
+ * the way are left out: the Athlete chose to leave them behind.
+ */
+export function planNext(
+  sessions: readonly PlacedSession[],
+  logs: ReadonlyMap<string, SessionLog>,
+  workouts: readonly Workout[],
+  today: string,
+): { sessions: PlacedSession[]; days: Map<string, string> } {
+  const dayOf = (s: PlacedSession) => {
+    const log = logs.get(s.session.id);
+    return log ? workoutDay(log.workout) : s.session.planned_on;
+  };
+  const last = sessions.reduce((found, s, i) => (dayOf(s) === null ? found : i), -1);
+  const next = sessions.slice(last + 1);
+  if (last < 0 || next.length === 0) return { sessions: [], days: new Map() };
+  const before = (sessions[last] as PlacedSession).week;
+  const lastDay = sessions.reduce((max, s) => ((dayOf(s) ?? "") > max ? (dayOf(s) as string) : max), "");
+  const from = next[0]!.week.id === before.id ? addDays(lastDay, 1) : addDays(mondayOf(lastDay), 7);
+  const kept = [...new Set(sessions.flatMap((s) => (s.week.id === before.id && dayOf(s) !== null ? [weekdayOf(dayOf(s) as string)] : [])))];
+  const usual = usualWeekdays(sessions, workouts, today);
+  const weekdays = kept.length >= usual.length ? kept : usual;
+  return { sessions: next, days: planDays(next, from > today ? from : today, weekdays) };
+}
+
 const movable = (sessions: readonly PlacedSession[], logs: ReadonlyMap<string, SessionLog>) =>
   sessions.filter((s) => s.session.planned_on !== null && !logs.has(s.session.id));
 

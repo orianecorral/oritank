@@ -4,14 +4,16 @@ import { useNavigate } from "react-router";
 import { localDb } from "../db/local";
 import { type ProgramView, useProgramWrite } from "../programs/hooks";
 import { type PlacedSession, setPlannedDays } from "../programs/repo";
+import { useWorkoutList } from "../workouts/hooks";
 import { startWorkout } from "../workouts/repo";
 import "./calendar.css";
 import { DaySheet } from "./DaySheet";
 import { useCalendar, useItemTitle } from "./hooks";
 import { ItemSheet } from "./ItemSheet";
-import { type Calendar, type CalendarItem, type DayChanges, addDays, mondayOf, moveTo, shiftFrom, warningFor } from "./logic";
+import { type Calendar, type CalendarItem, type DayChanges, addDays, mondayOf, moveTo, planNext, shiftFrom, warningFor } from "./logic";
 import { shake, useCalendarMotion } from "./motion";
 import { Rack } from "./Rack";
+import { ToPlace } from "./ToPlace";
 import * as repo from "./repo";
 import { countdown, longDay, sessionName, shortDay, weekRange } from "./text";
 import { Wall } from "./Wall";
@@ -47,6 +49,8 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
   const navigate = useNavigate();
   const write = useProgramWrite();
   const { today } = calendar;
+  const workouts = useWorkoutList().data;
+  const toPlace = planNext(view.sessions, view.logs, (workouts ?? []).map((w) => w.workout), today);
   const goal = view.loaded.program.competition_date;
   const titleOf = useItemTitle(view.loaded.program.competition_name);
   const [monday, setMonday] = useState<string | null>(null);
@@ -102,6 +106,12 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
   function shift(from: string, by: number): Promise<void> {
     const changes = shiftFrom(view.sessions, view.logs, from, by);
     return change(changes, t("calendar.shifted", { count: changes.size }));
+  }
+
+  /** Give the Sessions that just came the days shown, and go to the first one. */
+  function place() {
+    const first = [...toPlace.days.values()].sort()[0] as string;
+    fromSheet(first, () => change(toPlace.days, t("calendar.toPlace.done", { count: toPlace.days.size })));
   }
 
   async function moveActivity(id: string, day: string) {
@@ -163,6 +173,9 @@ function Loaded({ view, mode, calendar, onStart, onWeekMode }: Props & { calenda
 
   return (
     <div ref={root} className="cal flex flex-col gap-3">
+      {toPlace.sessions.length > 0 && (
+        <ToPlace programId={view.loaded.program.id} sessions={toPlace.sessions} days={toPlace.days} onPlace={place} />
+      )}
       <div className="flex items-center justify-between gap-2">
         {mode === "week" && (
           <Arrow label={t("program.planned.previousWeek")} path="M15 5l-7 7 7 7" to={calendar.weeks[index - 1]?.monday} onWeek={setMonday} />
