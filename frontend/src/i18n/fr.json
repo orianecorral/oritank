@@ -1409,5 +1409,44 @@
       "refused": "Tu n'as pas donné l'accès à Google.",
       "offline": "Pas de réseau. Réessaie plus tard."
     }
+  },
+  "privacy": {
+    "title": "Confidentialité",
+    "link": "Confidentialité",
+    "intro": "oritank est un journal d'entraînement privé, sans publicité et sans outil de mesure d'audience. Voici ce qu'il garde, où, et comment l'effacer.",
+    "stored": {
+      "title": "Ce qu'oritank enregistre",
+      "body": "Ton adresse e-mail et une empreinte chiffrée de ton mot de passe. Ce que tu saisis ou importes : séances, programmes, compétitions, pesées, notes et vidéos. Un seul cookie, qui sert à rester connecté. Un compte d'essai est effacé quand tu le quittes ; sinon il se ferme au bout d'un jour, puis est effacé au nettoyage suivant."
+    },
+    "where": {
+      "title": "Où c'est gardé",
+      "body": "Sur tes appareils, pour marcher sans réseau, et en ligne chez les hébergeurs d'oritank : Vercel pour l'appli et Neon pour la base de données, à Francfort. La personne qui gère cette installation d'oritank a accès à la base de données. Comme tout hébergeur, Vercel garde un temps des journaux techniques, dont l'adresse IP."
+    },
+    "drive": {
+      "title": "Ton fichier Google Drive",
+      "body": "C'est facultatif. Si tu relies ton programme à Google Drive, tu choisis un fichier chez Google et oritank n'a accès qu'à celui-là (autorisation drive.file). Il lit son nom, sa date de modification et son contenu, et ne le modifie jamais.\n\nCes données servent seulement à créer ton programme et à te montrer ce qui a changé. Le fichier passe par le serveur d'oritank pour être lu, sans y être gardé ; le programme que tu acceptes est enregistré dans ton compte. L'autorisation de Google reste sur ton téléphone.\n\nCes données ne sont ni vendues, ni utilisées pour de la publicité, ni pour entraîner une intelligence artificielle. Personne ne les lit, sauf si tu le demandes, pour la sécurité ou si la loi l'exige.\n\nL'utilisation par oritank des informations reçues des API Google respecte le règlement sur les données utilisateur des services d'API Google, y compris les exigences d'utilisation limitée : https://developers.google.com/terms/api-services-user-data-policy\n\nPour arrêter, déconnecte le fichier depuis ton programme, ou retire l'accès sur https://myaccount.google.com/connections"
+    },
+    "watch": {
+      "title": "Ta montre Garmin",
+      "body": "C'est facultatif. Si tu relies ta montre, ton sommeil, ta fréquence cardiaque et ta Body Battery sont enregistrés dans ton compte. La clé reste sur ton téléphone et le serveur ne la garde pas."
+    },
+    "others": {
+      "title": "Musique et dictée",
+      "body": "C'est facultatif. Avec Spotify, oritank envoie seulement les commandes de lecture, et la connexion reste sur ton téléphone. Avec la dictée, c'est ton navigateur qui transforme ta voix en texte : sur Android, le son est envoyé à Google. oritank n'enregistre pas le son."
+    },
+    "sharing": {
+      "title": "Ce qui est partagé",
+      "body": "Rien n'est vendu et rien n'est transmis à d'autres, à part les hébergeurs et les services que tu relies toi-même. Dans l'appli, les autres comptes ne voient pas tes données."
+    },
+    "control": {
+      "title": "Exporter ou effacer",
+      "body": "Dans Réglages, tu peux exporter ton journal et supprimer ton compte. La suppression efface tes données en ligne et sur le téléphone que tu utilises."
+    },
+    "contact": {
+      "title": "Une question",
+      "body": "Écris à la personne qui t'a donné accès à oritank. Son adresse de contact figure aussi sur l'écran de connexion de Google."
+    },
+    "updated": "Mis à jour le 23 décembre 2026.",
+    "open": "Ouvrir oritank"
   }
 }

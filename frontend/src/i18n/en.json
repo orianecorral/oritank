@@ -1409,5 +1409,44 @@
       "refused": "You did not give access to Google.",
       "offline": "No connection. Try again later."
     }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "link": "Privacy",
+    "intro": "oritank is a private training journal, with no ads and no audience tracking. Here is what it keeps, where, and how to erase it.",
+    "stored": {
+      "title": "What oritank stores",
+      "body": "Your e-mail address and a one-way hash of your password. What you enter or import: workouts, programs, competitions, weigh-ins, notes and videos. A single cookie, which keeps you signed in. A trial account is erased when you leave it; otherwise it closes after a day and is erased at the next clean-up."
+    },
+    "where": {
+      "title": "Where it is kept",
+      "body": "On your devices, so the app works offline, and online with oritank's hosts: Vercel for the app and Neon for the database, in Frankfurt. The person who runs this copy of oritank has access to the database. Like any host, Vercel keeps technical logs for a while, including IP addresses."
+    },
+    "drive": {
+      "title": "Your Google Drive file",
+      "body": "This is optional. If you link your program to Google Drive, you choose one file at Google and oritank can only access that one (drive.file permission). It reads the file's name, modification date and content, and never changes it.\n\nThis data is only used to create your program and show you what changed. The file goes through oritank's server to be read and is not kept there; the program you accept is saved in your account. Google's permission stays on your phone.\n\nThis data is never sold, used for advertising, or used to train artificial intelligence. Nobody reads it, unless you ask, for security, or if the law requires it.\n\noritank's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements: https://developers.google.com/terms/api-services-user-data-policy\n\nTo stop, disconnect the file from your program, or remove access at https://myaccount.google.com/connections"
+    },
+    "watch": {
+      "title": "Your Garmin watch",
+      "body": "This is optional. If you link your watch, your sleep, heart rate and Body Battery are saved in your account. The key stays on your phone and the server does not keep it."
+    },
+    "others": {
+      "title": "Music and dictation",
+      "body": "This is optional. With Spotify, oritank only sends playback commands, and the connection stays on your phone. With dictation, your browser turns your voice into text: on Android, the sound is sent to Google. oritank does not record the sound."
+    },
+    "sharing": {
+      "title": "What is shared",
+      "body": "Nothing is sold and nothing is passed on, apart from the hosts and the services you link yourself. In the app, other accounts cannot see your data."
+    },
+    "control": {
+      "title": "Export or erase",
+      "body": "In Settings, you can export your journal and delete your account. Deleting erases your data online and on the phone you are using."
+    },
+    "contact": {
+      "title": "Questions",
+      "body": "Write to the person who gave you access to oritank. Their contact address also appears on Google's sign-in screen."
+    },
+    "updated": "Updated on 23 December 2026.",
+    "open": "Open oritank"
   }
 }

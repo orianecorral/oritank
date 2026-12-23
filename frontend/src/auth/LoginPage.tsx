@@ -70,6 +70,9 @@ export function LoginPage() {
         {t("password.forgot")}
       </Link>
       <GuestStart />
+      <Link to="/privacy" className="text-sm text-muted underline">
+        {t("privacy.link")}
+      </Link>
     </AuthPage>
   );
 }

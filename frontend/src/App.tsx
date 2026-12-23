@@ -7,6 +7,7 @@ import { DriveUpdatePage } from "./drive/DriveUpdatePage";
 import { DRIVE_CALLBACK } from "./drive/link";
 import { MusicCallback } from "./music/MusicCallback";
 import { MUSIC_CALLBACK } from "./music/session";
+import { PrivacyPage } from "./auth/PrivacyPage";
 import { RequireAuth } from "./auth/RequireAuth";
 import { ResetPasswordPage } from "./auth/ResetPasswordPage";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
@@ -35,6 +36,7 @@ export function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/join" element={<JoinPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route element={<RequireAuth />}>
         <Route path={MUSIC_CALLBACK} element={<MusicCallback />} />
         <Route path={DRIVE_CALLBACK} element={<DriveCallback />} />
