@@ -245,15 +245,27 @@ describe("Program tab details", () => {
 });
 
 describe("Planned Sessions on the Workout tab", () => {
+  it("starts the next Session in one tap", async () => {
+    const user = userEvent.setup();
+    const { s1 } = await activeProgram();
+    renderApp("/workout");
+    await user.click(await screen.findByRole("button", { name: "Commencer cette séance" }));
+    expect(await screen.findByText("Cible : 2 × 5 @ 105 kg · 70 %")).toBeInTheDocument();
+    expect(await localDb.workouts.where("session_id").equals(s1.id).count()).toBe(1);
+  });
+
   it("lists the Week's Sessions, opens one on its own page and starts it with its clock", async () => {
     const user = userEvent.setup();
     const { s1 } = await activeProgram();
     renderApp("/workout");
-    const planned = await screen.findByRole("region", { name: "Semaine 1" });
-    const cards = within(planned).getAllByRole("listitem");
-    expect(cards).toHaveLength(2);
-    expect(cards[0]).toHaveTextContent("Jour 1 · LourdSquatProchaine séance");
-    await user.click(within(cards[0]!).getByRole("link"));
+    const week = await screen.findByRole("group", { name: "Semaine 1" });
+    expect(within(week).getAllByRole("button")).toHaveLength(2);
+    // The next Session comes first; a tap shows the other one.
+    expect(screen.getByRole("article", { name: "Lourd" })).toHaveTextContent("Prochaine séance");
+    await user.click(within(week).getByRole("button", { name: "Jour 2" }));
+    expect(screen.getByRole("article", { name: "Jour 2" })).not.toHaveTextContent("Prochaine séance");
+    await user.click(within(week).getByRole("button", { name: "Lourd" }));
+    await user.click(screen.getByRole("link", { name: "Détails, ou déjà faite" }));
 
     // Its own page: the Exercises as prescribed, nothing logged yet.
     expect(await screen.findByRole("heading", { name: "Semaine 1 · Jour 1 · Lourd" })).toBeInTheDocument();
@@ -271,7 +283,6 @@ describe("Planned Sessions on the Workout tab", () => {
     // Elsewhere, a bar leads back to it, and the card's page resumes it.
     await user.click(screen.getByRole("link", { name: "← Séances" }));
     expect(await screen.findByRole("link", { name: /Séance en cours/ })).toBeInTheDocument();
-    await user.click(await screen.findByRole("link", { name: /Jour 1 · Lourd/ }));
     await user.click(await screen.findByRole("link", { name: "Reprendre la séance" }));
     await user.click(await screen.findByRole("button", { name: "Terminer" }));
     expect(await screen.findByText(/^Terminée/)).toBeInTheDocument();
@@ -281,7 +292,7 @@ describe("Planned Sessions on the Workout tab", () => {
 
   it("says when every Session is logged, and shows nothing without an active Program", async () => {
     const first = renderApp("/workout");
-    await screen.findByRole("button", { name: "Commencer une séance vide" });
+    await screen.findByRole("button", { name: "Séance libre" });
     expect(screen.queryByRole("link", { name: "Tout le programme" })).not.toBeInTheDocument();
     first.unmount();
     const { s3 } = await activeProgram();
@@ -307,17 +318,5 @@ describe("Starting any Session", () => {
       expect(screen.getByRole("region", { name: "Séance du jour" })).toHaveTextContent("Semaine 2 · Jour 1"),
     );
     expect(screen.queryByRole("button", { name: "Commencer Semaine 1 · Jour 2" })).not.toBeInTheDocument();
-  });
-
-  it("shows another Week on the Workout tab with the arrows", async () => {
-    const user = userEvent.setup();
-    await activeProgram();
-    renderApp("/workout");
-    await screen.findByRole("region", { name: "Semaine 1" });
-    expect(screen.getByRole("button", { name: "Semaine précédente" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Semaine suivante" }));
-    const week2 = await screen.findByRole("region", { name: "Semaine 2 · peak" });
-    expect(within(week2).getAllByRole("listitem")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Semaine suivante" })).toBeDisabled();
   });
 });

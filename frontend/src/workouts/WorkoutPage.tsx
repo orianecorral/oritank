@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { CatalogExercise } from "../catalog/types";
 import { CompetitionLifts } from "../competitions/CompetitionLifts";
 import { isCompetition } from "../competitions/logic";
@@ -40,6 +40,8 @@ export function WorkoutPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const view = useWorkout(workoutId);
+  /** The History tab when it was opened from there. */
+  const back = (useLocation().state as { back?: string } | null)?.back ?? "/workout";
   const past = view.data && isBackfilled(view.data.workout) ? localDate(new Date(view.data.workout.started_at)) : undefined;
   const weighIn = useLatestWeighIn(past);
   const exercises = useExerciseLookup();
@@ -135,14 +137,14 @@ export function WorkoutPage() {
 
   /** Finishing stays here, where the summary appears (#36, D4); saving a finished one goes back. */
   async function finish() {
-    if (workout.finished_at !== null) return navigate("/workout");
+    if (workout.finished_at !== null) return navigate(back);
     await write(() => repo.finishWorkout(localDb, workout.id, now()));
     window.scrollTo?.({ top: 0 });
   }
 
   async function remove() {
     await write(() => repo.deleteWorkout(localDb, workout.id, now()));
-    navigate("/workout", { replace: true });
+    navigate(back, { replace: true });
   }
 
   /** Every live set of the Workout, labelled, for the video sheet's set pickers. */
@@ -169,7 +171,7 @@ export function WorkoutPage() {
   return (
     <section className="flex flex-col gap-4 pt-2">
       <div>
-        <Link to="/workout" className="text-sm text-muted">
+        <Link to={back} className="text-sm text-muted">
           {t("workout.back")}
         </Link>
         <h1 className="title first-letter:uppercase">{competition ? workout.competition_name : started}</h1>

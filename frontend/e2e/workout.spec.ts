@@ -17,7 +17,8 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
   // One online visit caches the catalog.
-  await page.getByRole("link", { name: "Exercices" }).click();
+  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,
   });
@@ -26,11 +27,12 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   await page.getByRole("link", { name: "Séance", exact: true }).click();
 
   // Weigh-in (invented value).
+  await page.getByRole("button", { name: "Me peser" }).click();
   await page.getByLabel("Poids du corps (kg)").fill("72,5");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText(/Dernière pesée : 72,5 kg/)).toBeVisible();
 
-  await page.getByRole("button", { name: "Commencer une séance vide" }).click();
+  await page.getByRole("button", { name: "Séance libre" }).click();
   await expect(page.getByText("Aucun exercice pour l'instant.")).toBeVisible();
 
   // First Exercise: squat, external load.
@@ -70,13 +72,14 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   await expect(summary).toContainText("e1RM du jour");
   // Still offline, the Progress tab reads the phone too. (By URL: typing zoomed the page in,
   // so the bottom bar sits outside the visual viewport.)
-  await page.goto("/progress");
+  await page.goto("/progress?part=volume");
   await expect(page.getByRole("region", { name: "Séries difficiles par semaine" }).getByRole("img").first()).toBeVisible();
   await page.goto("/workout");
-  await expect(page.getByRole("button", { name: "Commencer une séance vide" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Séance libre" })).toBeVisible();
 
   // Still offline: reload from the service worker and find it in the list.
   await page.reload();
+  await page.getByRole("link", { name: "Historique", exact: true }).click();
   const history = page.getByRole("list", { name: "Séances passées" });
   await expect(history.getByRole("listitem").first()).toContainText("4 séries faites");
   await history.getByRole("link").first().click();

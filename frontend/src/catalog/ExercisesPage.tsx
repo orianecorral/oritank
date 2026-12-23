@@ -30,6 +30,9 @@ export function ExercisesPage() {
 
   return (
     <section className="flex flex-col gap-3 pt-2">
+      <Link to="/program" className="text-sm text-muted">
+        {t("program.back")}
+      </Link>
       <PageTitle>{t("nav.exercises")}</PageTitle>
       <Link to="/exercises/new" className="btn-secondary">
         {t("exercises.new")}

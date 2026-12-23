@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 import { Unauthenticated, api } from "../api/client";
 import { CATALOG_META_KEY } from "../catalog/sync";
 import { type LocalDb, localDb } from "../db/local";
@@ -55,6 +55,18 @@ export function useMe() {
     staleTime: 5 * 60_000,
     networkMode: "always", // offline falls back to the remembered Account instead of pausing
   });
+}
+
+/**
+ * Before the first screen: start from the Account this phone remembers, or signed out when it
+ * remembers none, instead of waiting for the server. `useMe` still asks it right away.
+ */
+export async function startFromMemory(queryClient: QueryClient, db: LocalDb = localDb): Promise<void> {
+  const slow = new Promise<"slow">((resolve) => setTimeout(() => resolve("slow"), 2000));
+  // A phone storage that does not answer must not keep the app from opening: ask the server instead.
+  const remembered = await Promise.race([db.meta.get(ME_META_KEY).catch(() => "slow" as const), slow]);
+  if (remembered === "slow") return;
+  queryClient.setQueryData<Me | null>(ME_KEY, (remembered?.value as Me | undefined) ?? null, { updatedAt: 0 });
 }
 
 /**

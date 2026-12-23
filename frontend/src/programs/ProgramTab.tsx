@@ -41,6 +41,9 @@ export function ProgramTab() {
         <Link to="/program/list" className="btn-primary text-center">
           {t("program.list.title")}
         </Link>
+        <Link to="/exercises" className="btn-secondary">
+          {t("nav.exercises")}
+        </Link>
       </section>
     );
   }
@@ -77,12 +80,15 @@ export function ProgramTab() {
             })}
           </p>
         )}
-        <div className="flex gap-4 text-sm">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <Link to={`/program/${program.id}/edit`} className="text-accent underline">
             {t("program.edit")}
           </Link>
           <Link to="/program/list" className="text-accent underline">
             {t("program.list.title")}
+          </Link>
+          <Link to="/exercises" className="text-accent underline">
+            {t("nav.exercises")}
           </Link>
           {dated && !planning && (
             <Link to="/program?view=plan" className="text-accent underline">

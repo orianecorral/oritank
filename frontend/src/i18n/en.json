@@ -7,7 +7,8 @@
     "program": "Program",
     "progress": "Progress",
     "exercises": "Exercises",
-    "settings": "Settings"
+    "settings": "Settings",
+    "history": "History"
   },
   "login": {
     "title": "Sign in",
@@ -282,7 +283,7 @@
       "minutes": "{{m}} min",
       "hours": "{{h}} h {{m}}"
     },
-    "start": "Start an empty workout",
+    "start": "Free workout",
     "history": "Past workouts",
     "noWorkouts": "No workouts yet.",
     "noExercises": "No exercises yet.",
@@ -304,7 +305,7 @@
     "seconds": "{{value}} s",
     "bodyweightShort": "BW",
     "weighIn": {
-      "title": "Weigh-in",
+      "title": "Bodyweight",
       "latest": "Latest weigh-in: {{kg}} kg on {{date}}",
       "none": "No weigh-in yet.",
       "stale": "Your last weigh-in is more than 7 days old: weigh in for accurate total loads.",
@@ -312,7 +313,8 @@
       "label": "Bodyweight (kg)",
       "placeholder": "kg",
       "save": "Save",
-      "invalid": "Enter a weight in kg, for example 72.5."
+      "invalid": "Enter a weight in kg, for example 72.5.",
+      "add": "Weigh in"
     },
     "block": {
       "close": "Close",
@@ -615,7 +617,6 @@
     "planned": {
       "previousWeek": "Previous Week",
       "nextWeek": "Next Week",
-      "all": "Whole Program",
       "next": "Next Session"
     },
     "noActive": "No active Program. Create one or activate one.",
@@ -873,15 +874,16 @@
       "3m": "3 months",
       "6m": "6 months",
       "1y": "1 year",
-      "all": "All"
+      "all": "All",
+      "1m": "1 month"
     },
     "card": {
       "trainingPr": "Training PR",
       "competitionPr": "Competition PR",
       "e1rm": "e1RM",
       "referenceMax": "Reference Max",
-      "sparkline": "{{name}} e1RM over 6 months",
-      "noRecent": "No e1RM in the last 6 months."
+      "sparkline": "{{name}} e1RM over the range",
+      "noRecent": "No e1RM in this range."
     },
     "total": {
       "title": "Total",
@@ -940,6 +942,12 @@
       "prescribed": "Prescribed and done",
       "setsDone": "{{name}}: {{done}} of {{prescribed}} sets done",
       "asWritten": "as written"
+    },
+    "parts": "Part",
+    "part": {
+      "strength": "Strength",
+      "volume": "Volume",
+      "bodyweight": "Weight"
     }
   },
   "hevy": {
@@ -1193,5 +1201,40 @@
       "busy": "Too many requests at once. The buttons come back by themselves a little later.",
       "failed": "Try again in a moment, or use the Spotify app."
     }
+  },
+  "today": {
+    "today": "Today",
+    "tomorrow": "tomorrow",
+    "rest": "Rest day",
+    "week": "Your week",
+    "days": "Days of the week",
+    "session": "Session",
+    "nextOn": "Next session: {{date}}",
+    "see": "See the workout",
+    "details": "Details, or already done",
+    "other": "Another workout",
+    "noProgram": "No program running.",
+    "pickProgram": "Pick one",
+    "firstSync": "Getting your workouts…"
+  },
+  "history": {
+    "search": "Exercise, note, competition…",
+    "back": "← History",
+    "kinds": "Kind of workout",
+    "kind": {
+      "all": "All",
+      "program": "Program",
+      "free": "Free",
+      "competition": "Competitions"
+    },
+    "found_one": "{{count}} workout found",
+    "found_other": "{{count}} workouts found",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "days": "Days of the month",
+    "workouts_one": "{{count}} workout",
+    "workouts_other": "{{count}} workouts",
+    "sets_one": "{{count}} set",
+    "sets_other": "{{count}} sets"
   }
 }

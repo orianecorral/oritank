@@ -11,8 +11,8 @@ import { RunningWorkoutBar } from "../workouts/WorkoutClock";
 const TABS = [
   { to: "/workout", key: "nav.workout", icon: "M4 12h4m8 0h4M8 8v8m8-8v8M8 12h8" },
   { to: "/program", key: "nav.program", icon: "M5 5h14v14H5zM5 10h14M10 5v14" },
+  { to: "/history", key: "nav.history", icon: "M12 8v4l3 2M4 5v4h4M4.5 9A8 8 0 1 1 4 12" },
   { to: "/progress", key: "nav.progress", icon: "M4 19l5-6 4 3 7-9" },
-  { to: "/exercises", key: "nav.exercises", icon: "M5 6h14M5 12h14M5 18h9" },
 ] as const;
 
 function Icon({ path }: { path: string }) {
@@ -38,7 +38,8 @@ export function Shell() {
     if (navigation !== "POP") window.scrollTo?.({ top: 0 });
   }, [pathname, navigation]);
   const gym = useMatch("/workout/:workoutId/gym") !== null;
-  const active = TABS.findIndex((tab) => pathname.startsWith(tab.to));
+  // The Exercises are reached from the Program tab.
+  const active = TABS.findIndex((tab) => (pathname.startsWith("/exercises") ? tab.to === "/program" : pathname.startsWith(tab.to)));
   // Gym Mode has the whole screen; syncing goes on behind it.
   const page = gym ? <Outlet /> : (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col [--bottom-bar:3.5rem] has-[[data-running]]:[--bottom-bar:7rem]">
@@ -64,13 +65,11 @@ export function Shell() {
             className="pointer-events-none absolute inset-y-0 left-0 w-1/4 border-t-[3px] border-hot bg-linear-to-b from-hot/40 to-transparent transition-[translate,opacity] duration-500 ease-(--ease-heavy)"
             style={{ translate: `${Math.max(active, 0) * 100}% 0`, opacity: active < 0 ? 0 : 1 }}
           />
-          {TABS.map((tab) => (
+          {TABS.map((tab, i) => (
             <li key={tab.to}>
               <NavLink
                 to={tab.to}
-                className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 relative pt-[3px] text-xs font-medium transition-colors ${isActive ? "text-text" : "text-muted"}`
-                }
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 relative pt-[3px] text-xs font-medium transition-colors ${i === active ? "text-text" : "text-muted"}`}
               >
                 <Icon path={tab.icon} />
                 {t(tab.key)}

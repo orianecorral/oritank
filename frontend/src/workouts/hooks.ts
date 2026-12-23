@@ -10,32 +10,19 @@ import { type ExerciseMemory, exerciseMemory } from "../notes/repo";
 import { clipsBySet } from "../videos/repo";
 import type { LiftVideo } from "../videos/types";
 import { isRunning } from "./elapsed";
-import { type LoadedWorkout, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout, weighInFor } from "./repo";
+import { type LoadedWorkout, type WorkoutSummary, latestWeighIn, lastTimeSets, listWorkouts, loadWorkout, weighInFor, workoutSummaries } from "./repo";
 import type { Workout, WorkoutSet } from "./types";
 
 /** Every logging query lives under this key, so one invalidation refreshes them all. */
 export const LOG_KEY = ["log"] as const;
 
-export type WorkoutSummary = { workout: Workout; exerciseIds: string[]; doneSets: number };
+export type { WorkoutSummary };
 
 /** Past and current Workouts, newest first, read from the phone. */
 export function useWorkoutList() {
   return useQuery({
     queryKey: [...LOG_KEY, "workouts"],
-    queryFn: async (): Promise<WorkoutSummary[]> => {
-      const workouts = await listWorkouts(localDb);
-      return Promise.all(
-        workouts.map(async (workout) => {
-          const loaded = await loadWorkout(localDb, workout.id);
-          const blocks = loaded?.blocks ?? [];
-          return {
-            workout,
-            exerciseIds: blocks.map((b) => b.block.exercise_id),
-            doneSets: blocks.flatMap((b) => b.sets).filter((s) => s.done_at !== null).length,
-          };
-        }),
-      );
-    },
+    queryFn: () => workoutSummaries(localDb),
     networkMode: "always", // reads IndexedDB, never the network
   });
 }

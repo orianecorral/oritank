@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { registerSW } from "virtual:pwa-register";
 import { AppRoutes } from "./App";
+import { startFromMemory } from "./auth/useMe";
 import { localDb } from "./db/local";
 import "./i18n";
 import "./index.css";
@@ -23,6 +24,8 @@ void recoverDrafts(localDb).then((found) => {
   requestSync();
   void queryClient.invalidateQueries({ queryKey: LOG_KEY });
 });
+
+await startFromMemory(queryClient);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

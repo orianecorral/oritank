@@ -84,7 +84,8 @@ describe("logging a past day", () => {
   it("starts an empty Workout on another day, then changes its date", async () => {
     const user = userEvent.setup();
     renderApp("/workout");
-    await user.click(await screen.findByRole("button", { name: "Noter une séance passée" }));
+    await user.click(await screen.findByRole("button", { name: "Autre séance" }));
+    await user.click(screen.getByRole("button", { name: "Noter une séance passée" }));
     const input = screen.getByLabelText("Un autre jour");
     expect(input).toHaveValue(ago(1));
     fireEvent.change(input, { target: { value: addDays(TODAY, 1) } });

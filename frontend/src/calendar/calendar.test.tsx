@@ -309,10 +309,33 @@ describe("the wall", () => {
   });
 });
 
-it("shows the planned days on the Workout tab", async () => {
-  const { ids } = await program();
-  await plan(ids, [TODAY, day(3)]);
-  renderApp("/workout");
-  expect(await screen.findByText("Aujourd'hui")).toBeInTheDocument();
-  expect(screen.getByText(longDay(day(3), "fr"))).toBeInTheDocument();
+describe("the week on the Workout tab", () => {
+  const today = () => screen.findByRole("region", { name: "Ta semaine" });
+
+  it("shows today's Session, and another day on a tap", async () => {
+    const user = userEvent.setup();
+    const { ids } = await program();
+    // Another day of this same Week, whatever day the tests run.
+    const other = weekdayOf(TODAY) === 0 ? addDays(TODAY, 1) : addDays(TODAY, -1);
+    await plan(ids, [TODAY, day(3)]);
+    renderApp("/workout");
+    const week = await today();
+    const card = await within(week).findByRole("article", { name: /Squat A/ });
+    expect(card).toHaveTextContent("Aujourd'hui · Semaine 1");
+    await user.click(within(week).getByRole("button", { name: `${longDay(other, "fr")} : Repos` }));
+    expect(within(week).queryByRole("article")).not.toBeInTheDocument();
+    expect(within(week).getByText("Repos")).toBeInTheDocument();
+  });
+
+  it("says it is a rest day and when the next Session is", async () => {
+    const { program: p, ids } = await program();
+    await plan(ids, [addDays(TODAY, 1), day(8)]);
+    renderApp("/workout");
+    const week = await today();
+    expect(within(week).getByText("Repos")).toBeInTheDocument();
+    expect(within(week).getByRole("link", { name: /Prochaine séance : demain.*Squat A/ })).toHaveAttribute(
+      "href",
+      `/workout/planned/${p.id}/${ids[0]}`,
+    );
+  });
 });

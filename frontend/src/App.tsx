@@ -21,6 +21,7 @@ import { SessionPage } from "./programs/SessionPage";
 import { ProgressTab } from "./progress/ProgressTab";
 import { SettingsPage } from "./shell/SettingsPage";
 import { Shell } from "./shell/Shell";
+import { HistoryPage } from "./workouts/HistoryPage";
 import { WorkoutPage } from "./workouts/WorkoutPage";
 import { WorkoutTab } from "./workouts/WorkoutTab";
 
@@ -42,6 +43,7 @@ export function AppRoutes() {
           <Route path="/workout/planned/:programId/:sessionId" element={<SessionPage from="workout" />} />
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/workout/:workoutId/gym" element={<GymPage />} />
+          <Route path="/history" element={<HistoryPage />} />
           <Route path="/program" element={<ProgramTab />} />
           <Route path="/program/list" element={<ProgramListPage />} />
           <Route path="/program/import" element={<ProgramImportPage />} />

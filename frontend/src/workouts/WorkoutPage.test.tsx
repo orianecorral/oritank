@@ -235,7 +235,7 @@ describe("Workout screen", () => {
     expect(await screen.findByText("Terminée")).toBeInTheDocument();
     expect((await localDb.workouts.get(workout.id))?.finished_at).not.toBeNull();
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
-    expect(await screen.findByRole("button", { name: "Commencer une séance vide" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Séance libre" })).toBeInTheDocument();
   });
 
   it("edits a finished Workout without changing when it finished", async () => {
@@ -246,10 +246,12 @@ describe("Workout screen", () => {
     await screen.findByText("Terminée");
     const finished = (await localDb.workouts.get(workout.id))?.finished_at;
     await user.click(screen.getByRole("link", { name: "← Séances" }));
+    await user.click(screen.getByRole("link", { name: "Historique" }));
     await user.click(await screen.findByRole("link", { name: /Squat/ }));
     expect(await screen.findByText("Terminée")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
-    await screen.findByRole("button", { name: "Commencer une séance vide" });
+    // Back to the History it was opened from.
+    await screen.findByRole("list", { name: "Séances passées" });
     expect((await localDb.workouts.get(workout.id))?.finished_at).toBe(finished);
   });
 
@@ -259,7 +261,7 @@ describe("Workout screen", () => {
     await table("Squat");
     await user.click(screen.getByRole("button", { name: "Supprimer la séance" }));
     await user.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
-    expect(await screen.findByText("Aucune séance pour l'instant.")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Séance libre" })).toBeInTheDocument();
     expect((await localDb.workouts.get(workout.id))?.deleted_at).not.toBeNull();
   });
 

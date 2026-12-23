@@ -57,8 +57,8 @@ export function NotesPage() {
   const longest = found ? Math.max(found.cues.length, found.entries.length, found.workouts.length) : 0;
   return (
     <section className="flex flex-col gap-4 pt-2">
-      <Link to="/workout" className="text-sm text-muted">
-        {t("workout.back")}
+      <Link to="/history" className="text-sm text-muted">
+        {t("history.back")}
       </Link>
       <h1 className="title">{t("notes.title")}</h1>
       <input
