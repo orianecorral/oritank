@@ -512,8 +512,10 @@
         "9": "1 more rep in you",
         "9_5": "Maybe 1 more rep in you",
         "10": "Nothing left"
-      }
-    }
+      },
+      "planned": "Set by your program: {{time}}"
+    },
+    "warmupOf": "Warm-up {{n}} of {{total}}"
   },
   "past": {
     "log": "Log a past workout",
@@ -1460,5 +1462,18 @@
     },
     "updated": "Updated on 23 December 2026.",
     "open": "Open oritank"
+  },
+  "warmup": {
+    "open": "+ Warm-up",
+    "title": "Warm-up: {{name}}",
+    "fromLast": "Same as last time. Change anything.",
+    "fromLoad": "Building up to {{kg}} kg. Change anything.",
+    "row": "Warm-up {{n}}",
+    "remove": "Remove",
+    "removeRow": "Remove warm-up {{n}}",
+    "more": "+ One set",
+    "add_one": "Add {{count}} set",
+    "add_other": "Add {{count}} sets",
+    "promise": "Warm-ups count neither in your records nor in your volume. Next time, oritank will offer these again."
   }
 }

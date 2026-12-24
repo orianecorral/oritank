@@ -23,7 +23,12 @@ import { formatNumber } from "./format";
 import { GroupBuilder } from "./GroupBuilder";
 import { type EmomMinute, type MinuteState, isItemDone, nextOpenItem, timelineItems } from "./groups";
 import { useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "./hooks";
-import { localDate, setRows } from "./logic";
+import { DEFAULT_PLATES, type PlateSet, usesBar } from "../gym/plates";
+import { PLATES_KEY } from "../gym/rest";
+import { useDeviceValue } from "../gym/useDeviceValue";
+import { isWarmup, localDate, setRows } from "./logic";
+import { offerWarmups } from "./warmup";
+import { WarmupSheet } from "./WarmupSheet";
 import { type SetOption, VideoSheet } from "../videos/VideoSheet";
 import { useWakeLock } from "./useWakeLock";
 import { WorkoutClockBar } from "./WorkoutClock";
@@ -52,6 +57,9 @@ export function WorkoutPage() {
   /** The set whose Lift Videos are open (#40). */
   const [videoSet, setVideoSet] = useState<string | null>(null);
   const [dating, setDating] = useState(false);
+  /** The block whose warm-ups are being chosen. */
+  const [warming, setWarming] = useState<string | null>(null);
+  const plates = useDeviceValue<PlateSet>(PLATES_KEY, DEFAULT_PLATES);
   const bodyweight = weighIn.data?.bodyweight_kg ?? null;
   const targetOf = useTargets(view.data?.maxes, bodyweight);
   useWakeLock(view.data?.running ?? false);
@@ -123,6 +131,7 @@ export function WorkoutPage() {
       setType: (set, type) => void write(() => repo.setSetType(localDb, set.id, type, now())),
       addDropStep: (set) => void write(() => repo.addDropStep(localDb, set.id, now())),
       tick: (set) => void tick(itemId, set),
+      addWarmups: () => setWarming(block.id),
       addSet: () => void write(() => repo.addSet(localDb, block.id, now())),
       deleteSet: (set) => void write(() => repo.deleteSet(localDb, set.id, now())),
       setPerSide: (perSide) => void write(() => repo.setPerSide(localDb, block.id, perSide, now())),
@@ -158,9 +167,35 @@ export function WorkoutPage() {
       label:
         set.set_type === "attempt"
           ? t("competition.attemptOption", { name, n: t(`competition.attempt_${set.position}`) })
-          : t("videos.setOption", { name, n: number, side: set.side ? ` ${t(`workout.side.${set.side}`)}` : "" }),
+          : t("videos.setOption", { name, n: `${isWarmup(set) ? t("workout.setTypeShort.warmup") : ""}${number}`, side: set.side ? ` ${t(`workout.side.${set.side}`)}` : "" }),
     }));
   });
+
+  function warmupSheet({ block, sets }: repo.LoadedBlock) {
+    const exercise = exercises.get(block.exercise_id);
+    const kind = exercise?.load_kind ?? "external";
+    const step = exercise?.load_step || 2.5;
+    const last = lastTime.get(block.exercise_id) ?? [];
+    const rx = prescriptions.get(block.prescription_id ?? "");
+    const load =
+      sets.find((s) => !isWarmup(s))?.load_kg ?? (rx && targetOf(rx)?.min) ?? last.find((s) => !isWarmup(s))?.load_kg ?? null;
+    const bar = usesBar(exercise, exercises.get(exercise?.parent_id ?? "")) ? plates.value.bar : null;
+    return (
+      <WarmupSheet
+        name={exercise?.name ?? t("workout.unknownExercise")}
+        kind={kind}
+        step={step}
+        load={load}
+        offer={offerWarmups({ kind, load, step, bar, last })}
+        onAdd={(rows) => {
+          setWarming(null);
+          void write(() => repo.addWarmups(localDb, block.id, rows, now()));
+        }}
+        onClose={() => setWarming(null)}
+      />
+    );
+  }
+  const toWarmUp = blocks.find((b) => b.block.id === warming);
 
   const started = startedText(workout, i18n.language);
   const competition = isCompetition(workout);
@@ -302,6 +337,7 @@ export function WorkoutPage() {
         </ol>
       )}
 
+      {toWarmUp && warmupSheet(toWarmUp)}
       {videoSet !== null && setOptions.some((o) => o.set.id === videoSet) && (
         <VideoSheet setId={videoSet} options={setOptions} clips={clips} onClose={() => setVideoSet(null)} />
       )}

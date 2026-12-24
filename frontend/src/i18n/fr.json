@@ -512,8 +512,10 @@
         "9": "Encore 1 rep en réserve",
         "9_5": "Peut-être 1 rep en réserve",
         "10": "Rien en réserve"
-      }
-    }
+      },
+      "planned": "Prévu par ton programme : {{time}}"
+    },
+    "warmupOf": "Échauffement {{n}} sur {{total}}"
   },
   "past": {
     "log": "Noter une séance passée",
@@ -1460,5 +1462,18 @@
     },
     "updated": "Mis à jour le 23 décembre 2026.",
     "open": "Ouvrir oritank"
+  },
+  "warmup": {
+    "open": "+ Échauffement",
+    "title": "Échauffement : {{name}}",
+    "fromLast": "Comme la dernière fois. Change ce que tu veux.",
+    "fromLoad": "Pour monter à {{kg}} kg. Change ce que tu veux.",
+    "row": "Échauffement {{n}}",
+    "remove": "Retirer",
+    "removeRow": "Retirer l'échauffement {{n}}",
+    "more": "+ Une série",
+    "add_one": "Ajouter {{count}} série",
+    "add_other": "Ajouter {{count}} séries",
+    "promise": "L'échauffement ne compte ni dans tes records ni dans ton volume. La prochaine fois, oritank te reproposera celui-ci."
   }
 }

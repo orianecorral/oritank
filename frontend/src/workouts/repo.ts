@@ -350,6 +350,32 @@ export async function addSet(db: LocalDb, blockId: string, now: Date): Promise<W
   });
 }
 
+/**
+ * Put warm-up sets before a block's working sets, after the warm-ups it already has. Those behind
+ * move down. Returns the new rows.
+ */
+export async function addWarmups(
+  db: LocalDb,
+  blockId: string,
+  warmups: readonly Pick<WorkoutSet, "load_kg" | "reps">[],
+  now: Date,
+): Promise<WorkoutSet[]> {
+  return db.transaction("rw", logTables(db), async () => {
+    const block = await mustGet(db.workoutBlocks, blockId);
+    if (block.kind === "emom") throw new Error("An EMOM's sets are its minutes");
+    const sets = await liveSets(db, blockId);
+    const start = sets.find((s) => s.set_type !== "warmup")?.position ?? (sets.at(-1)?.position ?? -1) + 1;
+    for (const s of sets) {
+      if (s.position >= start) await patch(db.workoutSets, s.id, { position: s.position + warmups.length }, now.toISOString());
+    }
+    const rows = warmups.flatMap(({ load_kg, reps }, i) =>
+      newSets(block, start + i, now, { set_type: "warmup", load_kg }).map((row) => ({ ...row, reps })),
+    );
+    await add(db.workoutSets, rows, now);
+    return rows;
+  });
+}
+
 export type SetPatch = Partial<
   Pick<WorkoutSet, "set_type" | "load_kg" | "reps" | "duration_s" | "rpe" | "uncounted">
 >;

@@ -4,7 +4,7 @@ import { MyNote, NoteContext } from "../notes/BlockNotes";
 import type { ExerciseMemory } from "../notes/repo";
 import { ConfirmButton } from "./ConfirmButton";
 import { describeSet, formatNumber } from "./format";
-import { MAX_LOAD_KG, RPE_OPTIONS, isBlockDone, needsBodyweight, parseDecimal, parseReps, setRows, totalMass } from "./logic";
+import { MAX_LOAD_KG, RPE_OPTIONS, isBlockDone, isWarmup, needsBodyweight, parseDecimal, parseReps, sameSetLastTime, setRows, totalMass } from "./logic";
 import { NumberField } from "./NumberField";
 import { type LoadedBlock, MAX_DROP_STEP, type SetPatch } from "./repo";
 import { SchemaSlot } from "./SchemaSlot";
@@ -24,6 +24,8 @@ export type BlockActions = {
   addDropStep: (set: WorkoutSet) => void;
   tick: (set: WorkoutSet) => void;
   addSet: () => void;
+  /** Choose warm-ups to put first. */
+  addWarmups: () => void;
   deleteSet: (set: WorkoutSet) => void;
   setPerSide: (perSide: boolean) => void;
   deleteBlock: () => void;
@@ -121,7 +123,7 @@ export function BlockChips({
                 set.done_at ? "border-hot bg-ok bg-hot-fill text-accent-text" : "border-dashed border-muted text-muted"
               } ${set.uncounted ? "line-through decoration-2" : ""}`}
             >
-              {`${prefix}${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
+              {`${prefix}${isWarmup(set) ? t("workout.setTypeShort.warmup") : ""}${number}${set.side ? t(`workout.side.${set.side}`) : ""} · ${describeSet(kind, set, t, i18n.language)}`}
               {set.set_type === "drop" && ` · ${t("workout.drop.steps", { count: steps })}`}
               {clips.has(set.id) && <span aria-hidden="true">{" 🎥"}</span>}
             </li>
@@ -175,10 +177,10 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
           </thead>
           <tbody>
             {rows.flatMap(({ set, number }, index) => {
-              const setLabel = `${number}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`;
+              const setLabel = `${isWarmup(set) ? t("workout.setTypeShort.warmup") : ""}${number}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`;
               const step = set.drop_step > 0;
               const label = step ? t("workout.drop.stepOf", { label: setLabel, step: set.drop_step + 1 }) : setLabel;
-              const hint = step ? undefined : lastTime[number - 1];
+              const hint = step ? undefined : sameSetLastTime(lastTime, { set, number });
               // After a Drop Set's last row (both sides), a row to add a load step.
               const lastOfDrop =
                 set.set_type === "drop" && rows[index + 1]?.set.position !== set.position && set.drop_step < MAX_DROP_STEP;
@@ -198,7 +200,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                         onClick={() => actions.setType(set, NEXT_TYPE[set.set_type])}
                         aria-label={t("workout.table.setLabel", { label, type: t(`workout.setType.${set.set_type}`) })}
                       >
-                        {set.set_type === "working" ? label : `${t(`workout.setTypeShort.${set.set_type}`)}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`}
+                        {set.set_type === "working" || isWarmup(set) ? label : `${t(`workout.setTypeShort.${set.set_type}`)}${set.side ? ` ${t(`workout.side.${set.side}`)}` : ""}`}
                       </button>
                     )}
                   </td>
@@ -305,7 +307,7 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
                       <button
                         type="button"
                         className="h-9 w-7 text-lg text-muted"
-                        aria-label={t("workout.table.deleteOf", { label: step ? label : String(number) })}
+                        aria-label={t("workout.table.deleteOf", { label: step || isWarmup(set) ? label : String(number) })}
                         onClick={() => actions.deleteSet(set)}
                       >
                         {"×"}
@@ -338,6 +340,11 @@ export function OpenBlock({ loaded, kind, name, lastTime, bodyweightKg, actions,
         {!inGroup && (
           <button type="button" className="btn-secondary min-h-10 text-sm" onClick={actions.addSet}>
             {t("workout.block.addSet")}
+          </button>
+        )}
+        {!timed && (
+          <button type="button" className="btn-secondary min-h-10 text-sm" onClick={actions.addWarmups}>
+            {t("warmup.open")}
           </button>
         )}
         <label className="flex min-h-10 items-center gap-2 text-sm">

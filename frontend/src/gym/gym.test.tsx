@@ -28,6 +28,59 @@ async function tap(user: ReturnType<typeof userEvent.setup>, name: string | RegE
   await user.click(button);
 }
 
+describe("warm-ups and the Program's rest", () => {
+  it("adds the warm-ups offered before the working sets, and takes one out", async () => {
+    const user = userEvent.setup();
+    const { blocks, open } = await gym(SQUAT.id);
+    for (const s of await liveSets(localDb, blocks[0]!.id)) await updateSet(localDb, s.id, { load_kg: 60, reps: 5 }, new Date());
+    open();
+    await user.click(await screen.findByRole("button", { name: "+ Échauffement" }));
+    const sheet = within(await screen.findByRole("dialog", { name: /Échauffement.: Squat/ }));
+    expect(sheet.getByText("Pour monter à 60 kg. Change ce que tu veux.")).toBeInTheDocument();
+    await user.click(sheet.getAllByRole("button", { name: "Une rep de plus" })[0]!);
+    await user.click(sheet.getByRole("button", { name: "Retirer l'échauffement 3" }));
+    await user.click(sheet.getByRole("button", { name: "Ajouter 2 séries" }));
+
+    expect(await screen.findByText("Échauffement 1 sur 2")).toBeInTheDocument();
+    const sets = await liveSets(localDb, blocks[0]!.id);
+    expect(sets.map((s) => [s.position, s.set_type, s.load_kg, s.reps])).toEqual([
+      [0, "warmup", 30, 6],
+      [1, "warmup", 40, 3],
+      [2, "working", 60, 5],
+      [3, "working", 60, 5],
+      [4, "working", 60, 5],
+    ]);
+    await tap(user, "Série faite");
+    expect(await screen.findByRole("timer")).toHaveTextContent(/^1:/);
+    await tap(user, "Je repars");
+    expect(await screen.findByText("Échauffement 2 sur 2")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retirer" }));
+    expect(await screen.findByText("Série 1 sur 3")).toBeInTheDocument();
+    await tap(user, "Série faite");
+    await tap(user, "Je repars");
+    expect(await screen.findByText("Série 2 sur 3")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "+ Échauffement" })).not.toBeInTheDocument();
+  }, 15_000);
+
+  it("rests as long as the Program says, and keeps a change to this Exercise of this Workout", async () => {
+    const user = userEvent.setup();
+    const { blocks, open } = await gym(CURL.id);
+    const rx = { id: "rx", exercise_id: CURL.id, note: "Lent · Repos: 2 min 30", reps_min: 8, reps_max: null, amrap: false, load_kg: null, percent_min: null, percent_max: null, rpe_min: null, rpe_max: null, sets: 3, per_side: false, emom_minutes: null, superset_group: null, position: 0, session_id: "s", created_at: "", updated_at: "", deleted_at: null };
+    await localDb.prescriptions.put(rx);
+    await localDb.workoutBlocks.update(blocks[0]!.id, { prescription_id: "rx" });
+    await localDb.meta.put({ key: REST_LENGTHS_KEY, value: { [CURL.id]: 60 } });
+    open();
+    await tap(user, "Série faite");
+    expect(await screen.findByRole("timer")).toHaveTextContent(/^2:(30|2\d)/);
+    expect(screen.getByText("Prévu par ton programme : 2:30")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "+15 s" }));
+    await waitFor(async () => expect((await localDb.meta.get(REST_LENGTHS_KEY))?.value).toEqual({ [CURL.id]: 60, [blocks[0]!.id]: 165 }));
+    await tap(user, "Je repars");
+    await tap(user, "Série faite");
+    expect(await screen.findByRole("timer")).toHaveTextContent(/^2:4/);
+  }, 15_000);
+});
+
 describe("Gym Mode", () => {
   it("opens from the running Workout, logs the set shown, then rests", async () => {
     const user = userEvent.setup();

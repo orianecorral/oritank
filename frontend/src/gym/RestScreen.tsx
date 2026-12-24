@@ -73,6 +73,9 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
             >
               {over ? `+${formatClock(-left)}` : formatClock(left + 999)}
             </time>
+            {rest.planned !== undefined && (
+              <p className="text-center text-sm">{t("gym.rest.planned", { time: formatClock(rest.planned * 1000) })}</p>
+            )}
             <span aria-hidden="true" className="block h-1.5 bg-white/20">
               <span className="block h-full bg-white" style={{ width: `${over ? 0 : Math.min(100, (left / (rest.seconds * 1000)) * 100)}%` }} />
             </span>
