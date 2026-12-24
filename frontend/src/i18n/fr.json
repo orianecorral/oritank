@@ -1454,7 +1454,7 @@
     },
     "watch": {
       "title": "Ta montre Garmin",
-      "body": "C'est facultatif. Si tu relies ta montre, ton sommeil, ta fréquence cardiaque, ta Body Battery et tes pas sont enregistrés dans ton compte. La clé reste sur ton téléphone et le serveur ne la garde pas."
+      "body": "C'est facultatif. Si tu relies ta montre, ton sommeil, ta fréquence cardiaque, ta Body Battery et tes pas sont enregistrés dans ton compte. La clé reste sur ton téléphone et le serveur ne la garde pas. La personne qui gère oritank peut enregistrer la sienne sur le serveur."
     },
     "others": {
       "title": "Musique et dictée",
@@ -1472,8 +1472,12 @@
       "title": "Une question",
       "body": "Écris à la personne qui t'a donné accès à oritank. Son adresse de contact figure aussi sur l'écran de connexion de Google."
     },
-    "updated": "Mis à jour le 23 décembre 2026.",
-    "open": "Ouvrir oritank"
+    "updated": "Mis à jour le 24 décembre 2026.",
+    "open": "Ouvrir oritank",
+    "cycle": {
+      "title": "Ton cycle menstruel",
+      "body": "C'est facultatif et désactivé tant que tu ne l'actives pas. Les dates de règles que tu notes sont enregistrées dans ton compte, ne sont envoyées à aucun autre service et ne changent pas ton programme. Dans Réglages, « Effacer mon cycle » les efface partout."
+    }
   },
   "warmup": {
     "open": "+ Échauffement",
@@ -1487,5 +1491,58 @@
     "add_one": "Ajouter {{count}} série",
     "add_other": "Ajouter {{count}} séries",
     "promise": "L'échauffement ne compte ni dans tes records ni dans ton volume. La prochaine fois, oritank te reproposera celui-ci."
+  },
+  "cycle": {
+    "title": "Cycle menstruel",
+    "pitch": "Note tes règles pour voir le jour de ton cycle à côté de tes séances. C'est facultatif, et oritank ne change jamais ton programme pour ça.",
+    "consent": "En l'activant, tu acceptes que les dates que tu notes soient enregistrées dans ton compte oritank, en ligne et sur tes appareils. Elles ne partent nulle part ailleurs et tu peux les effacer ici.",
+    "isOn": "Affiché sur l'écran Aujourd'hui, le calendrier et tes séances terminées.",
+    "open": "Ouvrir mon cycle",
+    "turnOn": "Activer",
+    "hide": "Masquer sur ce téléphone",
+    "erase": "Effacer mon cycle",
+    "confirmErase": "Tout effacer, ici et en ligne ?",
+    "nothing": "Note tes dernières règles pour commencer.",
+    "old": "Dernières règles notées : {{date}}.",
+    "first": "Note le premier jour de tes dernières règles.",
+    "day": "Jour {{n}} du cycle",
+    "next": "règles vers le {{date}}",
+    "nextLong": "Prochaines règles vers le {{date}}.",
+    "estimate": "C'est une estimation d'après tes derniers cycles, pas un moyen de contraception.",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "lastDayOptional": "Dernier jour (facultatif)",
+    "noteStart": "Noter le début des règles",
+    "noteEnd": "Noter la fin des règles",
+    "past": "Règles notées",
+    "pastHint": "Ajoute tes dernières règles pour avoir la durée de tes cycles.",
+    "fromTo": "{{from}} – {{to}}",
+    "from": "{{from}}",
+    "length_one": "cycle de {{count}} jour",
+    "length_other": "cycle de {{count}} jours",
+    "addPast": "Ajouter des règles passées",
+    "addHint": "Recopie-les une par une depuis ton autre appli.",
+    "edit": "Corriger",
+    "save": "Enregistrer",
+    "add": "Ajouter",
+    "added": "Ajouté : {{date}}.",
+    "delete": "Supprimer ces règles",
+    "confirmDelete": "Supprimer ?",
+    "mark": "Règles",
+    "parts": "Séances et cycle",
+    "days": "Jours",
+    "workouts": "Séances",
+    "part": "{{from}} à {{to}}",
+    "partLast": "{{from}} et plus",
+    "partsHint": "Nombre de séances, et moyennes de ta montre, sur tous les cycles notés.",
+    "problem": {
+      "date": "Choisis une date.",
+      "future": "Cette date n'est pas encore passée.",
+      "order": "Le dernier jour est avant le premier.",
+      "long": "Plus de 20 jours : vérifie les dates.",
+      "near": "Des règles sont déjà notées à moins de 15 jours de cette date."
+    },
+    "dayWord": "Jour",
+    "ofUsual": "sur {{n}} en moyenne"
   }
 }

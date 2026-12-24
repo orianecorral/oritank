@@ -11,6 +11,7 @@ import { Invitations } from "../auth/Invitations";
 import { isGuest, useMe } from "../auth/useMe";
 import { useSignOut } from "../auth/useSignOut";
 import { localDb } from "../db/local";
+import { CycleSetting } from "../cycle/CycleSetting";
 import { ExportButton } from "../exports/ExportButton";
 import { GarminSetting } from "../health/GarminSetting";
 import { MusicSetting } from "../music/MusicSetting";
@@ -113,6 +114,7 @@ export function SettingsPage() {
       <VoiceSetting />
       <MusicSetting />
       {me.data?.can_invite && <GarminSetting />}
+      <CycleSetting />
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t("settings.storage")}</span>
         <span className="text-muted">{t(STORAGE_KEYS[storage.data ?? "unknown"])}</span>

@@ -15,6 +15,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
+from oritank.api.cycle import PeriodOut
 from oritank.api.deps import CurrentAthlete, Db
 from oritank.api.garmin import HealthDayOut, WorkoutHeartOut
 from oritank.api.logging import BlockOut, ExerciseNoteOut, SetOut, WeighInOut, WorkoutOut
@@ -29,7 +30,7 @@ from oritank.api.programs import (
 )
 from oritank.api.videos import ClipOut, FileOut
 from oritank.changes import BadCursor, changes_page, parse_cursor
-from oritank.health.models import HealthDay, WorkoutHeart
+from oritank.health.models import HealthDay, Period, WorkoutHeart
 from oritank.programs.models import (
     AttemptPlan,
     DayEntry,
@@ -79,6 +80,7 @@ SYNCED: list[SyncedTable] = [
     # Only the server writes these, from the Athlete's watch: the phone has nothing to push.
     SyncedTable("health_days", HealthDay, HealthDayOut),
     SyncedTable("workout_hearts", WorkoutHeart, WorkoutHeartOut),
+    SyncedTable("periods", Period, PeriodOut),
 ]
 
 

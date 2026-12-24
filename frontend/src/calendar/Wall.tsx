@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { usePeriodDays } from "../cycle/hooks";
 import type { Calendar, CalendarItem } from "./logic";
 import { dayNumber, longDay, shortDay, shortName, weekName, weekTag, weekdayShort } from "./text";
 
@@ -22,6 +23,7 @@ const linesIn = (px: number) => Math.floor((px - 3) / 11);
 export function Wall({ calendar, titleOf, onOpen, onDay, onWeek }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const periods = usePeriodDays();
   const short = (item: CalendarItem) => (item.placed ? shortName(item.placed.session) : titleOf(item));
   return (
     <div className="isolate flex flex-col">
@@ -56,10 +58,11 @@ export function Wall({ calendar, titleOf, onOpen, onDay, onWeek }: Props) {
                 data-now={day === calendar.today || undefined}
                 data-off={calendar.off.has(day) ? "" : undefined}
               >
-                <button type="button" className="absolute inset-0" aria-label={longDay(day, lang)} onClick={() => onDay(day)} />
+                <button type="button" className="absolute inset-0" aria-label={longDay(day, lang)} aria-description={periods.has(day) ? t("cycle.mark") : undefined} onClick={() => onDay(day)} />
                 <span aria-hidden="true" className="cal-date">
                   {dayNumber(day)}
                 </span>
+                {periods.has(day) && <span aria-hidden="true" className="cal-period top-1 right-0.5" />}
                 {items.map((item) => (
                   <button
                     key={item.id}

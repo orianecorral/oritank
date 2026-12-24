@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { LANGUAGES } from "../i18n";
 import { AuthPage } from "./AuthPage";
 
-const SECTIONS = ["stored", "where", "drive", "watch", "others", "sharing", "control", "contact"] as const;
+const SECTIONS = ["stored", "where", "drive", "watch", "cycle", "others", "sharing", "control", "contact"] as const;
 
 /** The text with its web addresses made into links. */
 function linked(text: string) {

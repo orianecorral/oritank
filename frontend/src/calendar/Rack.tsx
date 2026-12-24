@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { usePeriodDays } from "../cycle/hooks";
 import type { Calendar, CalendarItem, CalendarWeek } from "./logic";
 import { dayNumber, longDay, shortDay, weekName, weekdayShort } from "./text";
 
@@ -22,6 +23,7 @@ const PLATE_PX = (level: number, i: number) => 38 - (level - 1 - i) * 4;
 export function Rack({ calendar, week, titleOf, onOpen, onDay, onWeek }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const periods = usePeriodDays();
   return (
     <>
       <div data-rack className="cal-rack isolate">
@@ -30,11 +32,12 @@ export function Rack({ calendar, week, titleOf, onOpen, onDay, onWeek }: Props) 
           const off = calendar.off.get(day);
           return (
             <div key={day} data-day={day} className="cal-rung" data-now={day === calendar.today || undefined} data-off={off ? "" : undefined}>
-              <button type="button" className="absolute inset-0" aria-label={longDay(day, lang)} onClick={() => onDay(day)} />
+              <button type="button" className="absolute inset-0" aria-label={longDay(day, lang)} aria-description={periods.has(day) ? t("cycle.mark") : undefined} onClick={() => onDay(day)} />
               <span aria-hidden="true" className="cal-day">
                 {day === calendar.today ? t("calendar.todayShort") : weekdayShort(day, lang)}
                 <b>{dayNumber(day)}</b>
               </span>
+              {periods.has(day) && <span aria-hidden="true" className="cal-period top-1.5 left-1" />}
               <span aria-hidden="true" className="cal-pin left-11" />
               <span aria-hidden="true" className="cal-pin right-11" />
               {off && <span className="cal-off">{off.title ?? t("calendar.off")}</span>}

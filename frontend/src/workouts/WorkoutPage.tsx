@@ -5,6 +5,7 @@ import type { CatalogExercise } from "../catalog/types";
 import { CompetitionLifts } from "../competitions/CompetitionLifts";
 import { isCompetition } from "../competitions/logic";
 import { federationName } from "../competitions/rulesets";
+import { WorkoutCycleDay } from "../cycle/CycleRow";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
 import { HeartCard } from "../health/HeartCard";
@@ -257,6 +258,7 @@ export function WorkoutPage() {
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
       {workout.finished_at !== null && <HeartCard workout={workout} />}
+      {workout.finished_at !== null && <WorkoutCycleDay day={localDate(new Date(workout.started_at))} />}
 
       {competition ? (
         <CompetitionLifts
