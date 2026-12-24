@@ -12,7 +12,7 @@ import { VideoQueueBar } from "../videos/QueueBar";
 import { RunningWorkoutBar } from "../workouts/WorkoutClock";
 
 const TABS = [
-  { to: "/workout", key: "nav.workout", icon: "M4 12h4m8 0h4M8 8v8m8-8v8M8 12h8" },
+  { to: "/workout", key: "nav.workout", icon: "M4 11l8-7 8 7v9h-5v-6H9v6H4z" },
   { to: "/program", key: "nav.program", icon: "M5 5h14v14H5zM5 10h14M10 5v14" },
   { to: "/history", key: "nav.history", icon: "M12 8v4l3 2M4 5v4h4M4.5 9A8 8 0 1 1 4 12" },
   { to: "/progress", key: "nav.progress", icon: "M4 19l5-6 4 3 7-9" },

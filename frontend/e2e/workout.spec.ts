@@ -17,14 +17,14 @@ test("logs a whole Workout with the network off", async ({ page, context }) => {
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
   // One online visit caches the catalog.
-  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aujourd'hui", exact: true })).toBeVisible();
   await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,
   });
 
   await context.setOffline(true);
-  await page.getByRole("link", { name: "Séance", exact: true }).click();
+  await page.getByRole("link", { name: "Aujourd'hui", exact: true }).click();
 
   // Weigh-in (invented value).
   await page.getByRole("button", { name: "Me peser" }).click();

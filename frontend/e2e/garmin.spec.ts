@@ -13,9 +13,12 @@ test("the watch's data is read with the network off", async ({ page, context }) 
   });
   await page.getByRole("button", { name: "Essayer sans compte" }).tap();
   await expect(page.getByRole("button", { name: "Tout est synchronisé" })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole("link", { name: /Cette nuit/ })).toBeVisible({ timeout: 15_000 }); // the measures are on the phone
+  await expect(page.getByRole("region", { name: "Ta journée" })).toBeVisible({ timeout: 15_000 }); // the measures are on the phone
+  await page.getByRole("button", { name: "Non merci" }).tap();
+  if (process.env.SHOTS) await page.waitForTimeout(1200); // the title has risen
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/today.png` });
   await context.setOffline(true);
-  await page.getByRole("link", { name: /Cette nuit/ }).tap();
+  await page.getByRole("region", { name: "Ta journée" }).getByRole("link").tap();
   await expect(page.getByRole("button", { name: "Forme", pressed: true })).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
   await page.reload();

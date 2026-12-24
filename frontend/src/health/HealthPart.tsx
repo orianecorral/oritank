@@ -2,14 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { shortDay } from "../calendar/text";
 import { Card } from "../progress/ProgressTab";
-import { formatNumber } from "../workouts/format";
 import { localDate } from "../workouts/logic";
-import { sleepText } from "./format";
+import { averageOf, isMeasured, MEASURES, type Measure, measureText } from "./measures";
 import type { HealthDay } from "./types";
 
 const PAGE = 14;
-const MEASURES = ["sleep_s", "resting_bpm", "steps"] as const;
-type Measure = (typeof MEASURES)[number];
 
 /** The Progress part on sleep, resting heart rate and steps: averages over the chosen period, then each day, latest first. */
 export function HealthPart({ days, start }: { days: readonly HealthDay[]; start: Date | null }) {
@@ -17,17 +14,10 @@ export function HealthPart({ days, start }: { days: readonly HealthDay[]; start:
   const [count, setCount] = useState(PAGE);
   const today = localDate(new Date());
   const from = start === null ? "" : localDate(start);
-  // `== null`: a day kept on the phone from before steps were read has no such field.
-  const shown = days.filter((d) => d.day >= from && MEASURES.some((m) => d[m] != null)).reverse();
+  const shown = days.filter((d) => d.day >= from && isMeasured(d)).reverse();
   if (shown.length === 0) return <p className="text-muted">{t("health.none")}</p>;
 
-  const show = (measure: Measure, n: number | null | undefined) =>
-    n == null ? "—" : measure === "sleep_s" ? sleepText(n, t) : formatNumber(Math.round(n), i18n.language);
-  function average(measure: Measure): number | null {
-    // Today's steps are still being walked.
-    const values = shown.flatMap((d) => (d[measure] == null || (measure === "steps" && d.day === today) ? [] : [d[measure]]));
-    return values.length === 0 ? null : values.reduce((sum, n) => sum + n, 0) / values.length;
-  }
+  const show = (measure: Measure, n: number | null | undefined) => measureText(measure, n, t, i18n.language);
 
   return (
     <>
@@ -36,7 +26,7 @@ export function HealthPart({ days, start }: { days: readonly HealthDay[]; start:
           {MEASURES.map((measure) => (
             <div key={measure} className="flex flex-col-reverse justify-end gap-1">
               <dt className="text-xs text-muted">{t(`health.measure.${measure}`)}</dt>
-              <dd className="figure whitespace-nowrap text-3xl leading-none">{show(measure, average(measure))}</dd>
+              <dd className="figure whitespace-nowrap text-3xl leading-none">{show(measure, averageOf(measure, shown, today))}</dd>
             </div>
           ))}
         </dl>

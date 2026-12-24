@@ -46,7 +46,7 @@ test("the owner invites someone, who joins on their own phone and later deletes 
   await phone.getByLabel("E-mail").fill(`sam-${Date.now()}@example.com`);
   await phone.getByLabel("Mot de passe").fill("another horse battery");
   await phone.getByRole("button", { name: "Créer mon compte" }).tap();
-  await expect(phone.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await expect(phone.getByRole("heading", { name: "Aujourd'hui", exact: true })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole("list", { name: "Invitations" })).toContainText("A créé son compte");

@@ -103,7 +103,7 @@ describe("joining with an invitation", () => {
   it("creates the account and opens the app", async () => {
     renderApp("/join#secret-token");
     await fill();
-    expect(await screen.findByRole("heading", { name: "Séance" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Aujourd'hui" })).toBeInTheDocument();
     expect(backend.accountRequests).toEqual([
       ["invitations/check", { token: "secret-token" }],
       [

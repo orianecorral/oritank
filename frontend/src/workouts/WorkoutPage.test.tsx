@@ -245,7 +245,7 @@ describe("Workout screen", () => {
     await user.click(screen.getByRole("button", { name: "Terminer la séance" }));
     await screen.findByText("Terminée");
     const finished = (await localDb.workouts.get(workout.id))?.finished_at;
-    await user.click(screen.getByRole("link", { name: "← Séances" }));
+    await user.click(screen.getByRole("link", { name: "← Aujourd'hui" }));
     await user.click(screen.getByRole("link", { name: "Historique" }));
     await user.click(await screen.findByRole("link", { name: /Squat/ }));
     expect(await screen.findByText("Terminée")).toBeInTheDocument();

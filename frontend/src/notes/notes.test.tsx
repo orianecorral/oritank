@@ -135,7 +135,7 @@ describe("notes in a Workout", () => {
     renderApp(`/workout/${workout.id}`);
     await user.click(await screen.findByRole("button", { name: "+ Note de séance" }));
     await user.type(screen.getByLabelText("Note de séance"), "Bien dormi");
-    await user.click(screen.getByRole("link", { name: "← Séances" }));
+    await user.click(screen.getByRole("link", { name: "← Aujourd'hui" }));
     await waitFor(async () => expect((await localDb.workouts.get(workout.id))?.note).toBe("Bien dormi"));
     await user.click(screen.getByRole("link", { name: "Historique" }));
     expect(await screen.findByText("Bien dormi")).toBeInTheDocument();

@@ -21,7 +21,7 @@ describe("the welcome on the Workout tab", () => {
     const user = userEvent.setup();
     renderApp("/workout");
     await user.click(await screen.findByRole("link", { name: "Faire la visite (1 min)" }));
-    for (const [i, title] of ["Séance", "Mode salle", "Programme", "Historique", "Progrès", "Même sans réseau"].entries()) {
+    for (const [i, title] of ["Aujourd'hui", "Mode salle", "Programme", "Historique", "Progrès", "Même sans réseau"].entries()) {
       const card = await screen.findByRole("dialog", { name: title });
       expect(card).toHaveTextContent(`${i + 1} sur 6`);
       expect(within(card).getByRole("heading")).toHaveFocus();
