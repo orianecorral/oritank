@@ -13,12 +13,14 @@ test("the watch's data is read with the network off", async ({ page, context }) 
   });
   await page.getByRole("button", { name: "Essayer sans compte" }).tap();
   await expect(page.getByRole("button", { name: "Tout est synchronisé" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("link", { name: /Cette nuit/ })).toBeVisible({ timeout: 15_000 }); // the measures are on the phone
   await context.setOffline(true);
   await page.getByRole("link", { name: /Cette nuit/ }).tap();
-  await expect(page.getByRole("button", { name: "Forme", pressed: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Sommeil/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sommeil", pressed: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Nuits" })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("img", { name: /^Cœur au repos/ })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Nuits" }).getByRole("listitem").first()).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/sleep.png` });
   await page.getByRole("link", { name: "Historique", exact: true }).tap();
   await page.getByRole("list", { name: "Séances passées" }).getByRole("link").first().tap();
   await expect(page.getByRole("region", { name: "Côté montre" }).getByRole("img")).toBeVisible();

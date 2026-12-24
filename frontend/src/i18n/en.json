@@ -958,7 +958,7 @@
       "strength": "Strength",
       "volume": "Volume",
       "bodyweight": "Weight",
-      "health": "Recovery"
+      "health": "Sleep"
     }
   },
   "hevy": {
@@ -1300,20 +1300,11 @@
     "avg": "Heart, average",
     "max": "Heart, highest",
     "heartChart": "Heart rate during the workout: {{avg}} bpm on average, {{max}} at most",
-    "average": "on average",
-    "none": "Nothing measured over this period.",
-    "chart": "{{name}}: {{average}} on average over {{count}} days",
-    "measure": {
-      "sleep_s": "Sleep",
-      "sleep_score": "Sleep score",
-      "resting_bpm": "Resting heart rate",
-      "body_battery": "Body Battery, highest"
-    },
-    "unit": {
-      "sleep_score": "{{n}}/100",
-      "resting_bpm": "{{n}} bpm",
-      "body_battery": "{{n}}/100"
-    }
+    "hours": "Hours of sleep",
+    "nights": "Nights",
+    "average_one": "on average over {{count}} night",
+    "average_other": "on average over {{count}} nights",
+    "none": "Nothing measured over this period."
   },
   "garmin": {
     "title": "Garmin watch",

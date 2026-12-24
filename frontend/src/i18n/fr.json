@@ -958,7 +958,7 @@
       "strength": "Force",
       "volume": "Volume",
       "bodyweight": "Poids",
-      "health": "Forme"
+      "health": "Sommeil"
     }
   },
   "hevy": {
@@ -1300,20 +1300,11 @@
     "avg": "Cœur, moyenne",
     "max": "Cœur, maximum",
     "heartChart": "Fréquence cardiaque pendant la séance : {{avg}} bpm en moyenne, {{max}} au maximum",
-    "average": "en moyenne",
-    "none": "Aucune mesure sur cette période.",
-    "chart": "{{name}} : {{average}} en moyenne sur {{count}} jours",
-    "measure": {
-      "sleep_s": "Sommeil",
-      "sleep_score": "Score de sommeil",
-      "resting_bpm": "Cœur au repos",
-      "body_battery": "Body Battery, au plus haut"
-    },
-    "unit": {
-      "sleep_score": "{{n}}/100",
-      "resting_bpm": "{{n}} bpm",
-      "body_battery": "{{n}}/100"
-    }
+    "hours": "Heures de sommeil",
+    "nights": "Nuits",
+    "average_one": "en moyenne sur {{count}} nuit",
+    "average_other": "en moyenne sur {{count}} nuits",
+    "none": "Aucune mesure sur cette période."
   },
   "garmin": {
     "title": "Montre Garmin",

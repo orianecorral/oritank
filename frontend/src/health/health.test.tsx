@@ -199,15 +199,34 @@ describe("the measures in the app", () => {
   it("adds a part to Progress, only with a watch", async () => {
     const { unmount } = renderApp("/progress?part=health");
     expect(await screen.findByRole("button", { name: "Force", pressed: true })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Forme" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sommeil" })).not.toBeInTheDocument();
     unmount();
     const today = localDate(new Date());
-    await localDb.healthDays.bulkPut([day(today), day(addDays(today, -1), { sleep_s: 6 * 3600, sleep_score: null, body_battery: null })]);
+    await localDb.healthDays.bulkPut([
+      day(today),
+      day(addDays(today, -1), { sleep_s: 6 * 3600, sleep_score: null }),
+      day(addDays(today, -2), { sleep_s: null }),
+    ]);
     renderApp("/progress?part=health");
-    const sleep = within(await screen.findByRole("region", { name: "Sommeil" }));
+    const sleep = within(await screen.findByRole("region", { name: "Heures de sommeil" }));
     expect(sleep.getByText("6 h 36")).toBeInTheDocument();
-    expect(sleep.getByRole("img", { name: /6 h 36 en moyenne sur 2 jours/ })).toBeInTheDocument();
-    expect(within(screen.getByRole("region", { name: "Score de sommeil" })).getAllByText("81/100")).not.toHaveLength(0);
+    expect(sleep.getByText("en moyenne sur 2 nuits")).toBeInTheDocument();
+    const nights = sleep.getAllByRole("listitem");
+    expect(nights).toHaveLength(2);
+    expect(nights[0]).toHaveTextContent(/score 81.*7 h 12/);
+    expect(nights[1]).toHaveTextContent(/6 h 00/);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("lists two weeks of nights, then more on request", async () => {
+    const today = localDate(new Date());
+    await localDb.healthDays.bulkPut(Array.from({ length: 20 }, (_, i) => day(addDays(today, -i))));
+    renderApp("/progress?part=health");
+    const list = await screen.findByRole("list", { name: "Nuits" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(14);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Afficher plus" }));
+    expect(within(list).getAllByRole("listitem")).toHaveLength(20);
+    expect(screen.queryByRole("button", { name: "Afficher plus" })).not.toBeInTheDocument();
   });
 
   it("shows the heart rate on a finished Workout, with the night before", async () => {
