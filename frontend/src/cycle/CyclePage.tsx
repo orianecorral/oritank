@@ -10,8 +10,10 @@ import { Card } from "../progress/ProgressTab";
 import { ConfirmButton } from "../workouts/ConfirmButton";
 import { useLogWrite, useWorkoutList } from "../workouts/hooks";
 import { localDate } from "../workouts/logic";
+import { nextText } from "./CycleRow";
 import { useCycle } from "./hooks";
 import { byPart, cycleLengths, cycleState, inOrder, type Problem, problemWith } from "./logic";
+import { PasteSheet } from "./PasteSheet";
 import { deletePeriods, savePeriod } from "./repo";
 import type { Period } from "./types";
 
@@ -25,6 +27,7 @@ export function CyclePage() {
   const [day, setDay] = useState(today);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [editing, setEditing] = useState<Period | "new" | null>(null);
+  const [pasting, setPasting] = useState(false);
   if (!cycle) return <p className="pt-4 text-muted">{t("common.loading")}</p>;
   if (!cycle.on) return <Navigate to="/settings" replace />;
   const { periods } = cycle;
@@ -57,7 +60,7 @@ export function CyclePage() {
         {state.day === null && <p className="text-sm">{state.last ? t("cycle.old", { date: longDay(state.last.start_on, lang) }) : t("cycle.first")}</p>}
         {state.next && (
           <p className="text-sm">
-            {t("cycle.nextLong", { date: longDay(state.next, lang) })} <span className="text-muted">{t("cycle.estimate")}</span>
+            {nextText(state.next, "cycle.nextLong", t, lang)} <span className="text-muted">{t("cycle.estimate")}</span>
           </p>
         )}
         <label className="flex items-center justify-between gap-3 text-sm font-medium">
@@ -94,7 +97,11 @@ export function CyclePage() {
         <button type="button" className="btn-secondary" onClick={() => setEditing("new")}>
           {t("cycle.addPast")}
         </button>
+        <button type="button" className="btn-secondary" onClick={() => setPasting(true)}>
+          {t("cycle.paste")}
+        </button>
       </Card>
+      {pasting && <PasteSheet periods={periods} today={today} onClose={() => setPasting(false)} />}
       {editing && <PeriodSheet key={editing === "new" ? "new" : editing.id} period={editing === "new" ? null : editing} periods={periods} today={today} onClose={() => setEditing(null)} />}
     </section>
   );

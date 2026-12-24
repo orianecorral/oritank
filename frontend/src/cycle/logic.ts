@@ -9,6 +9,8 @@ export const LONGEST_CYCLE = 60;
 export const SHORTEST_CYCLE = 15;
 /** The length is averaged over the latest cycles only: it changes with time. */
 const RECENT_CYCLES = 6;
+/** Cycles that differ by this many days or more give a range, not one date. */
+const UNEVEN_DAYS = 5;
 /** Without an end, a period is taken as over after this many days. */
 const OPEN_DAYS = 10;
 export const MAX_PERIOD_DAYS = 20;
@@ -28,9 +30,11 @@ export function cycleLengths(periods: readonly Period[]): Map<string, number> {
   return lengths;
 }
 
+const recentLengths = (periods: readonly Period[]): number[] => [...cycleLengths(periods).values()].slice(-RECENT_CYCLES);
+
 /** The usual length, from the latest known cycles; null before the first full one. */
 export function usualLength(periods: readonly Period[]): number | null {
-  const lengths = [...cycleLengths(periods).values()].slice(-RECENT_CYCLES);
+  const lengths = recentLengths(periods);
   return lengths.length === 0 ? null : Math.round(lengths.reduce((a, b) => a + b, 0) / lengths.length);
 }
 
@@ -48,20 +52,26 @@ export type CycleState = {
   open: Period | null;
   last: Period | null;
   usual: number | null;
-  /** When the next one may start: an estimate, null without a full cycle or once it makes no sense. */
-  next: string | null;
+  /**
+   * When the next one may start: an estimate, null without a full cycle or once it makes no sense.
+   * From the shortest to the longest of the latest cycles; the same day twice when they are regular.
+   */
+  next: { from: string; to: string } | null;
 };
 
 export function cycleState(periods: readonly Period[], today: string): CycleState {
   const last = inOrder(periods).at(-1) ?? null;
   const day = cycleDay(periods, today);
   const usual = usualLength(periods);
+  const lengths = recentLengths(periods);
+  const [shortest, longest] = [Math.min(...lengths), Math.max(...lengths)];
+  const span = longest - shortest >= UNEVEN_DAYS ? [shortest, longest] : [usual ?? 0, usual ?? 0];
   return {
     day,
     open: last && last.end_on === null && day !== null && day <= OPEN_DAYS ? last : null,
     last,
     usual,
-    next: last && usual !== null && day !== null ? addDays(last.start_on, usual) : null,
+    next: last && usual !== null && day !== null ? { from: addDays(last.start_on, span[0]!), to: addDays(last.start_on, span[1]!) } : null,
   };
 }
 

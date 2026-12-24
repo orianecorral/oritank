@@ -27,6 +27,11 @@ export async function savePeriod(db: LocalDb, dates: { start_on: string; end_on:
   });
 }
 
+/** Note several at once. */
+export async function savePeriods(db: LocalDb, periods: readonly { start_on: string; end_on: string | null }[], now: Date): Promise<void> {
+  await db.transaction("rw", tables(db), () => add(db.periods, periods.map((dates) => ({ ...stamp(now), ...dates })), now));
+}
+
 /** Delete one, or all of them: their dates go from this phone at once, and from the server when it hears of it. */
 export async function deletePeriods(db: LocalDb, now: Date, id?: string): Promise<void> {
   await db.transaction("rw", tables(db), async () => {

@@ -74,6 +74,27 @@ describe("the menstrual cycle", () => {
     expect(screen.getByText(/pas un moyen de contraception/)).toBeInTheDocument();
   });
 
+  it("adds a pasted list after showing what it understood", async () => {
+    await setCycleOn(localDb, true);
+    const user = userEvent.setup();
+    renderApp("/cycle");
+    await user.click(await screen.findByRole("button", { name: "Coller une liste" }));
+    const sheet = within(screen.getByRole("dialog"));
+    expect(sheet.getByRole("button", { name: "Ajouter" })).toBeDisabled();
+    const box = sheet.getByLabelText("Liste de dates");
+    fireEvent.change(box, { target: { value: "rien ici" } });
+    expect(sheet.getByRole("alert")).toHaveTextContent("Aucune date");
+    fireEvent.change(box, { target: { value: [70, 40, 5].map((n) => `${ago(n)} - ${ago(n - 4)}`).join("\n") } });
+    expect(within(sheet.getByRole("list", { name: "Dates comprises" })).getAllByRole("listitem")).toHaveLength(3);
+    await user.click(sheet.getByRole("button", { name: "Ajouter ces 3 dates" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await listPeriods(localDb)).toHaveLength(3);
+    // 30 then 35 days: a range, not one date.
+    expect(screen.getByText(/^Prochaines règles entre le/)).toBeInTheDocument();
+    await syncNow(localDb);
+    expect(fakeSync.rows("periods")).toHaveLength(3);
+  });
+
   it("shows the day on Today and on a finished Workout", async () => {
     await savePeriod(localDb, { start_on: ago(4), end_on: null }, new Date());
     const { unmount } = renderApp("/workout");

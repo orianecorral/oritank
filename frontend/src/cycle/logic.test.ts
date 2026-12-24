@@ -26,10 +26,15 @@ describe("cycles", () => {
   });
 
   it("estimates the next start only after a full cycle", () => {
-    expect(cycleState(THREE, "2026-03-13")).toMatchObject({ day: 12, usual: 29, next: "2026-03-31", open: null });
+    expect(cycleState(THREE, "2026-03-13")).toMatchObject({ day: 12, usual: 29, next: { from: "2026-03-31", to: "2026-03-31" }, open: null });
     expect(cycleState([THREE[0]!], "2026-03-13").next).toBeNull();
     expect(cycleState(THREE, "2026-08-01")).toMatchObject({ day: null, next: null });
     expect(cycleState([], "2026-03-13")).toMatchObject({ day: null, last: null });
+  });
+
+  it("gives a range when the latest cycles are uneven", () => {
+    const uneven = [period("2026-01-01"), period("2026-01-27"), period("2026-03-06")]; // 26 then 38 days
+    expect(cycleState(uneven, "2026-03-13")).toMatchObject({ usual: 32, next: { from: "2026-04-01", to: "2026-04-13" } });
   });
 
   it("keeps a period open until its end is noted, but not for ever", () => {
