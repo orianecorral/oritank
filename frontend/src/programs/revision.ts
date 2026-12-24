@@ -44,6 +44,8 @@ export type Change = {
   after: SessionContent | null;
   /** The Athlete changed or deleted this Session in the app since. */
   edited: boolean;
+  /** Its day is behind, or a later Session is logged: it may have been trained without being logged. */
+  past: boolean;
 };
 
 export type Revision = {
@@ -152,13 +154,89 @@ function pair(before: readonly BaseSession[], after: readonly SessionContent[], 
   return pairs;
 }
 
+type WeekTitle = { block: string | null; week: number | null; text: string | null };
+
+/** What a Week calls itself: "BLOC 1 - Semaine 3" is week 3 of block 1. Without a phase its number is its title. */
+function titleOf({ number, phase }: Pick<FileWeek, "number" | "phase">): WeekTitle {
+  if (phase === null) return { block: null, week: number, text: null };
+  const text = phase.trim().toLowerCase();
+  const week = /(?:semaine|week)\s*(?:n\s*°\s*)?(\d+)/.exec(text)?.[1];
+  const block = /bloc(?:k)?\s*(\d+)/.exec(text)?.[1] ?? null;
+  return week === undefined ? { block, week: null, text } : { block, week: Number(week), text: null };
+}
+
+const sameTitle = (a: WeekTitle, b: WeekTitle) =>
+  a.week === b.week && a.text === b.text && (a.block === b.block || (a.week !== null && (a.block === null || b.block === null)));
+
+/** The number of a Week that comes after all those known: "Semaine 3" after "Semaine 2", or a new block. */
+function numberAfter(base: readonly BaseWeek[], week: FileWeek): number | null {
+  const title = titleOf(week);
+  const last = base.at(-1);
+  const known = base.filter((b) => titleOf(b).week !== null).at(-1);
+  if (!last) return null;
+  // Another name than the Week in its place: a new one. Wrongly added, it shows; wrongly merged, it would not.
+  if (title.week === null) return base.find((b) => b.number === week.number)?.phase ? last.number + 1 : null;
+  if (!known) return null;
+  const before = titleOf(known);
+  if (title.block !== null && before.block !== null && title.block !== before.block) {
+    return Number(title.block) > Number(before.block) ? last.number + title.week : null;
+  }
+  const number = known.number + title.week - (before.week as number);
+  return number > last.number ? number : null;
+}
+
+/**
+ * The file's Weeks under the numbers they have in the Program. A coach's sheet numbers its Weeks
+ * in order, so when the old ones are deleted from it the rest move up; their titles say which
+ * they are. A Week with no counterpart follows on from the one before it.
+ */
+export function alignWeeks(base: readonly BaseWeek[], file: readonly FileWeek[]): FileWeek[] {
+  const titles = base.map(titleOf);
+  const used = new Set<number>();
+  const found = file.map((week): number | null => {
+    const title = titleOf(week);
+    const fits = base.filter((b, i) => !used.has(b.number) && sameTitle(titles[i] as WeekTitle, title));
+    // Several Weeks may share a phase ("Force"): then only the same number tells.
+    const match = fits.find((b) => b.number === week.number) ?? (fits.length === 1 ? fits[0] : undefined);
+    if (match) used.add(match.number);
+    return match?.number ?? null;
+  });
+  if (file[0] && !found.some((n) => n !== null)) found[0] = numberAfter(base, file[0]);
+  const firstFound = found.findIndex((n) => n !== null);
+  if (firstFound < 0) return [...file];
+  let last = (found[firstFound] as number) - ((file[firstFound] as FileWeek).number - (file[0] as FileWeek).number) - 1;
+  const numbers = file.map((week, i) => {
+    const step = i === 0 ? 1 : week.number - (file[i - 1] as FileWeek).number;
+    last = found[i] ?? last + step;
+    return last;
+  });
+  // Titles that contradict the order tell nothing.
+  if (numbers.some((n, i) => n < 1 || (i > 0 && n <= (numbers[i - 1] as number)))) return [...file];
+  return file.map((week, i) => {
+    const number = numbers[i] as number;
+    if (number === week.number) return week;
+    const old = base.find((b) => b.number === number);
+    return { ...week, number, phase: week.phase ?? (old ? old.phase : `Semaine ${week.number}`) };
+  });
+}
+
+/** The Sessions nobody should lose by default: see `Change.past`. */
+function pastSessions(program: LoadedProgram, logged: ReadonlySet<string>, today: string): Set<string> {
+  const all = program.weeks.flatMap((w) => w.sessions.map((s) => s.session));
+  const lastLogged = all.reduce((last, s, i) => (logged.has(s.id) ? i : last), -1);
+  return new Set(all.filter((s, i) => i < lastLogged || (s.planned_on !== null && s.planned_on < today)).map((s) => s.id));
+}
+
 export function compareVersions(
   base: readonly BaseWeek[],
   program: LoadedProgram,
-  file: readonly FileWeek[],
+  written: readonly FileWeek[],
   logged: ReadonlySet<string>,
   canon: Canon,
+  today: string,
 ): Revision {
+  const file = alignWeeks(base, written);
+  const past = pastSessions(program, logged, today);
   const current = new Map(snapshot(program).flatMap((w) => w.sessions.map((s) => [s.id as string, s])));
   const changes: Change[] = [];
   let locked = 0;
@@ -174,12 +252,12 @@ export function compareVersions(
       const now = id === null ? undefined : current.get(id);
       const change = { key: `${week.number}:${place}`, week: week.number, place, after };
       if (!now) {
-        changes.push({ ...change, kind: "added", sessionId: null, before: null, edited: was !== undefined });
+        changes.push({ ...change, kind: "added", sessionId: null, before: null, edited: was !== undefined, past: false });
         return { ...out, id: null };
       }
       if (sameSession(now, after, canon)) return out; // the app already says so
       if (logged.has(id as string)) locked += 1;
-      else changes.push({ ...change, kind: "changed", sessionId: id, before: now, edited: !sameSession(now, was as BaseSession, canon) });
+      else changes.push({ ...change, kind: "changed", sessionId: id, before: now, edited: !sameSession(now, was as BaseSession, canon), past: past.has(id as string) });
       return out;
     });
     remove(old?.sessions.filter((s) => ![...pairs.values()].includes(s)) ?? [], week.number);
@@ -209,6 +287,7 @@ export function compareVersions(
         before: now,
         after: null,
         edited: !sameSession(now, was, canon),
+        past: past.has(now.id as string),
       });
     }
   }

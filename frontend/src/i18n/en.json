@@ -1377,7 +1377,8 @@
     "kind": {
       "changed": "Changed",
       "added": "New session",
-      "removed": "Removed from the file"
+      "removed": "Removed from the file",
+      "missing": "Not in the file"
     },
     "edited": {
       "changed": "You also changed this session in oritank. Taking it replaces your changes.",
@@ -1416,7 +1417,10 @@
       "no_file": "Google sent no file. Start again and choose your program in the list.",
       "refused": "You did not give access to Google.",
       "offline": "No connection. Try again later."
-    }
+    },
+    "pastRemoved": "This session is already behind you: it stays in your program. Tick it only if you want to delete it.",
+    "pastChanged": "This session is already behind you: it stays as it is unless you tick it.",
+    "missingHint": "It stays in your program. Tick it only if you want to delete it."
   },
   "privacy": {
     "title": "Privacy",

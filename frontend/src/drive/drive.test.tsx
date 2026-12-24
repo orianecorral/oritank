@@ -176,6 +176,33 @@ describe("an update of the Program", () => {
   });
 });
 
+describe("linking the file again", () => {
+  it("never ticks what the file lacks, and takes the new Week without losing the old one", async () => {
+    const user = userEvent.setup();
+    google.draft = { ...file(3), weeks: [{ number: 1, phase: "Semaine 2", sessions: [{ label: "Suite", weekday: null, rest: null, rows: [draftRow("Dips")] }] }] };
+    await localDb.meta.put({ key: DRIVE_PENDING_KEY, value: { state: "s1", programId } });
+    renderApp("/drive?state=s1&code=c1&picked_file_ids=file-9");
+    const old = within(await screen.findByRole("article", { name: "Jour 1 · Lourd" }));
+    expect(old.getByText("Absente du fichier")).toBeInTheDocument();
+    expect(old.getByRole("checkbox")).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Mettre à jour 1 séance" }));
+    expect(await screen.findByText("1 séance mise à jour.")).toBeInTheDocument();
+    const { weeks } = (await loadProgram(localDb, programId))!;
+    expect(weeks.map((w) => [w.week.position, w.sessions.map((s) => s.session.name)])).toEqual([[0, ["Lourd"]], [1, ["Suite"]]]);
+  });
+
+  it("keeps a Session whose day is behind when a later version drops it", async () => {
+    const { session } = (await loadProgram(localDb, programId))!.weeks[0]!.sessions[0]!;
+    await localDb.programSessions.update(session.id, { planned_on: "2020-01-06" });
+    const draft = { ...file(3), weeks: [{ number: 2, phase: null, sessions: file(3).weeks[0]!.sessions }] };
+    publish(draft);
+    await followed({ pending: { modified: "v2", draft } });
+    renderApp(`/program/${programId}/update`);
+    const card = within((await screen.findByText(/Cette séance est déjà passée/)).closest("article")!);
+    expect(card.getByRole("checkbox")).not.toBeChecked();
+  });
+});
+
 describe("the sign-in at Google", () => {
   it("asks for one file, to read, and nothing more", async () => {
     const url = new URL(await signInUrl(localDb, "client-1", programId));

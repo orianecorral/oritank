@@ -1371,13 +1371,14 @@
     "updateTitle": "Mise à jour du programme",
     "choose": "Coche ce que tu veux reprendre du fichier. Rien ne change avant ta validation.",
     "chooseFirst": "Voici tout ce qui diffère entre ton programme et le fichier, y compris ce que tu as modifié dans oritank. Coche ce que tu veux reprendre du fichier.",
-    "locked_one": "{{count}} séance déjà faite a changé dans le fichier : elle reste comme tu l'as faite.",
-    "locked_other": "{{count}} séances déjà faites ont changé dans le fichier : elles restent comme tu les as faites.",
+    "locked_one": "{{count}} séance déjà faite diffère du fichier : elle reste comme tu l'as faite.",
+    "locked_other": "{{count}} séances déjà faites diffèrent du fichier : elles restent comme tu les as faites.",
     "attempts": "Les tentatives de compétition du fichier ne sont pas suivies : change-les dans oritank.",
     "kind": {
       "changed": "Modifiée",
       "added": "Nouvelle séance",
-      "removed": "Retirée du fichier"
+      "removed": "Retirée du fichier",
+      "missing": "Absente du fichier"
     },
     "edited": {
       "changed": "Tu as aussi modifié cette séance dans oritank. La reprendre remplace tes changements.",
@@ -1416,7 +1417,10 @@
       "no_file": "Google n'a transmis aucun fichier. Recommence et choisis ton programme dans la liste.",
       "refused": "Tu n'as pas donné l'accès à Google.",
       "offline": "Pas de réseau. Réessaie plus tard."
-    }
+    },
+    "pastRemoved": "Cette séance est déjà passée : elle reste dans ton programme. Coche-la seulement si tu veux la supprimer.",
+    "pastChanged": "Cette séance est déjà passée : elle reste comme elle est, sauf si tu la coches.",
+    "missingHint": "Elle reste dans ton programme. Coche-la seulement si tu veux la supprimer."
   },
   "privacy": {
     "title": "Confidentialité",
