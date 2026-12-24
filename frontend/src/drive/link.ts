@@ -9,6 +9,7 @@ import type { LocalDb } from "../db/local";
 import type { ImportDraft } from "../programs/importDraft";
 import { activeProgram, applyRevision, loadProgram, sessionLogs } from "../programs/repo";
 import { type BaseWeek, type Canon, type Revision, compareVersions, fileWeeks, snapshot } from "../programs/revision";
+import { localDate } from "../workouts/logic";
 
 export const DRIVE_KEY = "drive:link";
 export const DRIVE_PENDING_KEY = "drive:pending";
@@ -189,7 +190,7 @@ export async function readRevision(db: LocalDb): Promise<WaitingRevision | null>
     program.weeks.flatMap((w) => w.sessions.map((s) => s.session.id)),
   );
   const file = fileWeeks(draft, (name) => ids.get(name) ?? UNKNOWN + name);
-  return { link, draft, revision: compareVersions(link.base, program, file, new Set(logs.keys()), canon), canon };
+  return { link, draft, revision: compareVersions(link.base, program, file, new Set(logs.keys()), canon, localDate(new Date())), canon };
 }
 
 /** Remember which Exercise each name of the waiting version is. */

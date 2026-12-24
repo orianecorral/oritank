@@ -3,10 +3,11 @@ import { LocalDb } from "../db/local";
 import type { DraftRow, DraftWeek } from "./importDraft";
 import { draftRow, importDraft } from "./importFixtures";
 import { applyRevision, importProgram, loadProgram, startSession, updatePrescription, updateSession } from "./repo";
-import { type BaseWeek, compareVersions, fileWeeks, lineChanges, snapshot } from "./revision";
+import { type BaseWeek, alignWeeks, compareVersions, fileWeeks, lineChanges, snapshot } from "./revision";
 
 // Every value below is invented.
 const NOW = new Date("2026-03-20T12:00:00Z");
+const TODAY = "2026-03-20";
 const day = (label: string | null, ...rows: DraftRow[]) => ({ label, weekday: null, rest: null, rows });
 const week = (number: number, ...sessions: DraftWeek["sessions"]): DraftWeek => ({ number, phase: null, sessions });
 const id = (name: string) => name;
@@ -25,7 +26,7 @@ beforeEach(async () => {
 
 const program = async () => (await loadProgram(db, programId))!;
 async function compare(weeks: DraftWeek[], logged: string[] = [], canon = id) {
-  return compareVersions(base, await program(), fileWeeks({ weeks }, id), new Set(logged), canon);
+  return compareVersions(base, await program(), fileWeeks({ weeks }, id), new Set(logged), canon, TODAY);
 }
 const kinds = (r: Awaited<ReturnType<typeof compare>>) => r.changes.map((c) => `${c.week}.${c.place} ${c.kind}${c.edited ? " edited" : ""}`);
 /** The Program in short: each Session's name and "exercise sets". */
@@ -88,6 +89,50 @@ describe("comparing two versions of the file", () => {
       [null, "row 3"],
       ["dip 3", null],
     ]);
+  });
+});
+
+describe("Sessions that are behind", () => {
+  it("are told apart, by their day or by a later logged one", async () => {
+    const [a, b, c] = (await program()).weeks.flatMap((w) => w.sessions.map((s) => s.session.id));
+    const gone = [week(3, day("C", draftRow("dip")))];
+    const past = (r: Awaited<ReturnType<typeof compare>>) => r.changes.filter((x) => x.past).map((x) => x.sessionId);
+    expect(past(await compare(gone))).toEqual([]);
+    expect(past(await compare(gone, [b!]))).toEqual([a]);
+    await db.programSessions.update(c!, { planned_on: "2026-03-19" });
+    expect(past(await compare(gone))).toEqual([c]);
+    await db.programSessions.update(c!, { planned_on: TODAY });
+    expect(past(await compare(gone))).toEqual([]);
+  });
+});
+
+describe("a file whose old Weeks were deleted", () => {
+  const titled = (number: number, phase: string | null): BaseWeek => ({ id: null, number, phase, sessions: [] });
+  const known = [titled(1, "TRANSITION"), titled(2, "BLOC 1 - Semaine 1"), titled(3, "BLOC 1 - Semaine 2")];
+  const align = (base: BaseWeek[], ...phases: (string | null)[]) =>
+    alignWeeks(
+      base,
+      phases.map((phase, i) => ({ number: i + 1, phase, sessions: [] })),
+    ).map((w) => [w.number, w.phase]);
+
+  it("keeps each Week's place in the Program by its title", () => {
+    expect(align(known, "TRANSITION", "BLOC 1 - Semaine 1", "BLOC 1 - Semaine 2", "BLOC 1 - Semaine 3").map(([n]) => n)).toEqual([1, 2, 3, 4]);
+    expect(align(known, null, null)).toEqual([[2, "BLOC 1 - Semaine 1"], [3, "BLOC 1 - Semaine 2"]]);
+    expect(align(known, "BLOC 1 - Semaine 2", "BLOC 1 - Semaine 3")).toEqual([[3, "BLOC 1 - Semaine 2"], [4, "BLOC 1 - Semaine 3"]]);
+    expect(align([titled(1, null), titled(2, null)], "Semaine 2", "Semaine 3")).toEqual([[2, "Semaine 2"], [3, "Semaine 3"]]);
+  });
+
+  it("goes by the number when the titles do not tell", () => {
+    expect(align([titled(1, "Force"), titled(2, "Force")], "Force", "Force", "Pic").map(([n]) => n)).toEqual([1, 2, 3]);
+    expect(align(known, "BLOC 1 - Semaine 2", "BLOC 1 - Semaine 1").map(([n]) => n)).toEqual([1, 2]);
+    expect(align([titled(1, null)], "PEAKING").map(([n]) => n)).toEqual([1]);
+  });
+
+  it("puts a file with only new Weeks after the known ones", () => {
+    expect(align(known, "BLOC 1 - Semaine 3", "BLOC 1 - Semaine 4").map(([n]) => n)).toEqual([4, 5]);
+    expect(align(known, "PEAKING", "TAPER").map(([n]) => n)).toEqual([4, 5]);
+    expect(align(known, "BLOC 2 - Semaine 1", "BLOC 2 - Semaine 2").map(([n]) => n)).toEqual([4, 5]);
+    expect(align([titled(1, null), titled(2, null)], "Semaine 3").map(([n]) => n)).toEqual([3]);
   });
 });
 

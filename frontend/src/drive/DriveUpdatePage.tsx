@@ -16,7 +16,8 @@ type Outcome = { taken: number; toPlace: boolean };
 
 /**
  * What the new version of the file changes, Session by Session, each with a box to tick. Nothing
- * reaches the Program before the button. A Session the Athlete edited in the app starts unticked.
+ * reaches the Program before the button. What could lose something starts unticked: a Session the
+ * Athlete edited in the app or that is behind, and, on the first comparison, one the file lacks.
  */
 export function DriveUpdatePage() {
   const { programId = "" } = useParams();
@@ -59,7 +60,8 @@ export function DriveUpdatePage() {
   const version = link.pending!.modified;
   const names = unsettled(draft);
   const { changes, locked } = revision;
-  const taken = (c: Change) => choices[c.key] ?? !c.edited;
+  const missing = (c: Change) => link.known === null && c.kind === "removed";
+  const taken = (c: Change) => choices[c.key] ?? !(c.edited || c.past || missing(c));
   const accepted = changes.filter(taken);
   const weeks = [...new Set(changes.map((c) => c.week))];
   const dated = isDated(program?.sessions.map((s) => s.session) ?? []);
@@ -98,7 +100,14 @@ export function DriveUpdatePage() {
               {changes
                 .filter((c) => c.week === week)
                 .map((c) => (
-                  <ChangeCard key={c.key} change={c} canon={canon} taken={taken(c)} onToggle={(on) => setChoices((all) => ({ ...all, [c.key]: on }))} />
+                  <ChangeCard
+                    key={c.key}
+                    change={c}
+                    canon={canon}
+                    missing={missing(c)}
+                    taken={taken(c)}
+                    onToggle={(on) => setChoices((all) => ({ ...all, [c.key]: on }))}
+                  />
                 ))}
             </section>
           ))}
@@ -120,7 +129,16 @@ export function DriveUpdatePage() {
   );
 }
 
-function ChangeCard({ change, canon, taken, onToggle }: { change: Change; canon: Canon; taken: boolean; onToggle: (on: boolean) => void }) {
+type CardProps = {
+  change: Change;
+  canon: Canon;
+  /** On the first comparison: in the Program, not in the file. */
+  missing: boolean;
+  taken: boolean;
+  onToggle: (on: boolean) => void;
+};
+
+function ChangeCard({ change, canon, missing, taken, onToggle }: CardProps) {
   const { t } = useTranslation();
   const { before, after, kind } = change;
   const title = dayTitle(t, change.place, (after ?? before)!.name);
@@ -133,9 +151,11 @@ function ChangeCard({ change, canon, taken, onToggle }: { change: Change; canon:
         <input type="checkbox" className="h-6 w-6 shrink-0 accent-[var(--color-hot)]" checked={taken} onChange={(e) => onToggle(e.target.checked)} />
         <span className="min-w-0">
           <span className="block font-semibold">{title}</span>
-          <span className="block text-sm text-accent">{t(`drive.kind.${kind}`)}</span>
+          <span className="block text-sm text-accent">{t(missing ? "drive.kind.missing" : `drive.kind.${kind}`)}</span>
         </span>
       </label>
+      {kind === "removed" && (change.past || missing) && <p className="text-sm">{t(change.past ? "drive.pastRemoved" : "drive.missingHint")}</p>}
+      {kind === "changed" && change.past && <p className="text-sm">{t("drive.pastChanged")}</p>}
       {change.edited && <p className="text-sm">{t(`drive.edited.${kind}`)}</p>}
       {linesKept && <p className="text-sm text-muted">{t(before!.name === after!.name ? "drive.reordered" : "drive.renamed", { name: before!.name ?? "—" })}</p>}
       {!linesKept && (
