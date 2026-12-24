@@ -1543,6 +1543,19 @@
       "near": "Des règles sont déjà notées à moins de 15 jours de cette date."
     },
     "dayWord": "Jour",
-    "ofUsual": "sur {{n}} en moyenne"
+    "ofUsual": "sur {{n}} en moyenne",
+    "nextBetween": "règles entre le {{from}} et le {{to}}",
+    "nextLongBetween": "Prochaines règles entre le {{from}} et le {{to}}.",
+    "paste": "Coller une liste",
+    "pasteHint": "Une ligne par règles, par exemple 03/01/2026 - 07/01/2026. Le texte du rapport My Tracker marche aussi.",
+    "pasteLabel": "Liste de dates",
+    "pastePlaceholder": "03/01/2026 - 07/01/2026",
+    "understood": "Dates comprises",
+    "known_one": "{{count}} date déjà notée, laissée de côté.",
+    "known_other": "{{count}} dates déjà notées, laissées de côté.",
+    "unread": "Lignes non comprises : {{lines}}",
+    "noneFound": "Aucune date trouvée dans ce texte.",
+    "addAll_one": "Ajouter cette date",
+    "addAll_other": "Ajouter ces {{count}} dates"
   }
 }

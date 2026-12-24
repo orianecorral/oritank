@@ -1543,6 +1543,19 @@
       "near": "A period is already noted less than 15 days from this date."
     },
     "dayWord": "Day",
-    "ofUsual": "out of {{n}} on average"
+    "ofUsual": "out of {{n}} on average",
+    "nextBetween": "period between {{from}} and {{to}}",
+    "nextLongBetween": "Next period between {{from}} and {{to}}.",
+    "paste": "Paste a list",
+    "pasteHint": "One period per line, for example 03/01/2026 - 07/01/2026 (day first). The text of a My Tracker report works too.",
+    "pasteLabel": "List of dates",
+    "pastePlaceholder": "03/01/2026 - 07/01/2026",
+    "understood": "Dates understood",
+    "known_one": "{{count}} date already noted, left out.",
+    "known_other": "{{count}} dates already noted, left out.",
+    "unread": "Lines not understood: {{lines}}",
+    "noneFound": "No date found in this text.",
+    "addAll_one": "Add this date",
+    "addAll_other": "Add these {{count}} dates"
   }
 }

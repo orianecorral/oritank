@@ -36,6 +36,12 @@ test("notes periods with the network off, then sends them", async ({ page, conte
     await expect(sheet.getByLabel("Premier jour")).toHaveValue("");
   }
   await sheet.getByRole("button", { name: "Fermer" }).tap();
+  await page.getByRole("button", { name: "Coller une liste" }).tap();
+  await sheet.getByLabel("Liste de dates").fill(`${ago(97)} - ${ago(93)}\n${ago(39)}`);
+  await expect(sheet.getByText("1 date déjà notée, laissée de côté.")).toBeVisible();
+  await shot("cycle-paste");
+  await sheet.getByRole("button", { name: "Ajouter cette date" }).tap();
+  await expect(sheet).toBeHidden();
   await expect(page.getByRole("table")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot("cycle");
@@ -53,5 +59,5 @@ test("notes periods with the network off, then sends them", async ({ page, conte
   await context.setOffline(false);
   await expect(page.getByRole("button", { name: "Tout est synchronisé" })).toBeVisible({ timeout: 15_000 });
   const body = (await (await page.request.get("/api/sync/changes")).json()) as { changes: { periods: { start_on: string }[] } };
-  expect(body.changes.periods.map((p) => p.start_on).sort()).toEqual([ago(68), ago(39), ago(11)]);
+  expect(body.changes.periods.map((p) => p.start_on).sort()).toEqual([ago(97), ago(68), ago(39), ago(11)]);
 });
