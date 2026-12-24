@@ -19,6 +19,7 @@ import { VoiceSetting } from "../voice/VoiceSetting";
 import { tourPath } from "../tour/steps";
 import { outboxStatus } from "../sync/outbox";
 import { syncNow } from "../sync/sync";
+import { Guard } from "./Guard";
 
 const STORAGE_KEYS = {
   persisted: "settings.storagePersisted",
@@ -99,6 +100,15 @@ export function SettingsPage() {
       <h1 className="title">{t("settings.title")}</h1>
       {settings.data ? (
         <SettingsForm initial={settings.data} />
+      ) : settings.isError || settings.isPaused ? (
+        <div className="flex flex-col gap-3 text-sm">
+          <p className="text-muted">{t("settings.unavailable")}</p>
+          {settings.isError && (
+            <button type="button" className="btn-secondary" onClick={() => void settings.refetch()}>
+              {t("settings.retry")}
+            </button>
+          )}
+        </div>
       ) : (
         <p className="text-muted">{t("common.loading")}</p>
       )}
@@ -106,15 +116,29 @@ export function SettingsPage() {
         {t("tour.replay")}
       </Link>
       {!guest && <ChangePassword email={me.data?.email ?? ""} />}
-      {me.data?.can_invite && <Invitations />}
+      {me.data?.can_invite && (
+        <Guard part={t("invite.title")}>
+          <Invitations />
+        </Guard>
+      )}
       <div className="flex flex-col gap-2">
         <ExportButton path="/exports/training" fallbackName="oritank-journal.xlsx" label={t("settings.export")} />
         <p className="text-sm text-muted">{t("settings.exportHint")}</p>
       </div>
-      <VoiceSetting />
-      <MusicSetting />
-      {me.data?.can_invite && <GarminSetting />}
-      <CycleSetting />
+      <Guard part={t("voice.setting")}>
+        <VoiceSetting />
+      </Guard>
+      <Guard part={t("music.setting")}>
+        <MusicSetting />
+      </Guard>
+      {me.data?.can_invite && (
+        <Guard part={t("garmin.title")}>
+          <GarminSetting />
+        </Guard>
+      )}
+      <Guard part={t("cycle.title")}>
+        <CycleSetting />
+      </Guard>
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-medium">{t("settings.storage")}</span>
         <span className="text-muted">{t(STORAGE_KEYS[storage.data ?? "unknown"])}</span>

@@ -102,9 +102,9 @@ function State({ link }: { link: GarminLink }) {
             })
           : t("garmin.first")}
       </p>
-      {link.expires_on === null ? (
+      {link.key === null ? (
         <p className="text-muted">{t("garmin.serverKey")}</p>
-      ) : isDead(link, today) ? (
+      ) : !link.expires_on ? null : isDead(link, today) ? (
         <p className="text-danger">{t("garmin.expired")}</p>
       ) : (
         <p className={link.expires_on < addDays(today, WARN_DAYS) ? "text-danger" : "text-muted"}>{t("garmin.expires", { date: date(link.expires_on) })}</p>
