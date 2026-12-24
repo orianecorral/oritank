@@ -1354,7 +1354,10 @@
       "refused": "Garmin refuses this key. Check it or create another one.",
       "busy": "Garmin is busy. Try again in a few minutes.",
       "failed": "Garmin did not answer. Try again later."
-    }
+    },
+    "serverKey": "Your key is saved on the server: nothing to paste here.",
+    "serverRefused": "Garmin refuses the server's key. Replace it in Vercel.",
+    "paused": "Measures erased. The watch is only read again if you ask."
   },
   "drive": {
     "title": "Google Drive",

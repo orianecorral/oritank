@@ -8,7 +8,7 @@ import { ConfirmButton } from "../workouts/ConfirmButton";
 import { LOG_KEY } from "../workouts/hooks";
 import { localDate } from "../workouts/logic";
 import { LINK_KEY, useGarminLink, useHealthDays } from "./hooks";
-import { connect, disconnect, eraseMeasures, type GarminLink, type Refresh, refresh } from "./link";
+import { connect, disconnect, eraseMeasures, type GarminLink, isDead, type Refresh, refresh } from "./link";
 
 const KEY_PAGE = "https://connect.garmin.com/app/settings/personalApiToken";
 /** What Garmin offers when the key is made. */
@@ -50,17 +50,21 @@ export function GarminSetting() {
       {link && !replacing ? (
         <>
           {update.data && update.data !== "off" && !link.refused && <Outcome result={update.data} />}
-          <button type="button" className={link.refused ? "btn-primary" : "btn-secondary"} onClick={() => setReplacing(true)}>
-            {t("garmin.replace")}
-          </button>
-          {!link.refused && (
+          {link.key !== null && (
+            <button type="button" className={link.refused ? "btn-primary" : "btn-secondary"} onClick={() => setReplacing(true)}>
+              {t("garmin.replace")}
+            </button>
+          )}
+          {(!link.refused || link.key === null) && (
             <button type="button" className="btn-secondary" disabled={update.isPending} onClick={() => update.mutate()}>
               {t(update.isPending ? "garmin.updating" : "garmin.update")}
             </button>
           )}
-          <button type="button" className="btn-secondary" onClick={() => remove.mutate()}>
-            {t("garmin.disconnect")}
-          </button>
+          {link.key !== null && (
+            <button type="button" className="btn-secondary" onClick={() => remove.mutate()}>
+              {t("garmin.disconnect")}
+            </button>
+          )}
         </>
       ) : (
         <KeyForm onDone={() => void connected()} onCancel={link ? () => setReplacing(false) : null} />
@@ -82,7 +86,7 @@ function State({ link }: { link: GarminLink }) {
   if (link.refused)
     return (
       <p role="alert" className="text-danger">
-        {t("garmin.result.refused")}
+        {t(link.key === null ? "garmin.serverRefused" : "garmin.result.refused")}
       </p>
     );
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(new Date(`${iso}T12:00:00`));
@@ -90,13 +94,17 @@ function State({ link }: { link: GarminLink }) {
   return (
     <>
       <p className="text-muted">
-        {link.done_at
+        {link.paused
+          ? t("garmin.paused")
+          : link.done_at
           ? t("garmin.done", {
               at: new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(link.done_at)),
             })
           : t("garmin.first")}
       </p>
-      {link.expires_on < today ? (
+      {link.expires_on === null ? (
+        <p className="text-muted">{t("garmin.serverKey")}</p>
+      ) : isDead(link, today) ? (
         <p className="text-danger">{t("garmin.expired")}</p>
       ) : (
         <p className={link.expires_on < addDays(today, WARN_DAYS) ? "text-danger" : "text-muted"}>{t("garmin.expires", { date: date(link.expires_on) })}</p>

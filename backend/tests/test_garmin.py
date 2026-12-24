@@ -6,9 +6,11 @@ from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
+from pydantic import SecretStr
 from sqlalchemy import select
 
 from oritank.api.garmin import get_garmin
+from oritank.config import get_settings
 from oritank.health.garmin import TOKEN_PATH, GarminClient, read_days, read_heart
 from oritank.health.models import HealthDay, WorkoutHeart
 from oritank.models import Account
@@ -246,6 +248,21 @@ def test_only_the_owner_may_use_a_key(me, garmin, client):
     assert sync(me).status_code == 403
     assert sync(client).status_code == 401
     assert garmin.asked == []
+
+
+def test_the_servers_own_key_serves_the_owner_only(owner, other, garmin, monkeypatch, caplog):
+    assert owner.get("/api/garmin/config").json() == {"server_key": False}
+    off = owner.post("/api/garmin/sync", json=SPAN)
+    assert off.status_code == 503 and off.json()["detail"] == {"code": "garmin_off"}
+    assert garmin.asked == []
+    monkeypatch.setattr(get_settings(), "garmin_api_key", SecretStr(f" {KEY}\n"))
+    answer = owner.get("/api/garmin/config")
+    assert answer.json() == {"server_key": True} and KEY not in answer.text
+    assert owner.post("/api/garmin/sync", json=SPAN).json()["nights"] == 1
+    assert garmin.auth[0] == f"ApiKey {KEY}"
+    assert KEY not in caplog.text and KEY not in repr(get_settings())
+    assert other.get("/api/garmin/config").status_code == 403
+    assert other.post("/api/garmin/sync", json=SPAN).status_code == 403
 
 
 def test_the_measures_are_private(owner, other, garmin):
