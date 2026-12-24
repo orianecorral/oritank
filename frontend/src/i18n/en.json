@@ -958,7 +958,7 @@
       "strength": "Strength",
       "volume": "Volume",
       "bodyweight": "Weight",
-      "health": "Sleep"
+      "health": "Recovery"
     }
   },
   "hevy": {
@@ -1300,15 +1300,24 @@
     "avg": "Heart, average",
     "max": "Heart, highest",
     "heartChart": "Heart rate during the workout: {{avg}} bpm on average, {{max}} at most",
-    "hours": "Hours of sleep",
-    "nights": "Nights",
-    "average_one": "on average over {{count}} night",
-    "average_other": "on average over {{count}} nights",
-    "none": "Nothing measured over this period."
+    "none": "Nothing measured over this period.",
+    "averages": "On average",
+    "days": "Day by day",
+    "day": "Day",
+    "measure": {
+      "sleep_s": "Sleep",
+      "resting_bpm": "bpm at rest",
+      "steps": "Steps a day"
+    },
+    "column": {
+      "sleep_s": "Sleep",
+      "resting_bpm": "bpm",
+      "steps": "Steps"
+    }
   },
   "garmin": {
     "title": "Garmin watch",
-    "pitch": "Your sleep and heart rate next to your workouts, without starting an activity on the watch.",
+    "pitch": "Your sleep, heart rate and steps next to your workouts, without starting an activity on the watch.",
     "done": "Last update: {{at}}",
     "first": "First update under way: up to 12 weeks.",
     "expires": "Your key works until {{date}}.",
@@ -1327,7 +1336,7 @@
     "lifetime": "How long you chose at Garmin",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
-    "privacy": "By connecting your watch, you agree that your sleep, heart rate and Body Battery are saved in your oritank account, online and on your devices. Your key stays on this phone: the server uses it for each update and does not keep it. None of your training goes to Garmin.",
+    "privacy": "By connecting your watch, you agree that your sleep, heart rate, Body Battery and steps are saved in your oritank account, online and on your devices. Your key stays on this phone: the server uses it for each update and does not keep it. None of your training goes to Garmin.",
     "offline": "You need a connection to link the watch.",
     "connect": "Connect my watch",
     "connecting": "Checking with Garmin…",
@@ -1433,7 +1442,7 @@
     },
     "watch": {
       "title": "Your Garmin watch",
-      "body": "This is optional. If you link your watch, your sleep, heart rate and Body Battery are saved in your account. The key stays on your phone and the server does not keep it."
+      "body": "This is optional. If you link your watch, your sleep, heart rate, Body Battery and steps are saved in your account. The key stays on your phone and the server does not keep it."
     },
     "others": {
       "title": "Music and dictation",

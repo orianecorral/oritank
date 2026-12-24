@@ -186,6 +186,7 @@ class _Builder:
             sleep_score=round(76 + wave * 8),
             resting_bpm=round(54 - wave * 2 + days_ago / 35),
             body_battery=round(78 + wave * 9),
+            steps=round(8200 + wave * 1900 + (days_ago * 137) % 700),
         )
 
     def block(

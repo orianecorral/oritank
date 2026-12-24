@@ -14,6 +14,8 @@ export type HealthDay = SyncRow & {
   resting_bpm: number | null;
   /** Garmin's Body Battery, 0-100: the highest of the day. */
   body_battery: number | null;
+  /** Absent on a day kept on the phone from before steps were read. */
+  steps?: number | null;
 };
 
 /** The heart rate during a Workout: [seconds since its start, bpm], oldest first. */

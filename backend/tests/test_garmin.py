@@ -32,6 +32,7 @@ SUMMARY = {
     "calendarDate": DAY,
     "heartRate": {"restingValue": 52},
     "bodyBattery": {"maxValue": 88},
+    "movement": {"steps": {"value": 9_214, "goal": 8_000}},
 }
 
 
@@ -109,7 +110,7 @@ def test_a_sync_brings_the_nights_and_the_heart_of_each_workout(owner, garmin):
     assert sync(owner).json() == {"nights": 1, "hearts": 1}
     [day] = pulled(owner, "health_days")
     assert day["day"] == DAY and day["sleep_s"] == 25_920 and day["sleep_score"] == 81
-    assert (day["resting_bpm"], day["body_battery"]) == (52, 88)
+    assert (day["resting_bpm"], day["body_battery"], day["steps"]) == (52, 88, 9_214)
     [heart] = pulled(owner, "workout_hearts")
     assert heart["workout_id"] == wid
     assert (heart["avg_bpm"], heart["max_bpm"]) == (120, 150)  # 90 to 150, only inside
@@ -146,6 +147,16 @@ def test_a_second_sync_updates_instead_of_adding(owner, garmin, db):
     [day] = pulled(owner, "health_days")
     # A measure that is missing this time keeps its value.
     assert (day["sleep_s"], day["deep_s"], day["resting_bpm"]) == (27_000, 4_000, 52)
+
+
+def test_days_stored_before_steps_were_read_get_them(owner, garmin):
+    garmin.summaries = {"data": [{k: v for k, v in SUMMARY.items() if k != "movement"}]}
+    sync(owner)
+    assert pulled(owner, "health_days")[0]["steps"] is None
+    garmin.summaries = {"data": [SUMMARY]}
+    sync(owner)
+    [day] = pulled(owner, "health_days")
+    assert (day["steps"], day["resting_bpm"], day["sleep_s"]) == (9_214, 52, 25_920)
 
 
 def test_a_settled_workout_is_not_asked_for_again(owner, garmin):
@@ -268,7 +279,12 @@ def test_readers_take_only_what_they_understand(caplog):
         {"calendarDate": "2026-03-03", "sleepTimeSeconds": 20_000, "sleepScores": None},
         {"calendarDate": "2026-03-04", "sleepTimeSeconds": "long", "deepSleepSeconds": 5},
     ]
-    summary = {"calendarDate": DAY, "heartRate": {"restingValue": True}, "bodyBattery": []}
+    summary = {
+        "calendarDate": DAY,
+        "heartRate": {"restingValue": True},
+        "bodyBattery": [],
+        "movement": {"steps": 5},
+    }
     assert read_days([summary], odd) == {date(2026, 3, 3): {"sleep_s": 20_000}}
     nested = {"heartRateValues": [[[ms(2), 100], [ms(0), 95]], [[ms(4), 999], ["x", 90]]]}
     assert [bpm for _, bpm in read_heart(nested)] == [95, 100]

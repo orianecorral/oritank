@@ -24,6 +24,7 @@ MEASURES = (
     "sleep_score",
     "resting_bpm",
     "body_battery",
+    "steps",
 )
 
 
@@ -50,6 +51,7 @@ class HealthDay(SyncMixin, OwnedMixin, PulledMixin, Base):
     resting_bpm: Mapped[int | None] = mapped_column(Integer)
     # Garmin's own estimate of energy, 0-100: the highest it got that day.
     body_battery: Mapped[int | None] = mapped_column(Integer)
+    steps: Mapped[int | None] = mapped_column(Integer)
 
 
 class WorkoutHeart(SyncMixin, OwnedMixin, PulledMixin, Base):

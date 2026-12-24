@@ -162,6 +162,7 @@ def _summary_values(row: dict[str, Any]) -> dict[str, int | None]:
     return {
         "resting_bpm": _whole(_at(row, "heartRate", "restingValue"), 20, 150),
         "body_battery": _whole(_at(row, "bodyBattery", "maxValue"), 1, 100),
+        "steps": _whole(_at(row, "movement", "steps", "value"), 1, 200_000),
     }
 
 
