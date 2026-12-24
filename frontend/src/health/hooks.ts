@@ -3,7 +3,8 @@ import { useEffect } from "react";
 import { localDb } from "../db/local";
 import { LOG_KEY } from "../workouts/hooks";
 import type { SyncRow } from "../workouts/types";
-import { isDue, readLink, refresh } from "./link";
+import { useMe } from "../auth/useMe";
+import { adoptServerKey, isDue, readLink, refresh } from "./link";
 
 const live = (row: SyncRow) => row.deleted_at === null;
 export const LINK_KEY = ["garmin-link"] as const;
@@ -32,10 +33,15 @@ export function useGarminLink() {
 /** Asks Garmin for what is new when the app is opened or comes back online, at most once an hour. */
 export function GarminRunner() {
   const queryClient = useQueryClient();
+  const owner = useMe().data?.can_invite === true;
   useEffect(() => {
     async function check() {
       if (document.visibilityState !== "visible" || !navigator.onLine) return;
       const now = new Date();
+      if (owner) {
+        await adoptServerKey(localDb, now);
+        await queryClient.invalidateQueries({ queryKey: LINK_KEY });
+      }
       if (!isDue(await readLink(localDb), now)) return;
       await refresh(localDb, now);
       await queryClient.invalidateQueries({ queryKey: LINK_KEY });
@@ -48,6 +54,6 @@ export function GarminRunner() {
       document.removeEventListener("visibilitychange", run);
       window.removeEventListener("online", run);
     };
-  }, [queryClient]);
+  }, [queryClient, owner]);
   return null;
 }

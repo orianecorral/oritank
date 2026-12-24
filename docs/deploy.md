@@ -51,6 +51,11 @@ in Garmin Connect and pastes it in the app's Settings. The key stays on that pho
 the server uses it without storing it. Garmin gives these keys for personal use only, so **only the owner sees this
 setting**. A key lasts a year at most, and creating one replaces the one before.
 
+To paste it nowhere, set it on the server instead: `ORITANK_GARMIN_API_KEY` in Vercel, marked **Sensitive**, for
+Production, then redeploy. Every device where the owner signs in then reads the watch. Replacing the key means changing
+the variable and redeploying; erasing the measures stops the reading on that device only, so remove the variable to stop
+for good.
+
 What comes back (sleep, resting heart rate, Body Battery, steps, heart rate during Workouts) is stored in the database like
 the training. Settings can erase it everywhere.
 

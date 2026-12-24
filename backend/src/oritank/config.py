@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     # The Program's spreadsheet in Google Drive: an OAuth client of type "Web application".
     google_client_id: str = ""
     google_client_secret: str = ""
+
+    # The owner's Garmin key, so that no phone has to hold one. Empty: it is pasted in the app.
+    garmin_api_key: SecretStr = SecretStr("")
 
     # Lift Videos (#40). "local" keeps files on disk behind /api/video-blobs (dev and tests);
     # "s3" is any S3-compatible private bucket (Cloudflare R2 in production). Keys and secrets

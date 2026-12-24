@@ -1354,7 +1354,10 @@
       "refused": "Garmin refuse cette clé. Vérifie-la ou crées-en une autre.",
       "busy": "Garmin est occupé. Réessaie dans quelques minutes.",
       "failed": "Garmin n'a pas répondu. Réessaie plus tard."
-    }
+    },
+    "serverKey": "Ta clé est enregistrée sur le serveur : rien à coller ici.",
+    "serverRefused": "Garmin refuse la clé du serveur. Remplace-la dans Vercel.",
+    "paused": "Mesures effacées. La montre ne sera relue que si tu le demandes."
   },
   "drive": {
     "title": "Google Drive",

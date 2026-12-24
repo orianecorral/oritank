@@ -7,7 +7,7 @@ import { useOnline } from "../lib/useOnline";
 import { LOG_KEY } from "../workouts/hooks";
 import { localDate } from "../workouts/logic";
 import { LINK_KEY, useGarminLink, useHealthDays } from "./hooks";
-import { type GarminLink, refresh } from "./link";
+import { type GarminLink, isDead, refresh } from "./link";
 import { averageOf, isMeasured, MEASURES, measureText } from "./measures";
 
 /** Without news for this long, the watch is no longer worn or linked. */
@@ -55,7 +55,7 @@ function Freshness({ link, today }: { link: GarminLink; today: string }) {
       await queryClient.invalidateQueries({ queryKey: LOG_KEY });
     },
   });
-  if (link.refused || link.expires_on < today)
+  if (isDead(link, today))
     return (
       <Link to="/settings" className="py-2 text-sm text-danger underline">
         {t("health.newKey")}

@@ -10,7 +10,7 @@ import { renderApp } from "../test/render";
 import { backend, server } from "../test/server";
 import { localDate } from "../workouts/logic";
 import { finishWorkout, startWorkout } from "../workouts/repo";
-import { connect, eraseMeasures, GARMIN_KEY, type GarminLink, isDue, readLink, refresh, spans } from "./link";
+import { adoptServerKey, connect, eraseMeasures, GARMIN_KEY, type GarminLink, isDue, readLink, refresh, spans } from "./link";
 
 const NOW = new Date("2026-03-20T12:00:00Z");
 const LINK: GarminLink = { key: "a-garmin-key", expires_on: "2027-01-01", done_at: null, tried_at: null, refused: false };
@@ -136,6 +136,50 @@ describe("the link", () => {
     expect(isDue({ ...LINK, expires_on: "2026-03-19" }, NOW)).toBe(false);
   });
 
+  it("uses the server's key when this phone has none that works, and never sends one", async () => {
+    let server_key = false;
+    server.use(http.get("*/api/garmin/config", () => HttpResponse.json({ server_key })));
+    await adoptServerKey(localDb, NOW);
+    expect(await readLink(localDb)).toBeNull();
+    server_key = true;
+    await keep();
+    await adoptServerKey(localDb, NOW);
+    expect((await readLink(localDb))?.key).toBe("a-garmin-key"); // it works: kept
+    await keep({ refused: true });
+    await adoptServerKey(localDb, NOW);
+    expect(await readLink(localDb)).toMatchObject({ key: null, refused: false });
+    expect(await refresh(localDb, NOW)).toBe("done");
+    expect(asked).toHaveLength(3);
+    expect(asked.every((a) => !("api_key" in a))).toBe(true);
+  });
+
+  it("tries a refused server key again an hour later, and forgets it once it is gone", async () => {
+    await keep({ key: null, expires_on: null });
+    refusal = { status: 400, code: "garmin_refused" };
+    expect(await refresh(localDb, NOW)).toBe("refused");
+    const link = (await readLink(localDb))!;
+    expect(isDue(link, NOW)).toBe(false);
+    expect(isDue(link, new Date(NOW.getTime() + 2 * 3_600_000))).toBe(true);
+    refusal = null;
+    expect(await refresh(localDb, NOW)).toBe("done");
+    expect((await readLink(localDb))?.refused).toBe(false);
+    refusal = { status: 503, code: "garmin_off" };
+    expect(await refresh(localDb, NOW)).toBe("off");
+    expect(await readLink(localDb)).toBeNull();
+  });
+
+  it("does not bring erased measures back by itself with the server's key", async () => {
+    await keep({ key: null, expires_on: null });
+    await refresh(localDb, NOW);
+    await eraseMeasures(localDb);
+    const later = new Date(NOW.getTime() + 2 * 3_600_000);
+    expect(isDue(await readLink(localDb), later)).toBe(false);
+    asked = [];
+    expect(await refresh(localDb, later)).toBe("done"); // asked for by hand
+    expect(asked).toHaveLength(3);
+    expect(isDue(await readLink(localDb), new Date(later.getTime() + 2 * 3_600_000))).toBe(true);
+  });
+
   it("erases the measures here and online, and keeps them when offline", async () => {
     await keep();
     await refresh(localDb, NOW);
@@ -178,6 +222,16 @@ describe("Settings", () => {
     await user.click(screen.getByRole("button", { name: "Effacer les données de la montre" }));
     await user.click(screen.getByRole("button", { name: /Tout effacer/ }));
     await waitFor(() => expect(screen.queryByRole("button", { name: /effacer/i })).not.toBeInTheDocument());
+  });
+
+  it("needs no key on the phone when the server has one", async () => {
+    backend.me = { can_invite: true };
+    server.use(http.get("*/api/garmin/config", () => HttpResponse.json({ server_key: true })));
+    renderApp("/settings");
+    expect(await screen.findByText(/Ta clé est enregistrée sur le serveur/)).toBeInTheDocument();
+    expect(screen.queryByRole("form", { name: "Relier ma montre" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retirer la clé" })).not.toBeInTheDocument();
+    await waitFor(() => expect(asked).toHaveLength(3));
   });
 
   it("asks for a new key when Garmin refuses the old one", async () => {
