@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { isGuest, useMe } from "../auth/useMe";
 import { Sheet } from "../calendar/Sheet";
+import { countdown, longDay } from "../calendar/text";
 import { localDb } from "../db/local";
 import { DriveNews } from "../drive/DriveNews";
-import { LastNight } from "../health/LastNight";
+import { TodayHealth } from "../health/TodayHealth";
 import { useProgramView } from "../programs/hooks";
 import { TodayPlan } from "../programs/TodayPlan";
 import { PageTitle } from "../shell/PageTitle";
@@ -15,6 +16,7 @@ import { useTourSeen } from "../tour/useTourSeen";
 import { WelcomeCard } from "../tour/WelcomeCard";
 import { DateSheet } from "./DateSheet";
 import { LOG_KEY, useLogWrite, useWorkoutList } from "./hooks";
+import { localDate } from "./logic";
 import { startWorkout } from "./repo";
 import { WeighInCard } from "./WeighInCard";
 
@@ -39,9 +41,9 @@ function useWelcome(synced: boolean | undefined) {
   return { show: seen === false && fresh, guest, dismiss: markSeen };
 }
 
-/** The Workout tab: what to do today, the Weigh-in, and the other ways to start. Past Workouts have their own tab. */
+/** The main screen, Today: what the watch says, the Session of the day, the other ways to start and the Weigh-in. */
 export function WorkoutTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const write = useLogWrite();
   const { view, isPending } = useProgramView("active");
@@ -51,6 +53,10 @@ export function WorkoutTab() {
   const welcome = useWelcome(synced);
   const [sheet, setSheet] = useState<"other" | "date" | null>(null);
 
+  const today = localDate(new Date());
+  const program = view?.loaded.program;
+  const left = countdown(today, program?.competition_date ?? null, t);
+
   async function start(day?: string) {
     const workout = await write(() => startWorkout(localDb, new Date(), day));
     navigate(`/workout/${workout.id}`);
@@ -59,8 +65,17 @@ export function WorkoutTab() {
   return (
     <section className="flex flex-col gap-4 pt-2">
       <PageTitle>{t("nav.workout")}</PageTitle>
+      <p className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="font-semibold first-letter:uppercase">{longDay(today, i18n.language)}</span>
+        {left && (
+          <span className="min-w-0 truncate text-muted">
+            <span className="figure text-lg leading-none text-accent">{left}</span> {program?.competition_name}
+          </span>
+        )}
+      </p>
       {welcome.show && <WelcomeCard guest={welcome.guest} onDismiss={welcome.dismiss} />}
       {view && <DriveNews programId={view.loaded.program.id} />}
+      <TodayHealth />
       {view && <TodayPlan view={view} />}
       {!view && !isPending && !welcome.show && (
         <p className="text-muted">
@@ -85,7 +100,6 @@ export function WorkoutTab() {
         </button>
       </div>
       <WeighInCard />
-      <LastNight />
       {sheet === "other" && (
         <Sheet title={t("today.other")} onClose={() => setSheet(null)}>
           <button type="button" className="btn-secondary" onClick={() => setSheet("date")}>

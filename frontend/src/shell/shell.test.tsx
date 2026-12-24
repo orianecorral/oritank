@@ -15,7 +15,7 @@ describe("app shell", () => {
       ["Programme", "Programme"],
       ["Progrès", "Progrès"],
       ["Historique", "Historique"],
-      ["Séance", "Séance"],
+      ["Aujourd'hui", "Aujourd'hui"],
     ]) {
       await user.click(within(nav).getByRole("link", { name: tab }));
       expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe("app shell", () => {
     backend.signedIn = true;
     backend.settings.language = "en";
     renderApp("/");
-    expect(await screen.findByRole("heading", { name: "Workout" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Today" })).toBeInTheDocument();
   });
 
   it("reports a failed save", async () => {

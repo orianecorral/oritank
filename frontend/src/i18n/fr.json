@@ -3,7 +3,7 @@
     "name": "oritank"
   },
   "nav": {
-    "workout": "Séance",
+    "workout": "Aujourd'hui",
     "program": "Programme",
     "progress": "Progrès",
     "exercises": "Exercices",
@@ -300,7 +300,7 @@
     "doneSets_other": "{{count}} séries faites",
     "inProgress": "En cours",
     "finished": "Terminée",
-    "back": "← Séances",
+    "back": "← Aujourd'hui",
     "notFound": "Cette séance n'existe pas ou a été supprimée.",
     "bodyweightNow": "PDC {{kg}} kg",
     "timeline": "Exercices de la séance",
@@ -1263,8 +1263,8 @@
       "dismiss": "Non merci"
     },
     "workout": {
-      "title": "Séance",
-      "text": "Ce que tu fais aujourd'hui. Si tu suis un programme, ta semaine et la séance du jour sont ici. Sinon, touche « Séance libre »."
+      "title": "Aujourd'hui",
+      "text": "Ta journée en un coup d'œil : la séance du jour, ta semaine et ton poids. Si ta montre est reliée, ton sommeil, ton cœur et tes pas sont là aussi. Sans programme, touche « Séance libre »."
     },
     "gym": {
       "title": "Mode salle",
@@ -1294,7 +1294,6 @@
     "score": "score {{n}}",
     "resting": "{{n}} bpm au repos",
     "bpm": "{{n}} bpm",
-    "lastNight": "Cette nuit",
     "nightBefore": "La nuit d'avant :",
     "watch": "Côté montre",
     "avg": "Cœur, moyenne",
@@ -1313,7 +1312,17 @@
       "sleep_s": "Sommeil",
       "resting_bpm": "bpm",
       "steps": "Pas"
-    }
+    },
+    "today": "Ta journée",
+    "now": {
+      "sleep_s": "Sommeil",
+      "resting_bpm": "bpm au repos",
+      "steps": "Pas"
+    },
+    "usual": "moy. {{value}}",
+    "readAt": "Montre lue à {{at}}",
+    "refresh": "Actualiser",
+    "newKey": "Ta clé Garmin ne marche plus : mets-en une autre"
   },
   "garmin": {
     "title": "Montre Garmin",

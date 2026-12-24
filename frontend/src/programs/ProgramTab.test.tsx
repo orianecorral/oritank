@@ -271,7 +271,7 @@ describe("Planned Sessions on the Workout tab", () => {
     expect(await screen.findByRole("heading", { name: "Semaine 1 · Jour 1 · Lourd" })).toBeInTheDocument();
     expect(screen.getByText("2 × 5 @ 105 kg · 70 %")).toBeInTheDocument();
     expect(await localDb.workouts.count()).toBe(0);
-    expect(screen.getByRole("link", { name: "← Séances" })).toHaveAttribute("href", "/workout");
+    expect(screen.getByRole("link", { name: "← Aujourd'hui" })).toHaveAttribute("href", "/workout");
     await user.click(screen.getByRole("button", { name: "Commencer la séance" }));
 
     // The Workout runs: clock, sets out of the planned ones.
@@ -281,7 +281,7 @@ describe("Planned Sessions on the Workout tab", () => {
     expect(await screen.findByText("1/2 séries")).toBeInTheDocument();
 
     // Elsewhere, a bar leads back to it, and the card's page resumes it.
-    await user.click(screen.getByRole("link", { name: "← Séances" }));
+    await user.click(screen.getByRole("link", { name: "← Aujourd'hui" }));
     expect(await screen.findByRole("link", { name: /Séance en cours/ })).toBeInTheDocument();
     await user.click(await screen.findByRole("link", { name: "Reprendre la séance" }));
     await user.click(await screen.findByRole("button", { name: "Terminer" }));

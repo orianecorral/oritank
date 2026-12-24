@@ -73,7 +73,7 @@ test("exports a Program and imports it back as the same Program", async ({ page 
   await page.getByLabel("E-mail").fill(email!);
   await page.getByLabel("Mot de passe").fill(password!);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("heading", { name: "Séance", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aujourd'hui", exact: true })).toBeVisible();
   await page.goto("/exercises");
   await expect(page.getByRole("list", { name: "Résultats" }).getByRole("listitem").first()).toBeVisible({
     timeout: 15_000,

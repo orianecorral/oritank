@@ -55,7 +55,7 @@ test("follows a Google Drive file and takes its changes with the network off", a
 
   await expect(page.getByRole("heading", { name: "Mise à jour du programme" })).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole("link", { name: "Séance", exact: true }).tap();
+  await page.getByRole("link", { name: "Aujourd'hui", exact: true }).tap();
   const news = page.getByRole("link", { name: /Ton programme a changé dans Drive/ });
   await expect(news).toContainText("3 séances à regarder");
   await shot("2-news");

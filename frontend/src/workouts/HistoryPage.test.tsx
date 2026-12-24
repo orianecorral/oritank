@@ -82,7 +82,7 @@ describe("History tab", () => {
     renderApp("/history");
     await user.click(await screen.findByRole("button", { name: "Mois précédent" }));
     await user.click(within((await rows())[0]!).getByRole("link"));
-    await user.click(await screen.findByRole("link", { name: "← Séances" }));
+    await user.click(await screen.findByRole("link", { name: "← Aujourd'hui" }));
     expect(await screen.findByRole("heading", { name: "janvier 2026" })).toBeInTheDocument();
   });
 

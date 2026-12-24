@@ -3,7 +3,7 @@
     "name": "oritank"
   },
   "nav": {
-    "workout": "Workout",
+    "workout": "Today",
     "program": "Program",
     "progress": "Progress",
     "exercises": "Exercises",
@@ -300,7 +300,7 @@
     "doneSets_other": "{{count}} sets done",
     "inProgress": "In progress",
     "finished": "Finished",
-    "back": "← Workouts",
+    "back": "← Today",
     "notFound": "This workout does not exist or was deleted.",
     "bodyweightNow": "BW {{kg}} kg",
     "timeline": "Workout exercises",
@@ -1263,8 +1263,8 @@
       "dismiss": "No thanks"
     },
     "workout": {
-      "title": "Workout",
-      "text": "What you do today. If you follow a program, your week and today's session are here. Otherwise, tap “Free workout”."
+      "title": "Today",
+      "text": "Your day at a glance: today's session, your week and your bodyweight. If your watch is linked, your sleep, heart rate and steps are here too. Without a program, tap “Free workout”."
     },
     "gym": {
       "title": "Gym mode",
@@ -1294,7 +1294,6 @@
     "score": "score {{n}}",
     "resting": "{{n}} bpm at rest",
     "bpm": "{{n}} bpm",
-    "lastNight": "Last night",
     "nightBefore": "The night before:",
     "watch": "From the watch",
     "avg": "Heart, average",
@@ -1313,7 +1312,17 @@
       "sleep_s": "Sleep",
       "resting_bpm": "bpm",
       "steps": "Steps"
-    }
+    },
+    "today": "Your day",
+    "now": {
+      "sleep_s": "Sleep",
+      "resting_bpm": "bpm at rest",
+      "steps": "Steps"
+    },
+    "usual": "avg {{value}}",
+    "readAt": "Watch read at {{at}}",
+    "refresh": "Refresh",
+    "newKey": "Your Garmin key no longer works: enter another one"
   },
   "garmin": {
     "title": "Garmin watch",

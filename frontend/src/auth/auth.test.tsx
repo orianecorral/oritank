@@ -23,7 +23,7 @@ describe("sign-in", () => {
   it("lands on the Workout tab after signing in", async () => {
     renderApp("/");
     await signIn();
-    expect(await screen.findByRole("heading", { name: "Séance" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Aujourd'hui" })).toBeInTheDocument();
   });
 
   it("shows the French error on a wrong password", async () => {
@@ -49,7 +49,7 @@ describe("sign-in", () => {
   it("skips the login page when already signed in", async () => {
     backend.signedIn = true;
     renderApp("/login");
-    expect(await screen.findByRole("heading", { name: "Séance" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Aujourd'hui" })).toBeInTheDocument();
   });
 
   it("signs out from Settings", async () => {

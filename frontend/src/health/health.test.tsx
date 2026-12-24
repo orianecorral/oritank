@@ -194,16 +194,43 @@ describe("the measures in the app", () => {
   it("asks for news when the app opens with a link, and shows last night", async () => {
     await keep({ expires_on: "2999-01-01" });
     renderApp("/workout");
-    const line = await screen.findByRole("link", { name: /Cette nuit/ });
-    expect(line).toHaveTextContent("7 h 12 de sommeil · score 81 · 52 bpm au repos");
-    expect(line).toHaveAttribute("href", "/progress?part=health");
+    const today = within(await screen.findByRole("region", { name: "Ta journée" }));
+    expect(today.getByRole("link")).toHaveTextContent(/Sommeil 7 h 12 bpm au repos 52 Pas 9.214/);
+    expect(today.getByRole("link")).toHaveAttribute("href", "/progress?part=health");
+    expect(await today.findByText(/^Montre lue à \d/)).toBeInTheDocument();
   });
 
-  it("does not show an older night as last night", async () => {
-    await localDb.healthDays.put(day(addDays(localDate(new Date()), -1)));
+  it("shows the usual value next to today's, and never yesterday's as today's", async () => {
+    const today = localDate(new Date());
+    await localDb.healthDays.bulkPut([day(addDays(today, -1)), day(addDays(today, -2), { sleep_s: 6 * 3600, resting_bpm: 50, steps: 8786 })]);
+    renderApp("/workout");
+    const mine = within(await screen.findByRole("region", { name: "Ta journée" }));
+    expect(mine.getByRole("link")).toHaveTextContent(/Sommeil — moy. 6 h 36 bpm au repos — moy. 51 Pas — moy. 9.000/);
+    // The key is on another phone: nothing to refresh here.
+    expect(mine.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("reads the watch again on request, and says when it did not answer", async () => {
+    await localDb.healthDays.put(day(localDate(new Date())));
+    const now = new Date().toISOString();
+    await keep({ expires_on: "2999-01-01", done_at: now, tried_at: now });
+    const user = userEvent.setup();
+    renderApp("/workout");
+    const button = await screen.findByRole("button", { name: "Actualiser" });
+    expect(asked).toHaveLength(0);
+    refusal = { status: 503, code: "garmin_busy" };
+    await user.click(button);
+    expect(await screen.findByText(/Garmin est occupé/)).toBeInTheDocument();
+    refusal = { status: 400, code: "garmin_refused" };
+    await user.click(await screen.findByRole("button", { name: "Actualiser" }));
+    expect(await screen.findByRole("link", { name: /Ta clé Garmin ne marche plus/ })).toHaveAttribute("href", "/settings");
+  });
+
+  it("shows nothing without a watch, or once it has been silent for a week", async () => {
+    await localDb.healthDays.put(day(addDays(localDate(new Date()), -7)));
     renderApp("/workout");
     expect(await screen.findByText("Aucune pesée enregistrée.")).toBeInTheDocument();
-    expect(screen.queryByText("Cette nuit")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Ta journée" })).not.toBeInTheDocument();
   });
 
   it("adds a part to Progress, only with a watch", async () => {

@@ -14,7 +14,7 @@ test("a guest takes the guided tour with the network off", async ({ page, contex
 
   await context.setOffline(true);
   await page.getByRole("link", { name: "Faire la visite (1 min)" }).tap();
-  const titles = ["Séance", "Mode salle", "Programme", "Historique", "Progrès", "Même sans réseau"];
+  const titles = ["Aujourd'hui", "Mode salle", "Programme", "Historique", "Progrès", "Même sans réseau"];
   for (const title of titles) {
     const card = page.getByRole("dialog", { name: title });
     await expect(card).toBeVisible();
