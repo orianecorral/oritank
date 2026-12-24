@@ -18,6 +18,11 @@ public class LaunchActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (!isTaskRoot()) {
+            // Opened from the installer, then from its icon: Android stacks a second one on the page.
+            finish();
+            return;
+        }
         opened = state != null && state.getBoolean("opened") && PageLink.get(this).connected();
         if (opened) return;
         if (Build.VERSION.SDK_INT >= 33 && state == null
