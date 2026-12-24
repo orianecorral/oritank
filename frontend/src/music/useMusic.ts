@@ -63,6 +63,7 @@ export function useMusic() {
   });
   const send = useMutation({
     mutationFn: (c: Command) => command(localDb, c),
+    scope: { id: "spotify" }, // one after the other: two quick taps must not overtake each other
     networkMode: "always", // never kept for later: a pause sent ten minutes late helps nobody
     retry: false,
     onMutate: async (c) => {

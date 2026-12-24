@@ -1,5 +1,8 @@
 import type { CatalogExercise } from "../catalog/types";
+import type { Prescription } from "../programs/types";
+import { isWarmup } from "../workouts/logic";
 import type { WorkoutSetType } from "../workouts/types";
+import type { SetStep } from "./steps";
 
 /** The rest under way on this phone. Worked out from `startedAt`, so it survives a reload. */
 export type Rest = {
@@ -59,6 +62,18 @@ export function plannedRest(note: string | null | undefined): number | null {
   else if (seconds) total = number(seconds[1]);
   else if (minutes) total = number(minutes[1]) * 60 + number(minutes[2]);
   return total > 0 && total <= MAX_REST ? Math.round(total) : null;
+}
+
+type RestRules = { rxOf: (s: SetStep) => Prescription | undefined; exercises: ReadonlyMap<string, CatalogExercise>; lengths: RestLengths };
+
+/** The rest that follows `s`, the last step done of its `round`. */
+export function restAfter(workoutId: string, s: SetStep, round: readonly SetStep[], { rxOf, exercises, lengths }: RestRules): Omit<Rest, "startedAt"> {
+  // A Superset's rest may be written on any of its Exercises.
+  const asked = isWarmup(s.set) ? [] : [s, ...round].map((x) => plannedRest(rxOf(x)?.note)).filter((x) => x !== null);
+  const planned = asked[0];
+  const key = planned === undefined ? restKey(s.block.exercise_id, s.set.set_type) : s.block.id;
+  const usual = planned ?? restSeconds(lengths, exercises.get(s.block.exercise_id), s.block.exercise_id, s.set.set_type);
+  return { workoutId, setIds: round.flatMap((x) => [x.id, ...x.drops.map((d) => d.id)]), lastId: s.id, seconds: lengths[key] ?? usual, key, planned };
 }
 
 export const changeRest = (seconds: number, by: number) => Math.min(MAX_REST, Math.max(REST_STEP, seconds + by));

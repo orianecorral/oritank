@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_workout">Running workout</string>
+    <string name="channel_alert">End of rest</string>
+    <string name="no_browser">Install or enable Chrome to open oritank.</string>
+</resources>

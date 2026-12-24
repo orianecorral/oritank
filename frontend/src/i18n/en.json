@@ -1565,5 +1565,18 @@
     "part": "\"{{part}}\" could not be shown.",
     "safe": "Your data is untouched. Send this message so it can be fixed:",
     "reload": "Reload"
+  },
+  "banner": {
+    "openApp": "Open oritank for this part",
+    "over": "Time to go",
+    "skip": "Skip",
+    "finish": "Open oritank to finish the workout",
+    "title": "Android app",
+    "pitch": "During a workout, a banner shows the set and the rest outside oritank, even on the lock screen, and lets you tick the set.",
+    "download": "Download the app",
+    "how": "Open the file you receive. Android asks you to allow installs from Chrome: that is expected, the app does not come from the Play Store. Your data stays in place.",
+    "installed": "Installed. It updates by itself, except for the banner: a button will appear here.",
+    "outdated": "A new version of the banner is ready.",
+    "update": "Download the update"
   }
 }

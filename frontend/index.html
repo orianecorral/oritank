@@ -2,6 +2,15 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <!-- The Android app hands over its port as soon as the document exists, long before the app's code runs: see src/banner/shell.ts. -->
+    <script>
+      addEventListener("message", (event) => {
+        if (event.ports[0] && event.source === null) {
+          window.shellHandover = event;
+          dispatchEvent(new Event("shell-handover"));
+        }
+      });
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <link rel="icon" href="/icons/icon-192.png" />

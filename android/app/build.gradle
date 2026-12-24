@@ -1,0 +1,48 @@
+plugins { id "com.android.application" }
+
+// The signing key stays out of the repository: ORITANK_KEYSTORE_PROPERTIES says where it is.
+def signing = new Properties()
+def signingFile = System.getenv("ORITANK_KEYSTORE_PROPERTIES")
+if (signingFile) file(signingFile).withInputStream { signing.load(it) }
+
+android {
+    namespace "app.vercel.oritank"
+    compileSdk 36
+    defaultConfig {
+        applicationId "app.vercel.oritank"
+        minSdk 26
+        targetSdk 36
+        // Raise both, and SHELL_VERSION in frontend/src/banner/shell.ts, only when this folder changes.
+        versionCode 1
+        versionName "1"
+        // -Porigin=http://localhost:4173 opens a local oritank instead.
+        buildConfigField "String", "ORIGIN", "\"${project.findProperty('origin') ?: 'https://oritank.vercel.app'}\""
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        if (signingFile) release {
+            storeFile file(signing.storeFile)
+            storePassword signing.storePassword
+            keyAlias signing.keyAlias
+            keyPassword signing.storePassword
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (signingFile) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.browser:browser:1.8.0"
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20240303"
+}

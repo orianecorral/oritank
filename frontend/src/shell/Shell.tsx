@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigationType } from "react-router";
 import { GuestBanner } from "../auth/GuestBanner";
+import { BannerRunner } from "../banner/BannerRunner";
 import { useCatalogSync } from "../catalog/useCatalog";
 import { DriveRunner } from "../drive/hooks";
 import { GarminRunner } from "../health/hooks";
@@ -97,6 +98,7 @@ export function Shell() {
       <VideoQueueRunner />
       <GarminRunner />
       <DriveRunner />
+      <BannerRunner />
       {page}
     </>
   );

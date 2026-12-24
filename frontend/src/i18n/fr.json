@@ -1565,5 +1565,18 @@
     "part": "« {{part}} » n'a pas pu s'afficher.",
     "safe": "Tes données ne sont pas touchées. Envoie ce message pour qu'on corrige :",
     "reload": "Recharger"
+  },
+  "banner": {
+    "openApp": "Ouvre oritank pour cette partie",
+    "over": "C'est reparti",
+    "skip": "Passer",
+    "finish": "Ouvre oritank pour terminer la séance",
+    "title": "Appli Android",
+    "pitch": "Pendant la séance, une bannière montre la série et le repos hors d'oritank, même écran verrouillé, et te laisse cocher la série.",
+    "download": "Télécharger l'appli",
+    "how": "Ouvre le fichier reçu. Android demande d'autoriser l'installation depuis Chrome : c'est normal, l'appli ne vient pas du Play Store. Tes données restent en place.",
+    "installed": "Installée. Elle se met à jour toute seule, sauf la bannière : un bouton apparaîtra ici.",
+    "outdated": "Une nouvelle version de la bannière est prête.",
+    "update": "Télécharger la mise à jour"
   }
 }
