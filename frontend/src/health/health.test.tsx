@@ -27,6 +27,7 @@ const day = (date: string, values: object = {}) => ({
   sleep_score: 81,
   resting_bpm: 52,
   body_battery: 88,
+  steps: 9214,
   created_at: "2026-03-20T08:00:00Z",
   updated_at: "2026-03-20T08:00:00Z",
   deleted_at: null,
@@ -88,6 +89,15 @@ describe("the link", () => {
     expect((await localDb.healthDays.toArray()).map((d) => d.day)).toEqual(["2026-03-20"]);
     expect((await readLink(localDb))?.done_at).toBe(NOW.toISOString());
     expect(await localDb.outbox.count()).toBe(0);
+  });
+
+  it("reads the past weeks once more when the link is from before steps", async () => {
+    await keep({ done_at: "2026-03-20T10:00:00Z" });
+    await refresh(localDb, NOW);
+    expect(asked).toHaveLength(3);
+    asked = [];
+    await refresh(localDb, NOW);
+    expect(asked).toMatchObject([{ start: "2026-03-17", end: "2026-03-20" }]);
   });
 
   it("stops asking once the key is refused, and tries again later when Garmin is only busy", async () => {
@@ -199,33 +209,36 @@ describe("the measures in the app", () => {
   it("adds a part to Progress, only with a watch", async () => {
     const { unmount } = renderApp("/progress?part=health");
     expect(await screen.findByRole("button", { name: "Force", pressed: true })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sommeil" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Forme" })).not.toBeInTheDocument();
     unmount();
     const today = localDate(new Date());
     await localDb.healthDays.bulkPut([
-      day(today),
-      day(addDays(today, -1), { sleep_s: 6 * 3600, sleep_score: null }),
-      day(addDays(today, -2), { sleep_s: null }),
+      day(today, { steps: 300 }),
+      day(addDays(today, -1), { sleep_s: 6 * 3600, resting_bpm: 50, steps: 8000 }),
+      day(addDays(today, -2), { sleep_s: null, resting_bpm: null, steps: 10_000 }),
+      day(addDays(today, -3), { sleep_s: null, resting_bpm: null, steps: undefined }),
     ]);
     renderApp("/progress?part=health");
-    const sleep = within(await screen.findByRole("region", { name: "Heures de sommeil" }));
-    expect(sleep.getByText("6 h 36")).toBeInTheDocument();
-    expect(sleep.getByText("en moyenne sur 2 nuits")).toBeInTheDocument();
-    const nights = sleep.getAllByRole("listitem");
-    expect(nights).toHaveLength(2);
-    expect(nights[0]).toHaveTextContent(/score 81.*7 h 12/);
-    expect(nights[1]).toHaveTextContent(/6 h 00/);
+    const averages = within(await screen.findByRole("region", { name: "En moyenne" }));
+    // Today's steps are not over: they stay out of the average.
+    expect(averages.getAllByRole("definition").map((d) => d.textContent!.replace(/\s/g, " "))).toEqual(["6 h 36", "51", "9 000"]);
+    const rows = screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell").map((c) => c.textContent!.replace(/\s/g, " ")));
+    expect(rows).toEqual([
+      ["7 h 12", "52", "300"],
+      ["6 h 00", "50", "8 000"],
+      ["—", "—", "10 000"],
+    ]);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
-  it("lists two weeks of nights, then more on request", async () => {
+  it("lists two weeks, then more on request", async () => {
     const today = localDate(new Date());
     await localDb.healthDays.bulkPut(Array.from({ length: 20 }, (_, i) => day(addDays(today, -i))));
     renderApp("/progress?part=health");
-    const list = await screen.findByRole("list", { name: "Nuits" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(14);
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(15);
     await userEvent.setup().click(screen.getByRole("button", { name: "Afficher plus" }));
-    expect(within(list).getAllByRole("listitem")).toHaveLength(20);
+    expect(within(table).getAllByRole("row")).toHaveLength(21);
     expect(screen.queryByRole("button", { name: "Afficher plus" })).not.toBeInTheDocument();
   });
 

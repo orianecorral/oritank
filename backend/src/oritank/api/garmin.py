@@ -1,4 +1,4 @@
-"""The Athlete's own Garmin data (sleep, resting heart rate, Body Battery, heart rate).
+"""The Athlete's own Garmin data (sleep, heart rate, Body Battery, steps).
 
 The key stays on the phone, which sends it with each request; the server uses it and forgets
 it. Garmin gives such a key for tools its owner runs for themselves, so only the owner of this
@@ -67,6 +67,7 @@ class HealthDayOut(_Out):
     sleep_score: int | None
     resting_bpm: int | None
     body_battery: int | None
+    steps: int | None
 
 
 class WorkoutHeartOut(_Out):

@@ -20,6 +20,8 @@ export type GarminLink = {
   tried_at: string | null;
   /** Garmin turned the key down: nothing is asked until it is replaced. */
   refused: boolean;
+  /** Set once the past weeks were read with their steps; a link from before reads them all again. */
+  steps?: true;
 };
 
 export type Refresh = "done" | "refused" | "busy" | "failed" | "off";
@@ -99,11 +101,11 @@ async function refreshOnce(db: LocalDb, now: Date): Promise<Refresh> {
   try {
     // The Workouts first: the server cuts the heart rate at their times.
     await syncNow(db);
-    for (const span of spans(localDate(now), link.done_at)) {
+    for (const span of spans(localDate(now), link.steps ? link.done_at : null)) {
       if ((await readLink(db))?.key !== link.key) return "off";
       await ask(link.key, span);
     }
-    await update(db, link.key, { done_at: at });
+    await update(db, link.key, { done_at: at, steps: true });
   } catch (error) {
     result = outcome(error);
     if (result === "refused") await update(db, link.key, { refused: true });

@@ -958,7 +958,7 @@
       "strength": "Force",
       "volume": "Volume",
       "bodyweight": "Poids",
-      "health": "Sommeil"
+      "health": "Forme"
     }
   },
   "hevy": {
@@ -1300,15 +1300,24 @@
     "avg": "Cœur, moyenne",
     "max": "Cœur, maximum",
     "heartChart": "Fréquence cardiaque pendant la séance : {{avg}} bpm en moyenne, {{max}} au maximum",
-    "hours": "Heures de sommeil",
-    "nights": "Nuits",
-    "average_one": "en moyenne sur {{count}} nuit",
-    "average_other": "en moyenne sur {{count}} nuits",
-    "none": "Aucune mesure sur cette période."
+    "none": "Aucune mesure sur cette période.",
+    "averages": "En moyenne",
+    "days": "Jour par jour",
+    "day": "Jour",
+    "measure": {
+      "sleep_s": "Sommeil",
+      "resting_bpm": "bpm au repos",
+      "steps": "Pas par jour"
+    },
+    "column": {
+      "sleep_s": "Sommeil",
+      "resting_bpm": "bpm",
+      "steps": "Pas"
+    }
   },
   "garmin": {
     "title": "Montre Garmin",
-    "pitch": "Ton sommeil et ton cœur à côté de tes séances, sans lancer d'activité sur la montre.",
+    "pitch": "Ton sommeil, ton cœur et tes pas à côté de tes séances, sans lancer d'activité sur la montre.",
     "done": "Dernière mise à jour : {{at}}",
     "first": "Première récupération en cours : jusqu'à 12 semaines.",
     "expires": "Ta clé marche jusqu'au {{date}}.",
@@ -1327,7 +1336,7 @@
     "lifetime": "Durée choisie chez Garmin",
     "days_one": "{{count}} jour",
     "days_other": "{{count}} jours",
-    "privacy": "En reliant ta montre, tu acceptes que ton sommeil, ta fréquence cardiaque et ta Body Battery soient enregistrés dans ton compte oritank, en ligne et sur tes appareils. Ta clé reste sur ce téléphone : le serveur s'en sert à chaque mise à jour sans la garder. Rien de ton entraînement ne part chez Garmin.",
+    "privacy": "En reliant ta montre, tu acceptes que ton sommeil, ta fréquence cardiaque, ta Body Battery et tes pas soient enregistrés dans ton compte oritank, en ligne et sur tes appareils. Ta clé reste sur ce téléphone : le serveur s'en sert à chaque mise à jour sans la garder. Rien de ton entraînement ne part chez Garmin.",
     "offline": "Il faut du réseau pour relier la montre.",
     "connect": "Relier ma montre",
     "connecting": "Vérification auprès de Garmin…",
@@ -1433,7 +1442,7 @@
     },
     "watch": {
       "title": "Ta montre Garmin",
-      "body": "C'est facultatif. Si tu relies ta montre, ton sommeil, ta fréquence cardiaque et ta Body Battery sont enregistrés dans ton compte. La clé reste sur ton téléphone et le serveur ne la garde pas."
+      "body": "C'est facultatif. Si tu relies ta montre, ton sommeil, ta fréquence cardiaque, ta Body Battery et tes pas sont enregistrés dans ton compte. La clé reste sur ton téléphone et le serveur ne la garde pas."
     },
     "others": {
       "title": "Musique et dictée",
