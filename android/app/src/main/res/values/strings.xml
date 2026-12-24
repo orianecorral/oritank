@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything shown during a Workout comes from the page, in the Athlete's language. -->
+<resources>
+    <string name="app_name" translatable="false">oritank</string>
+    <string name="channel_workout">Séance en cours</string>
+    <string name="channel_alert">Fin du repos</string>
+    <string name="no_browser">Installe ou active Chrome pour ouvrir oritank.</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://oritank.vercel.app\"}}]</string>
+</resources>

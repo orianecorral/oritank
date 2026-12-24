@@ -1,0 +1,6 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.use_as_origin"],
+    "target": { "namespace": "android_app", "package_name": "app.vercel.oritank", "sha256_cert_fingerprints": ["F8:3F:3F:CD:BF:C1:45:CC:94:7F:E7:03:AB:AA:D4:B4:EE:2C:13:68:29:A8:89:F4:B2:00:E2:28:71:90:EB:EE"] }
+  }
+]

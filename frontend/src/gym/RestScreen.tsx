@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { shellVersion } from "../banner/shell";
 import type { CatalogExercise } from "../catalog/types";
 import { type Beeper, vibrate } from "../workouts/device";
 import { formatClock } from "../workouts/elapsed";
@@ -50,6 +51,8 @@ export function RestScreen({ rest, sets, exercises, beeper, next, update, onChan
     if (!over) alerted.current = false;
     if (!over || alerted.current) return;
     alerted.current = true;
+    // Out of sight in the Android app: its banner sounds instead.
+    if (document.visibilityState === "hidden" && shellVersion() !== null) return;
     beeper.beep();
     vibrate([250, 120, 250, 120, 400]);
   }, [over, beeper]);

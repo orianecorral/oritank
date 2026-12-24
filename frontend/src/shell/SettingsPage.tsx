@@ -12,6 +12,7 @@ import { isGuest, useMe } from "../auth/useMe";
 import { useSignOut } from "../auth/useSignOut";
 import { localDb } from "../db/local";
 import { CycleSetting } from "../cycle/CycleSetting";
+import { ShellSetting } from "../banner/ShellSetting";
 import { ExportButton } from "../exports/ExportButton";
 import { GarminSetting } from "../health/GarminSetting";
 import { MusicSetting } from "../music/MusicSetting";
@@ -125,6 +126,9 @@ export function SettingsPage() {
         <ExportButton path="/exports/training" fallbackName="oritank-journal.xlsx" label={t("settings.export")} />
         <p className="text-sm text-muted">{t("settings.exportHint")}</p>
       </div>
+      <Guard part={t("banner.title")}>
+        <ShellSetting />
+      </Guard>
       <Guard part={t("voice.setting")}>
         <VoiceSetting />
       </Guard>

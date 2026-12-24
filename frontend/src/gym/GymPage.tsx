@@ -19,8 +19,9 @@ import { useWakeLock } from "../workouts/useWakeLock";
 import { Elapsed } from "../workouts/WorkoutClock";
 import { MusicButton, MusicStrip } from "../music/GymMusic";
 import { useVoice } from "../voice/useVoice";
+import { setChosenStep, useChosenStep } from "./chosen";
 import { DEFAULT_PLATES, type PlateSet, usesBar } from "./plates";
-import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, plannedRest, restKey, restSeconds } from "./rest";
+import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, restAfter, restKey } from "./rest";
 import { RestScreen, TAP_GUARD_MS } from "./RestScreen";
 import { SetScreen } from "./SetScreen";
 import { type GymStep, type SetStep, currentStep, gymSteps, propose } from "./steps";
@@ -59,8 +60,8 @@ function Gym({ view }: { view: WorkoutView }) {
   const rest = useDeviceValue<Rest | null>(REST_KEY, null);
   const lengths = useDeviceValue<RestLengths>(REST_LENGTHS_KEY, {});
   const plates = useDeviceValue<PlateSet>(PLATES_KEY, DEFAULT_PLATES);
-  /** A step gone to by hand; null follows the Workout. */
-  const [chosen, setChosen] = useState<string | null>(null);
+  const chosen = useChosenStep();
+  useEffect(() => () => setChosenStep(null), []);
   const [listing, setListing] = useState(false);
   /** Choosing the warm-ups of the Exercise on screen. */
   const [warming, setWarming] = useState(false);
@@ -95,7 +96,7 @@ function Gym({ view }: { view: WorkoutView }) {
     else navigate(`/workout/${workout.id}`, { replace: true });
   }
   function go(id: string | null) {
-    setChosen(id);
+    setChosenStep(id);
     document.getElementById("gym-scroll")?.scrollTo?.({ top: 0 });
   }
   const move = (by: number) => {
@@ -135,20 +136,8 @@ function Gym({ view }: { view: WorkoutView }) {
       const next = currentStep(after);
       if (next?.round !== s.round) {
         const round = after.filter((x): x is SetStep => x.kind === "set" && x.round === s.round && x.done);
-        // A Superset's rest may be written on any of its Exercises.
-        const asked = isWarmup(s.set) ? [] : [s, ...round].map((x) => plannedRest(rxOf(x)?.note)).filter((x) => x !== null);
-        const planned = asked[0];
-        const key = planned === undefined ? restKey(s.block.exercise_id, s.set.set_type) : s.block.id;
-        const usual = planned ?? restSeconds(lengths.value, exercises.get(s.block.exercise_id), s.block.exercise_id, s.set.set_type);
-        rest.set({
-          workoutId: workout.id,
-          setIds: round.flatMap((x) => [x.id, ...x.drops.map((d) => d.id)]),
-          lastId: s.id,
-          startedAt: Date.now(),
-          seconds: next ? (lengths.value[key] ?? usual) : null,
-          key,
-          planned,
-        });
+        const length = restAfter(workout.id, s, round, { rxOf, exercises, lengths: lengths.value });
+        rest.set({ ...length, startedAt: Date.now(), seconds: next ? length.seconds : null });
       }
       go(null);
     } finally {
