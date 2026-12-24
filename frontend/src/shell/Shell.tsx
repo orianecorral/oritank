@@ -10,6 +10,7 @@ import { SyncBadge, SyncRunner } from "../sync/SyncStatus";
 import { VideoQueueRunner } from "../videos/hooks";
 import { VideoQueueBar } from "../videos/QueueBar";
 import { RunningWorkoutBar } from "../workouts/WorkoutClock";
+import { Guard } from "./Guard";
 
 const TABS = [
   { to: "/workout", key: "nav.workout", icon: "M4 11l8-7 8 7v9h-5v-6H9v6H4z" },
@@ -44,7 +45,12 @@ export function Shell() {
   // The Exercises are reached from the Program tab.
   const active = TABS.findIndex((tab) => (pathname.startsWith("/exercises") ? tab.to === "/program" : pathname.startsWith(tab.to)));
   // Gym Mode has the whole screen; syncing goes on behind it.
-  const page = gym ? <Outlet /> : (
+  const outlet = (
+    <Guard resetOn={pathname}>
+      <Outlet />
+    </Guard>
+  );
+  const page = gym ? outlet : (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col [--bottom-bar:3.5rem] has-[[data-running]]:[--bottom-bar:7rem]">
       <header className="flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
         <span className="border-l-4 border-hot pl-2 text-lg leading-none font-black [font-stretch:125%]">{t("app.name")}</span>
@@ -58,7 +64,7 @@ export function Shell() {
       <GuestBanner />
       <VideoQueueBar />
       <main className="flex-1 px-4 pb-[calc(var(--bottom-bar)+env(safe-area-inset-bottom)+2.5rem)]">
-        <Outlet />
+        {outlet}
       </main>
       <nav className="fixed inset-x-0 bottom-0 border-t border-border bg-bg/90 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]">
         <RunningWorkoutBar />

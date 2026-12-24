@@ -117,6 +117,7 @@ describe("the menstrual cycle", () => {
     fireEvent.change(screen.getByLabelText("Dernier jour (facultatif)"), { target: { value: ago(36) } });
     await user.click(screen.getByRole("button", { name: "Enregistrer" }));
     await waitFor(async () => expect(await listPeriods(localDb)).toMatchObject([{ end_on: ago(36) }]));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Enregistrer" })).toBeNull()); // the sheet has closed
     await user.click(past.getAllByRole("button")[0]!);
     await user.click(screen.getByRole("button", { name: "Supprimer ces règles" }));
     await user.click(screen.getByRole("button", { name: /^Supprimer.\?$/ }));

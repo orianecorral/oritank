@@ -65,7 +65,9 @@
     "signOutAnyway": "Se déconnecter quand même",
     "cancel": "Annuler",
     "export": "Exporter mon journal (.xlsx)",
-    "exportHint": "Journal de toutes les séries cochées et records, depuis le serveur."
+    "exportHint": "Journal de toutes les séries cochées et records, depuis le serveur.",
+    "unavailable": "Langue et fuseau horaire indisponibles sans connexion.",
+    "retry": "Réessayer"
   },
   "languages": {
     "fr": "Français",
@@ -1557,5 +1559,11 @@
     "noneFound": "Aucune date trouvée dans ce texte.",
     "addAll_one": "Ajouter cette date",
     "addAll_other": "Ajouter ces {{count}} dates"
+  },
+  "broken": {
+    "page": "Cette page n'a pas pu s'afficher.",
+    "part": "« {{part}} » n'a pas pu s'afficher.",
+    "safe": "Tes données ne sont pas touchées. Envoie ce message pour qu'on corrige :",
+    "reload": "Recharger"
   }
 }

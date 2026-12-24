@@ -65,7 +65,9 @@
     "signOutAnyway": "Sign out anyway",
     "cancel": "Cancel",
     "export": "Export my journal (.xlsx)",
-    "exportHint": "Journal of every ticked set, and records, from the server."
+    "exportHint": "Journal of every ticked set, and records, from the server.",
+    "unavailable": "Language and time zone are not available offline.",
+    "retry": "Try again"
   },
   "languages": {
     "fr": "Français",
@@ -1557,5 +1559,11 @@
     "noneFound": "No date found in this text.",
     "addAll_one": "Add this date",
     "addAll_other": "Add these {{count}} dates"
+  },
+  "broken": {
+    "page": "This page could not be shown.",
+    "part": "\"{{part}}\" could not be shown.",
+    "safe": "Your data is untouched. Send this message so it can be fixed:",
+    "reload": "Reload"
   }
 }

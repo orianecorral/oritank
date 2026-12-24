@@ -9,6 +9,7 @@ import { localDb } from "./db/local";
 import "./i18n";
 import "./index.css";
 import { recoverDrafts } from "./notes/draft";
+import { Guard } from "./shell/Guard";
 import { requestSync } from "./sync/sync";
 import { LOG_KEY } from "./workouts/hooks";
 
@@ -31,7 +32,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AppRoutes />
+        <Guard>
+          <AppRoutes />
+        </Guard>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
