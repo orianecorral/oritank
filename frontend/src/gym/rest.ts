@@ -11,9 +11,13 @@ export type Rest = {
   startedAt: number;
   /** Null after the last set of the Workout: nothing to wait for. */
   seconds: number | null;
+  /** Where a length changed here is kept (`RestLengths`). */
+  key?: string;
+  /** What the Program asks for, when it does. */
+  planned?: number;
 };
 
-/** The rest the Athlete chose, in seconds, by `restKey`. */
+/** The rest the Athlete chose, in seconds, by `restKey`, or by block when the Program gives one. */
 export type RestLengths = Record<string, number>;
 
 export const REST_KEY = "gym:rest";
@@ -30,6 +34,31 @@ export const restKey = (exerciseId: string, type: WorkoutSetType) => (type === "
 
 export function restSeconds(lengths: RestLengths, exercise: CatalogExercise | undefined, exerciseId: string, type: WorkoutSetType): number {
   return lengths[restKey(exerciseId, type)] ?? (type === "warmup" ? 90 : exercise?.is_competition_lift ? 180 : 120);
+}
+
+const RANGE = String.raw`(?:\s*(?:-|–|à|to)\s*\d+(?:[.,]\d+)?)?`;
+const REST_NOTE = /(?:^|[^\p{L}])(?:repos|rest|r[ée]cup(?:[ée]ration)?)(?!\p{L})\s*[:=]?\s*([^·\n]+)/iu;
+const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/;
+const SECONDS = new RegExp(String.raw`^(\d+)${RANGE}\s*(?:s(?:ec(?:onde?s?)?)?(?![a-z])|"|'')`, "i");
+const MINUTES = new RegExp(String.raw`^(\d+(?:[.,]\d+)?)${RANGE}\s*(?:min(?:utes?)?|mn|m(?![a-z])|['’])\s*(\d{1,2})?`, "i");
+
+/**
+ * The rest a Prescription's note asks for, in seconds: "Repos: 2 min 30", "Rest: 90 s", "Repos
+ * 2-3 min" (its shorter end). A coach's rest column is written there by the import.
+ */
+export function plannedRest(note: string | null | undefined): number | null {
+  const text = REST_NOTE.exec(note ?? "")?.[1]?.trim();
+  if (!text) return null;
+  const number = (s: string | undefined) => Number((s ?? "0").replace(",", "."));
+  const clock = CLOCK.exec(text);
+  const seconds = SECONDS.exec(text);
+  const minutes = MINUTES.exec(text);
+  let total = 0;
+  // A spreadsheet reads "2:30" as hours and gives "02:30:00"; nobody rests for hours.
+  if (clock) total = number(clock[1]) > 0 ? number(clock[1]) * 60 + number(clock[2]) : clock[3] ? number(clock[2]) * 60 + number(clock[3]) : number(clock[2]);
+  else if (seconds) total = number(seconds[1]);
+  else if (minutes) total = number(minutes[1]) * 60 + number(minutes[2]);
+  return total > 0 && total <= MAX_REST ? Math.round(total) : null;
 }
 
 export const changeRest = (seconds: number, by: number) => Math.min(MAX_REST, Math.max(REST_STEP, seconds + by));

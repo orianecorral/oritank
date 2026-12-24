@@ -1,13 +1,13 @@
 /**
  * Gym Mode as pure rules: the Workout read one set at a time. A left/right pair is two steps, a
  * Drop Set is one, a Superset goes round by round (A1, B1, A2…) and an EMOM is a single step that
- * shows its own clock.
+ * shows its own clock. Warm-ups come first, each Exercise's together.
  */
 import type { LoadKind } from "../catalog/types";
 import type { Prescription } from "../programs/types";
 import { prefillReps } from "../programs/logic";
 import { type TimelineItem, emomMinutes, isItemDone } from "../workouts/groups";
-import { setRows } from "../workouts/logic";
+import { isWarmup, setRows } from "../workouts/logic";
 import type { WorkoutBlock, WorkoutSet } from "../workouts/types";
 
 export type SetStep = {
@@ -18,7 +18,7 @@ export type SetStep = {
   /** The block's place in its group. */
   blockIndex: number;
   block: WorkoutBlock;
-  /** 1, 2, 3… of `total` in this block. */
+  /** 1, 2, 3… of `total` in this block, warm-ups and other sets apart. */
   number: number;
   total: number;
   set: WorkoutSet;
@@ -37,7 +37,7 @@ export function gymSteps(items: readonly TimelineItem[]): GymStep[] {
     if (item.kind === "emom") return [{ kind: "emom", id: item.id, item, done: isItemDone(item), round: item.id }];
     const blocks = item.blocks.map(({ block, sets }, blockIndex) => {
       const rows = setRows(sets);
-      const total = Math.max(0, ...rows.map((r) => r.number));
+      const totalOf = (warmup: boolean) => Math.max(0, ...rows.filter((r) => isWarmup(r.set) === warmup).map((r) => r.number));
       return rows
         .filter(({ set }) => set.drop_step === 0)
         .map(({ set, number }): SetStep => ({
@@ -47,15 +47,17 @@ export function gymSteps(items: readonly TimelineItem[]): GymStep[] {
           blockIndex,
           block,
           number,
-          total,
+          total: totalOf(isWarmup(set)),
           set,
           drops: rows.map((r) => r.set).filter((s) => s.drop_step > 0 && s.position === set.position && s.side === set.side),
           done: set.done_at !== null,
-          round: `${item.id}:${number}`,
+          round: isWarmup(set) ? `${item.id}:${block.id}:${number}` : `${item.id}:${number}`,
         }));
     });
-    // Rounds first, then A, B, C…; the sort is stable, so left stays before right.
-    return blocks.flat().sort((a, b) => a.number - b.number || a.blockIndex - b.blockIndex);
+    if (blocks.length === 1) return blocks[0]!; // in the logbook's order
+    // The warm-ups of A, then of B…; then rounds first, A, B, C…; the sort is stable, so left stays before right.
+    const [warmups, rounds] = [blocks.flat().filter((s) => isWarmup(s.set)), blocks.flat().filter((s) => !isWarmup(s.set))];
+    return [...warmups, ...rounds.sort((a, b) => a.number - b.number || a.blockIndex - b.blockIndex)];
   });
 }
 

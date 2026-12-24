@@ -10,14 +10,17 @@ import { EmomNode } from "../workouts/EmomNode";
 import { describeSet } from "../workouts/format";
 import { type TimelineItem, isItemDone, supersetLetter, timelineItems } from "../workouts/groups";
 import { type WorkoutView, useExerciseLookup, useLatestWeighIn, useLogWrite, useWorkout } from "../workouts/hooks";
+import { isWarmup, sameSetLastTime } from "../workouts/logic";
 import * as repo from "../workouts/repo";
+import { offerWarmups } from "../workouts/warmup";
+import { WarmupSheet } from "../workouts/WarmupSheet";
 import type { WorkoutSet } from "../workouts/types";
 import { useWakeLock } from "../workouts/useWakeLock";
 import { Elapsed } from "../workouts/WorkoutClock";
 import { MusicButton, MusicStrip } from "../music/GymMusic";
 import { useVoice } from "../voice/useVoice";
-import { DEFAULT_PLATES, type PlateSet } from "./plates";
-import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, restKey, restSeconds } from "./rest";
+import { DEFAULT_PLATES, type PlateSet, usesBar } from "./plates";
+import { PLATES_KEY, REST_KEY, REST_LENGTHS_KEY, type Rest, type RestLengths, changeRest, isCurrentRest, plannedRest, restKey, restSeconds } from "./rest";
 import { RestScreen, TAP_GUARD_MS } from "./RestScreen";
 import { SetScreen } from "./SetScreen";
 import { type GymStep, type SetStep, currentStep, gymSteps, propose } from "./steps";
@@ -59,6 +62,8 @@ function Gym({ view }: { view: WorkoutView }) {
   /** A step gone to by hand; null follows the Workout. */
   const [chosen, setChosen] = useState<string | null>(null);
   const [listing, setListing] = useState(false);
+  /** Choosing the warm-ups of the Exercise on screen. */
+  const [warming, setWarming] = useState(false);
   const [beeper] = useState<Beeper>(() => createBeeper());
   const [openedAt] = useState(() => Date.now());
   const busy = useRef(false);
@@ -99,7 +104,7 @@ function Gym({ view }: { view: WorkoutView }) {
   };
 
   const rxOf = (s: SetStep) => view.prescriptions.get(s.block.prescription_id ?? "");
-  const lastOf = (s: SetStep) => view.lastTime.get(s.block.exercise_id)?.[s.number - 1];
+  const lastOf = (s: SetStep) => sameSetLastTime(view.lastTime.get(s.block.exercise_id) ?? [], s);
   function proposalOf(s: SetStep) {
     const rx = rxOf(s);
     const today = blocks.find((b) => b.block.id === s.block.id)?.sets ?? [];
@@ -130,8 +135,20 @@ function Gym({ view }: { view: WorkoutView }) {
       const next = currentStep(after);
       if (next?.round !== s.round) {
         const round = after.filter((x): x is SetStep => x.kind === "set" && x.round === s.round && x.done);
-        const seconds = next ? restSeconds(lengths.value, exercises.get(s.block.exercise_id), s.block.exercise_id, s.set.set_type) : null;
-        rest.set({ workoutId: workout.id, setIds: round.flatMap((x) => [x.id, ...x.drops.map((d) => d.id)]), lastId: s.id, startedAt: Date.now(), seconds });
+        // A Superset's rest may be written on any of its Exercises.
+        const asked = isWarmup(s.set) ? [] : [s, ...round].map((x) => plannedRest(rxOf(x)?.note)).filter((x) => x !== null);
+        const planned = asked[0];
+        const key = planned === undefined ? restKey(s.block.exercise_id, s.set.set_type) : s.block.id;
+        const usual = planned ?? restSeconds(lengths.value, exercises.get(s.block.exercise_id), s.block.exercise_id, s.set.set_type);
+        rest.set({
+          workoutId: workout.id,
+          setIds: round.flatMap((x) => [x.id, ...x.drops.map((d) => d.id)]),
+          lastId: s.id,
+          startedAt: Date.now(),
+          seconds: next ? (lengths.value[key] ?? usual) : null,
+          key,
+          planned,
+        });
       }
       go(null);
     } finally {
@@ -152,7 +169,18 @@ function Gym({ view }: { view: WorkoutView }) {
     if (!current || current.seconds === null || !set) return;
     const seconds = changeRest(current.seconds, by);
     rest.set({ ...current, seconds });
-    lengths.set({ ...lengths.value, [restKey(set.exercise_id, set.set_type)]: seconds });
+    lengths.set({ ...lengths.value, [current.key ?? restKey(set.exercise_id, set.set_type)]: seconds });
+  }
+
+  async function addWarmups(s: SetStep, rows: Parameters<typeof repo.addWarmups>[2]) {
+    setWarming(false);
+    const [first] = await write(() => repo.addWarmups(localDb, s.block.id, rows, new Date()));
+    if (first) go(first.id);
+  }
+
+  async function removeSet(id: string) {
+    await write(() => repo.deleteSet(localDb, id, new Date()));
+    go(null);
   }
 
   async function finish() {
@@ -165,7 +193,7 @@ function Gym({ view }: { view: WorkoutView }) {
     const from = touch.current;
     const to = e.changedTouches[0];
     touch.current = null;
-    if (!from || !to || resting || listing) return;
+    if (!from || !to || resting || listing || warming) return;
     const [dx, dy] = [to.clientX - from.x, to.clientY - from.y];
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1);
   }
@@ -187,6 +215,35 @@ function Gym({ view }: { view: WorkoutView }) {
       go(null);
     },
   });
+
+  const ofBlock = (s: SetStep) => steps.filter((x): x is SetStep => x.kind === "set" && x.block.id === s.block.id);
+  /** Until its first working set is done; a hold has no load to build up to. */
+  const canWarmUp = (s: SetStep) => kindOf(s.block.exercise_id) !== "timed" && !ofBlock(s).some((x) => x.done && !isWarmup(x.set));
+
+  function warmupSheet(s: SetStep) {
+    const exercise = exercises.get(s.block.exercise_id);
+    const first = ofBlock(s).find((x) => !isWarmup(x.set));
+    const load = first ? proposalOf(first).load : null;
+    const kind = kindOf(s.block.exercise_id);
+    const loadStep = exercise?.load_step || 2.5;
+    return (
+      <WarmupSheet
+        name={nameOf(s.block.exercise_id)}
+        kind={kind}
+        step={loadStep}
+        load={load}
+        offer={offerWarmups({
+          kind,
+          load,
+          step: loadStep,
+          bar: usesBar(exercise, exercises.get(exercise?.parent_id ?? "")) ? plates.value.bar : null,
+          last: view.lastTime.get(s.block.exercise_id) ?? [],
+        })}
+        onAdd={(rows) => void addWarmups(s, rows)}
+        onClose={() => setWarming(false)}
+      />
+    );
+  }
 
   const nextLine = (s: GymStep) => {
     if (s.kind === "emom") return { name: t("workout.group.emom", { minutes: s.item.minutes ?? 0 }), line: "" };
@@ -245,7 +302,7 @@ function Gym({ view }: { view: WorkoutView }) {
         exercise={exercise}
         parent={exercises.get(exercise?.parent_id ?? "")}
         proposal={proposalOf(step)}
-        siblings={steps.filter((s): s is SetStep => s.kind === "set" && s.block.id === block.id)}
+        siblings={ofBlock(step)}
         target={rx ? describePrescription(rx, kindOf(block.exercise_id), target, t, lang) : null}
         noMax={rx !== undefined && rx.percent_min !== null && target === null}
         last={lastOf(step)}
@@ -255,6 +312,8 @@ function Gym({ view }: { view: WorkoutView }) {
         onPlates={plates.set}
         update={update}
         heard={voice.heard}
+        onWarmup={canWarmUp(step) ? () => setWarming(true) : null}
+        onRemove={isWarmup(step.set) && !step.done ? () => void removeSet(step.id) : null}
       />
     );
   } else {
@@ -312,6 +371,7 @@ function Gym({ view }: { view: WorkoutView }) {
         </footer>
       )}
       {voice.consent}
+      {warming && step?.kind === "set" && warmupSheet(step)}
       {listing && (
         <Sheet title={t("gym.listTitle")} subtitle={t("gym.listHint")} onClose={() => setListing(false)}>
           <ol className="flex flex-col">

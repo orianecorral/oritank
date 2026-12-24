@@ -175,8 +175,8 @@ describe("Workout screen", () => {
 
     const type = screen.getByRole("button", { name: /Série 1, travail/ });
     await user.click(type);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Série 1, échauffement/ })).toHaveTextContent("É"));
-    await user.click(screen.getByRole("button", { name: /Série 1, échauffement/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Série É1, échauffement/ })).toHaveTextContent("É"));
+    await user.click(screen.getByRole("button", { name: /Série É1, échauffement/ }));
     await waitFor(() => expect(screen.getByRole("button", { name: /Série 1, AMRAP/ })).toHaveTextContent("AMRAP"));
 
     await user.click(screen.getByLabelText("Par côté"));

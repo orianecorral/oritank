@@ -118,7 +118,8 @@ describe("Drop Sets", () => {
     const logbook = await table("Squat");
 
     for (const type of ["travail", "échauffement", "AMRAP"]) {
-      await user.click(await screen.findByRole("button", { name: new RegExp(`Série 1, ${type}`) }));
+      const label = type === "échauffement" ? "É1" : "1";
+      await user.click(await screen.findByRole("button", { name: new RegExp(`Série ${label}, ${type}`) }));
     }
     await waitFor(() => expect(screen.getByRole("button", { name: /Série 1, dégressive/ })).toHaveTextContent("Dég"));
     // The set and its second step, then the "+ Palier" row, then sets 2 and 3.
@@ -172,7 +173,8 @@ describe("Drop Sets", () => {
     renderApp(`/workout/${workout.id}`);
     await table("Squat");
     for (const type of ["travail", "échauffement", "AMRAP"]) {
-      await user.click(await screen.findByRole("button", { name: new RegExp(`Série 1, ${type}`) }));
+      const label = type === "échauffement" ? "É1" : "1";
+      await user.click(await screen.findByRole("button", { name: new RegExp(`Série ${label}, ${type}`) }));
     }
     await screen.findByLabelText("Charge série 1 palier 2");
     await user.click(screen.getByRole("button", { name: /Squat/ }));

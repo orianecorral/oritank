@@ -71,13 +71,21 @@ export type SetRow = { set: WorkoutSet; number: number };
 
 /**
  * A block's sets in logbook order, numbered 1, 2, … by position; a pair and a Drop Set's steps
- * share a number.
+ * share a number. Warm-ups have numbers of their own, so the first working set is always 1.
  */
 export function setRows(sets: readonly WorkoutSet[]): SetRow[] {
   const sorted = [...sets].sort((a, b) => a.position - b.position || sideOrder(a) - sideOrder(b) || a.drop_step - b.drop_step);
-  const numbers = new Map<number, number>();
-  for (const s of sorted) if (!numbers.has(s.position)) numbers.set(s.position, numbers.size + 1);
-  return sorted.map((set) => ({ set, number: numbers.get(set.position) ?? 0 }));
+  const [warmups, others] = [new Map<number, number>(), new Map<number, number>()];
+  const numbersOf = (s: WorkoutSet) => (isWarmup(s) ? warmups : others);
+  for (const s of sorted) if (!numbersOf(s).has(s.position)) numbersOf(s).set(s.position, numbersOf(s).size + 1);
+  return sorted.map((set) => ({ set, number: numbersOf(set).get(set.position) ?? 0 }));
+}
+
+export const isWarmup = (set: Pick<WorkoutSet, "set_type">): boolean => set.set_type === "warmup";
+
+/** Last time's counterpart of a set: a warm-up answers to a warm-up, the third working set to the third. */
+export function sameSetLastTime(lastTime: readonly WorkoutSet[], { set, number }: SetRow): WorkoutSet | undefined {
+  return lastTime.filter((s) => isWarmup(s) === isWarmup(set))[number - 1];
 }
 
 function sideOrder(s: WorkoutSet): number {

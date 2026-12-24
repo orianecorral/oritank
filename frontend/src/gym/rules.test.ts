@@ -30,6 +30,15 @@ describe("gymSteps", () => {
     expect(steps[3]!.round).not.toBe(steps[4]!.round);
   });
 
+  it("puts each Exercise's warm-ups before the rounds of a Superset, numbered apart", () => {
+    const warm = { set_type: "warmup" as const };
+    const steps = gymSteps(timelineItems([block("b", [warm, warm, {}, {}], group("superset")), block("c", [{}, {}], group("superset"))]));
+    expect(names(steps)).toEqual(["b1", "b2", "b1", "c1", "b2", "c2"]);
+    expect(steps.map((s) => s.kind === "set" && s.total)).toEqual([2, 2, 2, 2, 2, 2]);
+    expect(steps[0]!.round).not.toBe(steps[1]!.round);
+    expect(steps[2]!.round).toBe(steps[3]!.round);
+  });
+
   it("does left then right in one round, a Drop Set in one step, an EMOM in one", () => {
     const steps = gymSteps(timelineItems([block("a", [{}], { per_side: true }), block("e", [{}], { ...group("emom"), emom_minutes: 1 })]));
     expect(names(steps)).toEqual(["a1l", "a1r", "emom"]);

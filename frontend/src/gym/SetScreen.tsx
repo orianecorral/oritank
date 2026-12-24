@@ -31,10 +31,14 @@ type Props = {
   update: (set: WorkoutSet, changes: SetPatch) => void;
   /** Changes when a dictated number was written: the steppers show it instead of their own. */
   heard: number;
+  /** Add warm-ups before this Exercise; null once its working sets have begun. */
+  onWarmup: (() => void) | null;
+  /** Take this warm-up out; null for any other set. */
+  onRemove: (() => void) | null;
 };
 
 /** One set, readable from the floor: the load, the plates to put on, the reps, and what to remember. */
-export function SetScreen({ step, exercise, parent, proposal, siblings, target, noMax, last, coach, memory, plates, onPlates, update, heard }: Props) {
+export function SetScreen({ step, exercise, parent, proposal, siblings, target, noMax, last, coach, memory, plates, onPlates, update, heard, onWarmup, onRemove }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [choosing, setChoosing] = useState(false);
@@ -45,9 +49,9 @@ export function SetScreen({ step, exercise, parent, proposal, siblings, target, 
   const name = exercise?.name ?? t("workout.unknownExercise");
   const loadStep = exercise?.load_step || 2.5;
   const what = [
-    t("gym.setOf", { n: step.number, total: step.total }),
+    t(set.set_type === "warmup" ? "gym.warmupOf" : "gym.setOf", { n: step.number, total: step.total }),
     step.set.side && t(`gym.side.${step.set.side}`),
-    set.set_type !== "working" && t(`workout.setType.${set.set_type as "warmup" | "amrap" | "drop"}`),
+    set.set_type !== "working" && set.set_type !== "warmup" && t(`workout.setType.${set.set_type as "amrap" | "drop"}`),
   ].filter(Boolean);
   const from = proposal.from === null || proposal.from === "set" ? null : t(`gym.from.${proposal.from}`);
 
@@ -60,7 +64,21 @@ export function SetScreen({ step, exercise, parent, proposal, siblings, target, 
           </p>
         )}
         <h1 className="lift-name text-3xl first-letter:uppercase">{name}</h1>
-        <p className="font-semibold">{what.join(" · ")}</p>
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          <p className="font-semibold">{what.join(" · ")}</p>
+          <span className="flex shrink-0 gap-2">
+            {onRemove && (
+              <button type="button" className="min-h-11 px-2 text-sm text-muted underline" onClick={onRemove}>
+                {t("warmup.remove")}
+              </button>
+            )}
+            {onWarmup && (
+              <button type="button" className="min-h-11 border border-text/35 px-3 text-sm font-semibold active:bg-text/15" onClick={onWarmup}>
+                {t("warmup.open")}
+              </button>
+            )}
+          </span>
+        </div>
         <span aria-hidden="true" className="flex gap-1">
           {siblings.map((s) => (
             <span key={s.id} className={`h-1.5 flex-1 ${s.done ? "bg-hot-fill" : s.id === step.id ? "bg-text" : "bg-text/20"}`} />

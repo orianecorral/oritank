@@ -40,6 +40,12 @@ export type Loading = { on: "bar" | "belt"; plates: number[]; missing: number };
 
 const BARBELLS = new Set(["barbell", "olympic barbell"]);
 
+/** Whether the load is a barbell's, bar included. */
+export function usesBar(exercise: CatalogExercise | undefined, parent: CatalogExercise | undefined): boolean {
+  const equipment = exercise?.equipment ?? parent?.equipment;
+  return exercise?.load_kind === "external" && !!equipment && BARBELLS.has(equipment);
+}
+
 /**
  * The plates to put on for a load: per side of a barbell, or on the belt. Null where plates say
  * nothing (dumbbells, machines, no load) or when the load is lighter than the bar.
@@ -52,8 +58,7 @@ export function loadingFor(
 ): Loading | null {
   if (!exercise || loadKg === null || loadKg <= 0) return null;
   if (exercise.load_kind === "weighted_bodyweight") return { on: "belt", ...platesFor(loadKg, plates) };
-  const equipment = exercise.equipment ?? parent?.equipment;
-  if (exercise.load_kind !== "external" || !equipment || !BARBELLS.has(equipment) || loadKg < bar) return null;
+  if (!usesBar(exercise, parent) || loadKg < bar) return null;
   const side = platesFor((loadKg - bar) / 2, plates);
   return { on: "bar", plates: side.plates, missing: side.missing };
 }
