@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { isGuest, useMe } from "../auth/useMe";
 import { Sheet } from "../calendar/Sheet";
 import { countdown, longDay } from "../calendar/text";
+import { CycleRow } from "../cycle/CycleRow";
 import { localDb } from "../db/local";
 import { DriveNews } from "../drive/DriveNews";
 import { TodayHealth } from "../health/TodayHealth";
@@ -100,6 +101,7 @@ export function WorkoutTab() {
         </button>
       </div>
       <WeighInCard />
+      <CycleRow />
       {sheet === "other" && (
         <Sheet title={t("today.other")} onClose={() => setSheet(null)}>
           <button type="button" className="btn-secondary" onClick={() => setSheet("date")}>

@@ -315,3 +315,14 @@
   rotate: none;
   translate: none;
 }
+
+/* A day of a period, for those who note them: a small drop next to the date. */
+.cal-period {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--color-hot);
+  border-radius: 0 50% 50% 50%;
+  rotate: 45deg;
+  pointer-events: none;
+}

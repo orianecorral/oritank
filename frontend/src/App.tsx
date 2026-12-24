@@ -10,6 +10,7 @@ import { MUSIC_CALLBACK } from "./music/session";
 import { PrivacyPage } from "./auth/PrivacyPage";
 import { RequireAuth } from "./auth/RequireAuth";
 import { ResetPasswordPage } from "./auth/ResetPasswordPage";
+import { CyclePage } from "./cycle/CyclePage";
 import { ExerciseSheet } from "./catalog/ExerciseSheet";
 import { ExerciseEditPage } from "./catalog/ExerciseEditPage";
 import { ExercisesPage } from "./catalog/ExercisesPage";
@@ -61,6 +62,7 @@ export function AppRoutes() {
           <Route path="/exercises/:id" element={<ExerciseSheet />} />
           <Route path="/exercises/new" element={<ExerciseEditPage />} />
           <Route path="/exercises/:id/edit" element={<ExerciseEditPage />} />
+          <Route path="/cycle" element={<CyclePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/workout" replace />} />
         </Route>

@@ -1454,7 +1454,7 @@
     },
     "watch": {
       "title": "Your Garmin watch",
-      "body": "This is optional. If you link your watch, your sleep, heart rate, Body Battery and steps are saved in your account. The key stays on your phone and the server does not keep it."
+      "body": "This is optional. If you link your watch, your sleep, heart rate, Body Battery and steps are saved in your account. The key stays on your phone and the server does not keep it. The person who runs oritank can save theirs on the server."
     },
     "others": {
       "title": "Music and dictation",
@@ -1472,8 +1472,12 @@
       "title": "Questions",
       "body": "Write to the person who gave you access to oritank. Their contact address also appears on Google's sign-in screen."
     },
-    "updated": "Updated on 23 December 2026.",
-    "open": "Open oritank"
+    "updated": "Updated on 24 December 2026.",
+    "open": "Open oritank",
+    "cycle": {
+      "title": "Your menstrual cycle",
+      "body": "This is optional and off until you turn it on. The period dates you note are saved in your account, are sent to no other service and do not change your program. In Settings, “Erase my cycle” erases them everywhere."
+    }
   },
   "warmup": {
     "open": "+ Warm-up",
@@ -1487,5 +1491,58 @@
     "add_one": "Add {{count}} set",
     "add_other": "Add {{count}} sets",
     "promise": "Warm-ups count neither in your records nor in your volume. Next time, oritank will offer these again."
+  },
+  "cycle": {
+    "title": "Menstrual cycle",
+    "pitch": "Note your periods to see the day of your cycle next to your workouts. It is optional, and oritank never changes your program because of it.",
+    "consent": "By turning it on, you agree that the dates you note are saved in your oritank account, online and on your devices. They go nowhere else and you can erase them here.",
+    "isOn": "Shown on the Today screen, the calendar and your finished workouts.",
+    "open": "Open my cycle",
+    "turnOn": "Turn on",
+    "hide": "Hide on this phone",
+    "erase": "Erase my cycle",
+    "confirmErase": "Erase everything, here and online?",
+    "nothing": "Note your last period to start.",
+    "old": "Last period noted: {{date}}.",
+    "first": "Note the first day of your last period.",
+    "day": "Day {{n}} of the cycle",
+    "next": "period around {{date}}",
+    "nextLong": "Next period around {{date}}.",
+    "estimate": "This is an estimate from your latest cycles, not a means of contraception.",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "lastDayOptional": "Last day (optional)",
+    "noteStart": "Note the start of my period",
+    "noteEnd": "Note the end of my period",
+    "past": "Noted periods",
+    "pastHint": "Add your last periods to get the length of your cycles.",
+    "fromTo": "{{from}} – {{to}}",
+    "from": "{{from}}",
+    "length_one": "{{count}}-day cycle",
+    "length_other": "{{count}}-day cycle",
+    "addPast": "Add past periods",
+    "addHint": "Copy them one by one from your other app.",
+    "edit": "Correct",
+    "save": "Save",
+    "add": "Add",
+    "added": "Added: {{date}}.",
+    "delete": "Delete this period",
+    "confirmDelete": "Delete?",
+    "mark": "Period",
+    "parts": "Workouts and cycle",
+    "days": "Days",
+    "workouts": "Workouts",
+    "part": "{{from}} to {{to}}",
+    "partLast": "{{from}} and later",
+    "partsHint": "Number of workouts, and averages from your watch, over every noted cycle.",
+    "problem": {
+      "date": "Choose a date.",
+      "future": "This date is still to come.",
+      "order": "The last day is before the first one.",
+      "long": "More than 20 days: check the dates.",
+      "near": "A period is already noted less than 15 days from this date."
+    },
+    "dayWord": "Day",
+    "ofUsual": "out of {{n}} on average"
   }
 }

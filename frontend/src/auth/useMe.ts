@@ -5,6 +5,7 @@ import { type LocalDb, localDb } from "../db/local";
 import { clearDrafts } from "../notes/draft";
 import { REST_KEY, REST_LENGTHS_KEY } from "../gym/rest";
 import { DRIVE_KEY, DRIVE_PENDING_KEY } from "../drive/link";
+import { CYCLE_KEY } from "../cycle/repo";
 import { GARMIN_KEY } from "../health/link";
 import { MUSIC_KEY, MUSIC_PENDING_KEY } from "../music/session";
 import { TOUR_KEY } from "../tour/steps";
@@ -131,6 +132,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.dayEntries,
     db.healthDays,
     db.workoutHearts,
+    db.periods,
     db.videoFiles,
     db.liftVideos,
     db.videoBlobs,
@@ -140,7 +142,7 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
   await syncIdle(db);
   await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {
-    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY, REST_KEY, REST_LENGTHS_KEY, VOICE_KEY, TOUR_KEY, GARMIN_KEY, DRIVE_KEY, DRIVE_PENDING_KEY, MUSIC_KEY, MUSIC_PENDING_KEY]);
+    await db.meta.bulkDelete([ME_META_KEY, CATALOG_META_KEY, CURSOR_META_KEY, LAST_SYNC_META_KEY, UNSYNCED_OWNER_META_KEY, REST_KEY, REST_LENGTHS_KEY, VOICE_KEY, TOUR_KEY, CYCLE_KEY, GARMIN_KEY, DRIVE_KEY, DRIVE_PENDING_KEY, MUSIC_KEY, MUSIC_PENDING_KEY]);
     await Promise.all(owned.map((table) => table.clear()));
   });
 }

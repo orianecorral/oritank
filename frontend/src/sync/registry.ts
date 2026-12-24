@@ -25,6 +25,7 @@ export const SYNCED = [
   // The watch's data: only the server writes it, so it is pulled and never sent.
   { store: "healthDays", server: "health_days", path: "/health-days" },
   { store: "workoutHearts", server: "workout_hearts", path: "/workout-hearts" },
+  { store: "periods", server: "periods", path: "/periods" },
 ] as const;
 
 export type SyncedTable = (typeof SYNCED)[number];

@@ -1,8 +1,9 @@
-"""What the Athlete's watch measured: one row per day, and the heart rate during each Workout.
+"""What the Athlete's watch measured (one row per day, and the heart rate during each Workout),
+and the periods they note themselves.
 
-Both tables are owned and pulled by the phone like the training, but only the server writes
-them, from Garmin (see ``oritank.health.sync``). Ids are derived from what a row is about, so
-fetching a day again updates its row instead of adding one.
+The watch's two tables are owned and pulled by the phone like the training, but only the server
+writes them, from Garmin (see ``oritank.health.sync``). Their ids are derived from what a row is
+about, so fetching a day again updates its row instead of adding one.
 """
 
 import uuid
@@ -52,6 +53,15 @@ class HealthDay(SyncMixin, OwnedMixin, PulledMixin, Base):
     # Garmin's own estimate of energy, 0-100: the highest it got that day.
     body_battery: Mapped[int | None] = mapped_column(Integer)
     steps: Mapped[int | None] = mapped_column(Integer)
+
+
+class Period(SyncMixin, OwnedMixin, PulledMixin, Base):
+    """A period the Athlete noted. The dates are emptied when it is deleted."""
+
+    __tablename__ = "periods"
+
+    start_on: Mapped[date | None] = mapped_column(Date)
+    end_on: Mapped[date | None] = mapped_column(Date)
 
 
 class WorkoutHeart(SyncMixin, OwnedMixin, PulledMixin, Base):

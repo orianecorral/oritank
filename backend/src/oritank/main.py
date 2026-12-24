@@ -12,6 +12,7 @@ from oritank.api import (
     athlete,
     auth,
     catalog,
+    cycle,
     drive,
     exercises,
     exports,
@@ -51,6 +52,7 @@ def create_app() -> FastAPI:
     api.include_router(exports.router)  # before programs: /programs/template is no row id
     api.include_router(programs.router)
     api.include_router(garmin.router)
+    api.include_router(cycle.router)
     api.include_router(drive.router)
     api.include_router(videos.router)
 

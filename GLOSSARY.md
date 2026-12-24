@@ -189,6 +189,10 @@ _Avoid_: Recovery score, readiness
 The heart rate during a **Workout**, cut out of the watch's all-day record between the Workout's start and end. No activity needs to be started on the watch.
 _Avoid_: Cardio, activity
 
+**Period**:
+The days of menstruation the **Athlete** noted, from a first day to a last one. Off until they turn it on. The next one is an estimate; none of it is turned into advice or changes a **Program**.
+_Avoid_: Cycle phase, block (a training block is not a Period)
+
 ### Judging
 
 **Competition Lift**:
