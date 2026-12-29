@@ -9,7 +9,7 @@ import { backend } from "../test/server";
 import { addBlock, finishWorkout, liveSets, startWorkout, updateSet } from "../workouts/repo";
 import { applyEvents } from "./apply";
 import type { BannerPlan } from "./plan";
-import { type BannerEvent, listenToShell } from "./shell";
+import { type BannerEvent, listenToShell, SHELL_VERSION } from "./shell";
 
 /** Stands for the Android app: hands over a port and remembers what the page says. */
 function connect(origin = "android-app://localhost") {
@@ -20,7 +20,7 @@ function connect(origin = "android-app://localhost") {
   Object.defineProperty(event, "ports", { value: [port2] });
   window.shellHandover = event;
   window.dispatchEvent(new Event("shell-handover"));
-  const say = (type: string, events: BannerEvent[]) => port1.postMessage(JSON.stringify({ app: "oritank", type, version: 1, events }));
+  const say = (type: string, events: BannerEvent[]) => port1.postMessage(JSON.stringify({ app: "oritank", type, version: SHELL_VERSION, events }));
   return { said, say, plans: () => said.filter((m) => m.type === "plan") };
 }
 

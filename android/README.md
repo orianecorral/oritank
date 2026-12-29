@@ -8,6 +8,8 @@ A thin shell: it opens https://oritank.vercel.app full screen in Chrome (a Trust
 - A tap adds an *event*, written on the phone first (`Banner.java`, `Live.java`). The banner goes on alone, since Android puts the page to sleep.
 - When the page is awake it writes the events down at the time of the tap (`frontend/src/banner/apply.ts`) and says so with the next plan (`acked`). Until then the app keeps them.
 - Every word shown comes from the page, so wording and languages change without a new install.
+- From Android 16 on it asks to be a Live Update: pinned on top of the shade and the lock screen, with the rest in the status bar. Android allows no custom layout there, so a phone that refuses gets ours back (`Notices.checkLive`). The first Android 16 (API 36.0) has no Live Updates on screen: try them on a 36.1 image.
+- When Android stops the app, the service brings the banner back. The page left open has lost its wire for good, so it is closed while out of sight (`Live.closeDeadPage`).
 
 Chrome hands the page a port only for the app named in `frontend/public/.well-known/assetlinks.json`, by its signing certificate.
 

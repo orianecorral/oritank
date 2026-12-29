@@ -5,7 +5,7 @@
  */
 
 /** The app's latest version; an older one is offered the new file. Same number as in `android/app/build.gradle`. */
-export const SHELL_VERSION = 1;
+export const SHELL_VERSION = 2;
 export const SHELL_FILE = "https://github.com/orianecorral/oritank/releases/latest/download/oritank.apk";
 
 /** What was tapped on the banner, in order. `n` only grows. */
