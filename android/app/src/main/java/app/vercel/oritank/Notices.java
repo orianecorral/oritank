@@ -8,7 +8,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
+import android.service.notification.StatusBarNotification;
 import android.view.View;
 import android.widget.RemoteViews;
 import org.json.JSONObject;
@@ -19,10 +23,36 @@ final class Notices {
     private static final int ALERT = 2;
     private static final int RED = 0xFFD60A02;
 
+    /** This phone was asked for a Live Update and did not make it one. */
+    private static boolean refused;
+
     private Notices() {}
 
     static void show(Context context, Banner banner) {
         manager(context).notify(WORKOUT, build(context, banner));
+        checkLive(context);
+    }
+
+    /**
+     * Android 16 can pin the banner on top of the shade and the lock screen, with the rest in the
+     * status bar (a "Live Update"). It wants its own layout, so without it ours is better.
+     */
+    private static boolean live(Context context) {
+        return Build.VERSION.SDK_INT >= 36 && !refused && manager(context).canPostPromotedNotifications();
+    }
+
+    /** A maker may have rules of its own: look at what became of the banner once shown. */
+    static void checkLive(Context context) {
+        if (!live(context)) return;
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            Banner banner = Live.get(context).banner;
+            if (!banner.running() || !live(context)) return;
+            for (StatusBarNotification shown : manager(context).getActiveNotifications()) {
+                if (shown.getId() != WORKOUT || (shown.getNotification().flags & Notification.FLAG_PROMOTED_ONGOING) != 0) continue;
+                refused = true;
+                manager(context).notify(WORKOUT, build(context, banner));
+            }
+        }, 1000);
     }
 
     static void clear(Context context) {
@@ -52,6 +82,14 @@ final class Notices {
             out.addAction(button(context, ActionReceiver.SKIP, null, banner.label("skip")));
         } else if (step != null && step.optBoolean("tickable")) {
             out.addAction(button(context, ActionReceiver.DONE, step.optString("id"), banner.label("done")));
+        }
+
+        if (live(context)) {
+            Bundle ask = new Bundle();
+            ask.putBoolean("android.requestPromotedOngoing", true); // named in the SDK from 36.1 on
+            out.addExtras(ask).setStyle(new Notification.BigTextStyle().bigText(text));
+            if (resting) out.setWhen(banner.restEnd()).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true);
+            return out.build();
         }
 
         long end = resting ? SystemClock.elapsedRealtime() + banner.restEnd() - now : 0;

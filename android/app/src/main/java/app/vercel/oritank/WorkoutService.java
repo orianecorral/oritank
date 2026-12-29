@@ -19,6 +19,8 @@ public class WorkoutService extends Service {
             startForeground(Notices.WORKOUT, Notices.build(this, banner));
         }
         running = banner.running();
+        Notices.checkLive(this);
+        Live.get(this).closeDeadPage();
         if (!running) stopSelf();
         return START_STICKY;
     }
