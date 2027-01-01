@@ -85,7 +85,7 @@ export function RepsPage() {
       <div>
         {back}
         <h1 className="title first-letter:uppercase">{exercise?.name ?? t("workout.unknownExercise")}</h1>
-        <p className="text-sm text-muted">{t("reps.set", { n: row.number, side, load: describeSet(kind, row.set, t, i18n.language) })}</p>
+        <p className="text-xl font-semibold">{t("reps.set", { n: row.number, side, load: describeSet(kind, row.set, t, i18n.language) })}</p>
       </div>
 
       {problem && (
@@ -97,7 +97,7 @@ export function RepsPage() {
       {progress !== null ? (
         <div className="panel flex flex-col gap-3 p-4">
           <p className="flex items-baseline justify-between gap-2">
-            <span className="lift-name">{t("reps.working")}</span>
+            <span className="lift-name">{t(progress === 0 ? "reps.preparing" : "reps.working")}</span>
             <span className="figure text-4xl leading-none">{t("reps.percent", { n: percent })}</span>
           </p>
           <div role="progressbar" aria-label={t("reps.working")} aria-valuenow={percent} className="h-2 bg-border">

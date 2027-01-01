@@ -36,6 +36,7 @@ test("analyses a set's video on the phone, then again with the network off", asy
   const card = page.getByRole("region", { name: "Qualité des reps" });
   await expect(card).toBeVisible();
   await card.scrollIntoViewIfNeeded();
+  await expect(card.getByRole("link", { name: /série 1, .*× 2/ })).toBeVisible();
   await shot("reps-card");
   await card.getByRole("link").first().tap();
   await shot("reps-empty");
@@ -43,6 +44,8 @@ test("analyses a set's video on the phone, then again with the network off", asy
   const analyse = async () => {
     await page.getByLabel("Vidéo de la série").setInputFiles(film!);
     await expect(page.getByRole("progressbar")).toBeVisible();
+    await expect(page.getByText(/^Série 1 · .*× 2/)).toBeVisible();
+    await shot("reps-working");
     await expect(page.getByRole("progressbar")).toBeHidden({ timeout: 180_000 });
     await expect(page.getByRole("button", { name: "Agrandir la rep 1" })).toBeVisible();
   };

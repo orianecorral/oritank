@@ -1592,8 +1592,8 @@
     "card": {
       "title": "Qualité des reps",
       "hint": "Choisis une série et sa vidéo pour voir tes reps côte à côte.",
-      "set": "{{name}}, série {{n}}{{side}}",
-      "setDone": "{{name}}, série {{n}}{{side}}, déjà analysée",
+      "set": "{{name}}, série {{n}}{{side}}, {{load}}",
+      "setDone": "{{name}}, série {{n}}{{side}}, {{load}}, déjà analysée",
       "others": "Autres exercices"
     },
     "set": "Série {{n}}{{side}} · {{load}}",
@@ -1610,6 +1610,7 @@
       "dip": "Filme de côté, téléphone posé à hauteur des barres, corps entier.",
       "muscle_up": "Filme de côté, corps entier, avec de la place au-dessus de la barre."
     },
+    "preparing": "Préparation",
     "working": "Analyse en cours",
     "percent": "{{n}} %",
     "stay": "Garde cette page ouverte.",
