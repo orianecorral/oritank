@@ -67,6 +67,13 @@ export function HistoryPage() {
       {list && list.length === 0 && <p className="text-muted">{t("workout.noWorkouts")}</p>}
       {list && list.length > 0 && (
         <>
+          <Link to="/history/reps" className="flex min-h-14 items-center justify-between gap-3 border-y border-border py-2">
+            <span>
+              <span className="lift-name block">{t("reps.card.title")}</span>
+              <span className="text-sm text-muted">{t("reps.recent.link")}</span>
+            </span>
+            <RowArrow />
+          </Link>
           <input
             type="search"
             className="field"

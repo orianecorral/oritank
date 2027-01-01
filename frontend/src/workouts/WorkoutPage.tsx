@@ -258,7 +258,7 @@ export function WorkoutPage() {
       )}
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
-      {workout.finished_at !== null && <RepsCard workoutId={workout.id} blocks={blocks} />}
+      {!view.data.running && <RepsCard workoutId={workout.id} blocks={blocks} title={t("reps.card.title")} full />}
       {workout.finished_at !== null && <HeartCard workout={workout} />}
       {workout.finished_at !== null && <WorkoutCycleDay day={localDate(new Date(workout.started_at))} />}
 
