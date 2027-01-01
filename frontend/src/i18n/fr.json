@@ -1593,7 +1593,8 @@
       "title": "Qualité des reps",
       "hint": "Choisis une série et sa vidéo pour voir tes reps côte à côte.",
       "set": "{{name}}, série {{n}}{{side}}",
-      "setDone": "{{name}}, série {{n}}{{side}}, déjà analysée"
+      "setDone": "{{name}}, série {{n}}{{side}}, déjà analysée",
+      "others": "Autres exercices"
     },
     "set": "Série {{n}}{{side}} · {{load}}",
     "back": "← Séance",
@@ -1690,6 +1691,19 @@
     "replay": "Vidéo de la rep {{n}} au ralenti",
     "image": "Image de la rep {{n}}",
     "delete": "Supprimer l'analyse",
-    "confirmDelete": "Confirmer la suppression"
+    "confirmDelete": "Confirmer la suppression",
+    "movement": {
+      "which": "Quel mouvement est-ce ?",
+      "squat": "Squat",
+      "pull": "Traction ou CU",
+      "dip": "Dips",
+      "muscle_up": "Muscle-up"
+    },
+    "recent": {
+      "link": "Revois tes reps à partir d'une vidéo",
+      "back": "← Historique",
+      "hint": "Choisis la série que tu as filmée. Pour un autre exercice, ouvre la séance depuis l'historique.",
+      "none": "Aucune série de squat, CU, dips ou MU dans tes dernières séances."
+    }
   }
 }

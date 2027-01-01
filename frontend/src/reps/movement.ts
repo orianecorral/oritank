@@ -8,12 +8,12 @@ const LIFTS = new Map(
 
 /** Names of other Exercises with the same movement, and of those that only sound like it. */
 const NAMES: readonly (readonly [RegExp, Movement])[] = [
-  [/muscle[ -]?up/i, "muscle_up"],
-  [/(pull|chin)[ -]?ups?\b|\btractions?\b/i, "pull"],
+  [/muscle[ -]?ups?\b|\bmu\b/i, "muscle_up"],
+  [/(pull|chin)[ -]?ups?\b|\btractions?\b|\bcu\b/i, "pull"],
   [/\bdips?\b/i, "dip"],
   [/\bsquats?\b/i, "squat"],
 ];
-const NOT = /bench|banc|floor|split|single|one[ -]?(leg|arm)|pistol|hack|lying|jerk|sissy|row|calf|scapular|pulldown|jump|plyo|turkish/i;
+const NOT = /bench|banc|floor|split|single|one[ -]?(leg|arm)|pistol|hack|lying|jerk|sissy|\brow\b|calf|scapular|pulldown|jump|plyo|turkish/i;
 
 /** How to read a video of this Exercise; null when it is none of the four lifts. */
 export function movementOf(exercise: CatalogExercise | undefined, lookup: ReadonlyMap<string, CatalogExercise>): Movement | null {

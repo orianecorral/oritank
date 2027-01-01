@@ -82,6 +82,38 @@ describe("rep quality", () => {
     expect(JSON.stringify(row)).not.toContain("image");
   });
 
+  it("is found from the History tab, for a Workout never closed too", async () => {
+    const at = new Date(T0);
+    const workout = await startWorkout(localDb, at);
+    const block = await addBlock(localDb, workout.id, LIFT.id, at);
+    await tickSet(localDb, (await liveSets(localDb, block.id))[0]!.id, "external", at);
+    const user = userEvent.setup();
+    renderApp("/history");
+    await user.click(await screen.findByRole("link", { name: /Qualité des reps/ }));
+    await user.click(await screen.findByRole("link", { name: /série 1$/ }));
+    expect(await screen.findByText("Choisir la vidéo")).toBeInTheDocument();
+  });
+
+  it("asks for the movement when the Exercise's name does not tell it", async () => {
+    const odd: CatalogExercise = { ...SQUAT, id: "7f3c1f5e-0000-4000-8000-000000000001", name: "Spécial du coach" };
+    await localDb.catalogExercises.put(odd);
+    backend.catalog!.exercises.push(odd);
+    const at = new Date(T0);
+    const workout = await startWorkout(localDb, at);
+    const block = await addBlock(localDb, workout.id, odd.id, at);
+    await tickSet(localDb, (await liveSets(localDb, block.id))[0]!.id, "external", at);
+    await finishWorkout(localDb, workout.id, new Date(T0 + 1000));
+    vi.mocked(readFilm).mockResolvedValue(result([rep()]));
+    const user = userEvent.setup();
+    renderApp(`/workout/${workout.id}`);
+    await user.click(await screen.findByText("Autres exercices"));
+    await user.click(screen.getByRole("link", { name: /Spécial du coach, série 1$/ }));
+    await user.click(await screen.findByRole("button", { name: "Dips" }));
+    await user.upload(screen.getByLabelText("Vidéo de la série"), new File(["v"], "a.mp4", { type: "video/mp4" }));
+    await screen.findByRole("list", { name: "Reps côte à côte" });
+    expect(vi.mocked(readFilm).mock.calls[0]![1]).toBe("dip");
+  });
+
   it("says what went wrong, and stores nothing", async () => {
     const { workout, sets } = await logged();
     vi.mocked(readFilm).mockRejectedValue(new FilmError("no_reps"));
@@ -150,6 +182,9 @@ describe("movementOf", () => {
     expect(movementOf(named("Tempo", LIFT.id), lookup)).toBe("squat");
     expect(movementOf(named("Traction pronation"), lookup)).toBe("pull");
     expect(movementOf(named("chin-up"), lookup)).toBe("pull");
+    expect(movementOf(named("CU tempo"), lookup)).toBe("pull");
+    expect(movementOf(named("MU"), lookup)).toBe("muscle_up");
+    expect(movementOf(named("barbell narrow stance squat"), lookup)).toBe("squat");
     expect(movementOf(named("Dips lestés"), lookup)).toBe("dip");
     expect(movementOf(named("kipping muscle up"), lookup)).toBe("muscle_up");
   });

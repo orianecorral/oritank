@@ -8,6 +8,7 @@ import { DRIVE_CALLBACK } from "./drive/link";
 import { MusicCallback } from "./music/MusicCallback";
 import { MUSIC_CALLBACK } from "./music/session";
 import { PrivacyPage } from "./auth/PrivacyPage";
+import { RecentRepsPage } from "./reps/RecentRepsPage";
 import { RepsPage } from "./reps/RepsPage";
 import { RequireAuth } from "./auth/RequireAuth";
 import { ResetPasswordPage } from "./auth/ResetPasswordPage";
@@ -52,6 +53,7 @@ export function AppRoutes() {
           <Route path="/workout/:workoutId" element={<WorkoutPage />} />
           <Route path="/workout/:workoutId/gym" element={<GymPage />} />
           <Route path="/workout/:workoutId/reps/:setId" element={<RepsPage />} />
+          <Route path="/history/reps" element={<RecentRepsPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/program" element={<ProgramTab />} />
           <Route path="/program/list" element={<ProgramListPage />} />

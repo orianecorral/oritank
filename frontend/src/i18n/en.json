@@ -1593,7 +1593,8 @@
       "title": "Rep quality",
       "hint": "Choose a set and its video to see your reps side by side.",
       "set": "{{name}}, set {{n}}{{side}}",
-      "setDone": "{{name}}, set {{n}}{{side}}, already analysed"
+      "setDone": "{{name}}, set {{n}}{{side}}, already analysed",
+      "others": "Other exercises"
     },
     "set": "Set {{n}}{{side}} · {{load}}",
     "back": "← Workout",
@@ -1690,6 +1691,19 @@
     "replay": "Video of rep {{n}} in slow motion",
     "image": "Image of rep {{n}}",
     "delete": "Delete the analysis",
-    "confirmDelete": "Confirm deletion"
+    "confirmDelete": "Confirm deletion",
+    "movement": {
+      "which": "Which movement is it?",
+      "squat": "Squat",
+      "pull": "Pull-up or chin-up",
+      "dip": "Dip",
+      "muscle_up": "Muscle-up"
+    },
+    "recent": {
+      "link": "Look at your reps from a video",
+      "back": "← History",
+      "hint": "Choose the set you filmed. For another exercise, open the workout from your history.",
+      "none": "No squat, pull-up, dip or muscle-up set in your latest workouts."
+    }
   }
 }
