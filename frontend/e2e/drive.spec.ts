@@ -63,7 +63,11 @@ test("follows a Google Drive file and takes its changes with the network off", a
   const card = page.getByRole("article");
   await expect(card).toHaveCount(3);
   await expect(card.first()).toContainText("Pause en bas");
+  // The Program has that one already: it stays unless it is ticked. Only the missing ones are.
+  await expect(card.first().getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Mettre à jour 2 séances" })).toBeVisible();
   await shot("3-review");
+  await card.first().getByRole("checkbox").tap();
   await page.getByRole("button", { name: "Mettre à jour 3 séances" }).tap();
   await expect(page.getByText("3 séances mises à jour.")).toBeVisible();
   await shot("4-done");
@@ -88,4 +92,14 @@ test("follows a Google Drive file and takes its changes with the network off", a
       { timeout: 15_000 },
     )
     .toMatchObject({ sets: row.sets, note: "Pause en bas" });
+
+  // The same file picked from the import page goes on with the Program in use: nothing is redone.
+  await page.goto("/program/import");
+  await page.getByRole("button", { name: "Choisir dans Google Drive" }).tap();
+  await expect(page.getByText(/Tu as déjà un programme en cours/)).toBeVisible();
+  await shot("7-join");
+  await page.getByRole("button", { name: "Ajouter seulement ce qui manque" }).tap();
+  await expect(page.getByText("Ton programme est à jour avec le fichier.")).toBeVisible();
+  const after = (await (await page.request.get("/api/programs")).json()) as unknown[];
+  expect(after).toHaveLength(programs.length);
 });

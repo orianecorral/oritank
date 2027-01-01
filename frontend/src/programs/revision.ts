@@ -44,7 +44,10 @@ export type Change = {
   after: SessionContent | null;
   /** The Athlete changed or deleted this Session in the app since. */
   edited: boolean;
-  /** Its day is behind, or a later Session is logged: it may have been trained without being logged. */
+  /**
+   * Its day is behind, or a later Session is logged: it may have been trained without being logged.
+   * For a new one: its Week is before the last one trained.
+   */
   past: boolean;
 };
 
@@ -227,6 +230,17 @@ function pastSessions(program: LoadedProgram, logged: ReadonlySet<string>, today
   return new Set(all.filter((s, i) => i < lastLogged || (s.planned_on !== null && s.planned_on < today)).map((s) => s.id));
 }
 
+/** The number of the last Week with a logged Session; 0 when nothing is logged. */
+function lastTrainedWeek(program: LoadedProgram, logged: ReadonlySet<string>): number {
+  return Math.max(0, ...program.weeks.filter((w) => w.sessions.some((s) => logged.has(s.session.id))).map((w) => w.week.position + 1));
+}
+
+/**
+ * What is left to take from the file: not the Sessions that are behind, nor, on the first
+ * comparison, those the file lacks. The others stay as they are unless the Athlete looks for them.
+ */
+export const isAhead = (change: Change, first: boolean) => !change.past && !(first && change.kind === "removed");
+
 export function compareVersions(
   base: readonly BaseWeek[],
   program: LoadedProgram,
@@ -237,6 +251,7 @@ export function compareVersions(
 ): Revision {
   const file = alignWeeks(base, written);
   const past = pastSessions(program, logged, today);
+  const trained = lastTrainedWeek(program, logged);
   const current = new Map(snapshot(program).flatMap((w) => w.sessions.map((s) => [s.id as string, s])));
   const changes: Change[] = [];
   let locked = 0;
@@ -252,7 +267,7 @@ export function compareVersions(
       const now = id === null ? undefined : current.get(id);
       const change = { key: `${week.number}:${place}`, week: week.number, place, after };
       if (!now) {
-        changes.push({ ...change, kind: "added", sessionId: null, before: null, edited: was !== undefined, past: false });
+        changes.push({ ...change, kind: "added", sessionId: null, before: null, edited: was !== undefined, past: week.number < trained });
         return { ...out, id: null };
       }
       if (sameSession(now, after, canon)) return out; // the app already says so

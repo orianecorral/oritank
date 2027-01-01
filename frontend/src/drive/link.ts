@@ -8,7 +8,7 @@ import { ApiError, api } from "../api/client";
 import type { LocalDb } from "../db/local";
 import type { ImportDraft } from "../programs/importDraft";
 import { activeProgram, applyRevision, loadProgram, sessionLogs } from "../programs/repo";
-import { type BaseWeek, type Canon, type Revision, compareVersions, fileWeeks, snapshot } from "../programs/revision";
+import { type BaseWeek, type Canon, type Change, type Revision, compareVersions, fileWeeks, isAhead, snapshot } from "../programs/revision";
 import { localDate } from "../workouts/logic";
 
 export const DRIVE_KEY = "drive:link";
@@ -51,6 +51,8 @@ export type DriveLink = {
   checked_at: string | null;
   tried_at: string | null;
   problem: DriveProblem | null;
+  /** While a picked file waits to become a Program: the one that followed this same file. */
+  before?: { program_id: string; base: BaseWeek[]; known: string | null } | null;
 };
 type Pending = { state: string; programId: string | null };
 
@@ -124,6 +126,7 @@ export async function finishSignIn(db: LocalDb, params: URLSearchParams): Promis
     const same = program !== null && before?.program_id === program.program.id && before.file.id === fileId ? before : null;
     const { name, version } = await read(refresh_token, fileId, same?.known ?? null);
     const now = new Date().toISOString();
+    const followed = program === null && before?.file.id === fileId ? before : null;
     await store(db, {
       token: refresh_token,
       file: { id: fileId, name },
@@ -135,6 +138,7 @@ export async function finishSignIn(db: LocalDb, params: URLSearchParams): Promis
       checked_at: now,
       tried_at: now,
       problem: null,
+      before: followed?.program_id ? { program_id: followed.program_id, base: followed.base, known: followed.known } : (followed?.before ?? null),
     });
     return { goTo: program ? `/program/${program.program.id}/update` : "/program/import?from=drive", problem: null };
   } catch (error) {
@@ -165,7 +169,19 @@ export async function follow(db: LocalDb, programId: string): Promise<void> {
   const link = await readLink(db);
   if (!program || link?.program_id !== null || !link.pending) return;
   const known = link.pending.modified;
-  await update(db, link.token, () => ({ program_id: programId, base: snapshot(program), known, pending: null }));
+  await update(db, link.token, () => ({ program_id: programId, base: snapshot(program), known, pending: null, before: null }));
+}
+
+/**
+ * The picked file goes on with a Program that exists instead of making another: what it lacks is
+ * then offered like any update. Picked again for the Program that followed it, nothing starts over.
+ */
+export async function join(db: LocalDb, programId: string): Promise<void> {
+  const program = await loadProgram(db, programId);
+  const link = await readLink(db);
+  if (!program || link?.program_id !== null || !link.pending) throw new Error("no file to join");
+  const before = link.before?.program_id === programId ? link.before : null;
+  await update(db, link.token, () => ({ program_id: programId, base: before?.base ?? snapshot(program), known: before?.known ?? null, before: null }));
 }
 
 /** Put before a name the Athlete has not settled yet, it stands for its Exercise. */
@@ -173,6 +189,9 @@ const UNKNOWN = "?";
 export const unsettled = (draft: ImportDraft) => draft.matches.filter((m) => !m.exact);
 
 export type WaitingRevision = { link: DriveLink; draft: ImportDraft; revision: Revision; canon: Canon };
+
+/** The changes worth telling the Athlete about. */
+export const ahead = ({ link, revision }: WaitingRevision): Change[] => revision.changes.filter((c) => isAhead(c, link.known === null));
 
 /** What the waiting version changes in the Program as it is now; null when none waits. */
 export async function readRevision(db: LocalDb): Promise<WaitingRevision | null> {

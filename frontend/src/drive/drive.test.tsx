@@ -203,6 +203,56 @@ describe("linking the file again", () => {
   });
 });
 
+describe("picking the file again for a new Program", () => {
+  const LATER = { label: "Suite", weekday: null, rest: null, rows: [draftRow("Dips")] };
+  const pick = async (code: string) => {
+    await localDb.meta.put({ key: DRIVE_PENDING_KEY, value: { state: "s1", programId: null } });
+    renderApp(`/drive?state=s1&code=${code}&picked_file_ids=file-1`);
+    await userEvent.click(await screen.findByRole("button", { name: "Ajouter seulement ce qui manque" }));
+  };
+  const count = async () => (await localDb.programs.toArray()).length;
+
+  it("can add what is missing to the Program in use, and leaves the rest alone", async () => {
+    const user = userEvent.setup();
+    publish(file(5, [LATER]));
+    await pick("again-1");
+    expect(within(await screen.findByRole("article", { name: "Jour 1 · Lourd" })).getByRole("checkbox")).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Mettre à jour 1 séance" }));
+    expect(await screen.findByText("1 séance mise à jour.")).toBeInTheDocument();
+    expect(await sets()).toEqual([3, 3]);
+    expect(await count()).toBe(1);
+    expect(await readLink(localDb)).toMatchObject({ program_id: programId, known: "v2", pending: null });
+  });
+
+  it("does not start over for the Program that already followed it", async () => {
+    await followed();
+    const { prescriptions } = (await loadProgram(localDb, programId))!.weeks[0]!.sessions[0]!;
+    await localDb.prescriptions.update(prescriptions[0]!.id, { sets: 9 });
+    publish(file(3, [LATER]));
+    await pick("again-2");
+    // The Athlete's own edit is not news; only the new Session is.
+    expect(await screen.findByRole("article")).toHaveAccessibleName("Jour 2 · Suite");
+    expect((await readLink(localDb))?.known).toBe("v1");
+  });
+});
+
+describe("Sessions already behind", () => {
+  it("are not announced, and wait folded in the update", async () => {
+    const { session } = (await loadProgram(localDb, programId))!.weeks[0]!.sessions[0]!;
+    await localDb.programSessions.update(session.id, { planned_on: "2020-01-06" });
+    publish(file(5));
+    await followed({ pending: { modified: "v2", draft: file(5) } });
+    const { unmount } = renderApp("/workout");
+    await screen.findByRole("region", { name: "Ta semaine" });
+    await new Promise((done) => setTimeout(done, 300)); // time for the news to show, if it were to
+    expect(screen.queryByText("Ton programme a changé dans Drive")).not.toBeInTheDocument();
+    unmount();
+    renderApp(`/program/${programId}/update`);
+    expect(await screen.findByText(/Rien de nouveau à ajouter/)).toBeInTheDocument();
+    expect(screen.getByText("1 séance passée ou absente du fichier").closest("details")).not.toHaveAttribute("open");
+  });
+});
+
 describe("the sign-in at Google", () => {
   it("asks for one file, to read, and nothing more", async () => {
     const url = new URL(await signInUrl(localDb, "client-1", programId));
@@ -224,7 +274,7 @@ describe("the sign-in at Google", () => {
   it("links the picked file and shows what differs", async () => {
     google.draft = file(4);
     await back("state=s1&code=one-time-1&picked_file_ids=file-9");
-    expect(await screen.findByText(/Voici tout ce qui diffère/)).toBeInTheDocument();
+    expect(await screen.findByText(/Les séances qui manquent dans oritank sont cochées/)).toBeInTheDocument();
     expect(asked[0]).toEqual({ code: "one-time-1", redirect_uri: `${window.location.origin}/drive` });
     expect(await readLink(localDb)).toMatchObject({ token: "token-2", file: { id: "file-9", name: "Mon bloc" }, program_id: programId });
   });

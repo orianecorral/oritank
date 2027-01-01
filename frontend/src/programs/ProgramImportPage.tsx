@@ -7,12 +7,12 @@ import { MatchReview, type Resolutions } from "../catalog/MatchReview";
 import { updateExercise } from "../catalog/personal";
 import { syncCatalog } from "../catalog/sync";
 import { DriveImport } from "../drive/DriveImport";
-import { draftToImport, follow } from "../drive/link";
+import { draftToImport, follow, join } from "../drive/link";
 import { FilePicker } from "../lib/FilePicker";
 import { localDb } from "../db/local";
 import { useExerciseLookup } from "../workouts/hooks";
 import { DraftPreview, NameInFile } from "./DraftPreview";
-import { useProgramWrite } from "./hooks";
+import { useProgramData, useProgramWrite } from "./hooks";
 import { type ImportDraft, type ImportIssue, type IssueCode, type RefusalCode, XLSX_TYPE, tagsToAdd, uploadWorkbook } from "./importDraft";
 import { importProgram } from "./repo";
 
@@ -83,6 +83,14 @@ export function ProgramImportPage() {
   useEffect(() => {
     if (fromDrive) void draftToImport(localDb).then((found) => found && setDraft(found));
   }, [fromDrive]);
+
+  /** The file may go on with the Program in use rather than make a second one. */
+  const active = useProgramData("active").data?.loaded.program;
+  const goOn = useMutation({
+    networkMode: "always",
+    mutationFn: (programId: string) => write(() => join(localDb, programId)),
+    onSuccess: (_, programId) => navigate(`/program/${programId}/update`),
+  });
 
   const upload = useMutation({
     mutationFn: uploadWorkbook,
@@ -160,9 +168,23 @@ export function ProgramImportPage() {
               attempts: draft.attempts.length,
             })}
           </p>
+          {fromDrive && active && !accepted && (
+            <div className="panel flex flex-col gap-3 border-l-4 border-l-hot p-4">
+              <p className="font-semibold">{t("drive.join", { name: active.name })}</p>
+              <p className="text-sm text-muted">{t("drive.joinHint")}</p>
+              {goOn.isError && (
+                <p role="alert" className="text-sm text-danger">
+                  {t("drive.applyFailed")}
+                </p>
+              )}
+              <button type="button" className="btn-primary" disabled={goOn.isPending} onClick={() => goOn.mutate(active.id)}>
+                {t("drive.joinYes")}
+              </button>
+            </div>
+          )}
           {draft.weeks.length > 0 && !accepted && (
-            <button type="button" className="btn-primary" onClick={() => setAccepted(true)}>
-              {t("program.import.accept")}
+            <button type="button" className={fromDrive && active ? "btn-secondary" : "btn-primary"} onClick={() => setAccepted(true)}>
+              {t(fromDrive && active ? "drive.joinNo" : "program.import.accept")}
             </button>
           )}
           {/* Open to check the file first, then folded but still there during the review. */}
