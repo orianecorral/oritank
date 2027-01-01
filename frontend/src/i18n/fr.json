@@ -1453,7 +1453,7 @@
     "intro": "oritank est un journal d'entraînement privé, sans publicité et sans outil de mesure d'audience. Voici ce qu'il garde, où, et comment l'effacer.",
     "stored": {
       "title": "Ce qu'oritank enregistre",
-      "body": "Ton adresse e-mail et une empreinte chiffrée de ton mot de passe. Ce que tu saisis ou importes : séances, programmes, compétitions, pesées, notes et vidéos. Un seul cookie, qui sert à rester connecté. Un compte d'essai est effacé quand tu le quittes ; sinon il se ferme au bout d'un jour, puis est effacé au nettoyage suivant."
+      "body": "Ton adresse e-mail et une empreinte chiffrée de ton mot de passe. Ce que tu saisis ou importes : séances, programmes, compétitions, pesées, notes et vidéos. Quand tu analyses la vidéo d'une série, tout se passe sur ton téléphone : la vidéo n'est pas envoyée, les petites images restent dessus et seules les mesures sont enregistrées dans ton compte. Un seul cookie, qui sert à rester connecté. Un compte d'essai est effacé quand tu le quittes ; sinon il se ferme au bout d'un jour, puis est effacé au nettoyage suivant."
     },
     "where": {
       "title": "Où c'est gardé",
@@ -1483,7 +1483,7 @@
       "title": "Une question",
       "body": "Écris à la personne qui t'a donné accès à oritank. Son adresse de contact figure aussi sur l'écran de connexion de Google."
     },
-    "updated": "Mis à jour le 24 décembre 2026.",
+    "updated": "Mis à jour le 1er janvier 2027.",
     "open": "Ouvrir oritank",
     "cycle": {
       "title": "Ton cycle menstruel",
@@ -1587,5 +1587,109 @@
     "installed": "Installée. Elle se met à jour toute seule, sauf la bannière : un bouton apparaîtra ici.",
     "outdated": "Une nouvelle version de la bannière est prête.",
     "update": "Télécharger la mise à jour"
+  },
+  "reps": {
+    "card": {
+      "title": "Qualité des reps",
+      "hint": "Choisis une série et sa vidéo pour voir tes reps côte à côte.",
+      "set": "{{name}}, série {{n}}{{side}}",
+      "setDone": "{{name}}, série {{n}}{{side}}, déjà analysée"
+    },
+    "set": "Série {{n}}{{side}} · {{load}}",
+    "back": "← Séance",
+    "missing": "Cette série n'existe plus.",
+    "choose": "Choisir la vidéo",
+    "again": "Analyser une autre vidéo",
+    "video": "Vidéo de la série",
+    "private": "La vidéo est analysée sur ton téléphone. Elle n'est ni envoyée ni gardée.",
+    "tips": {
+      "title": "Pour une bonne vidéo",
+      "squat": "Filme de côté, téléphone posé à hauteur de hanches, corps entier. De dos, la profondeur se voit mal.",
+      "pull": "Filme de côté ou de trois quarts, corps entier, des pieds jusqu'au-dessus de la barre.",
+      "dip": "Filme de côté, téléphone posé à hauteur des barres, corps entier.",
+      "muscle_up": "Filme de côté, corps entier, avec de la place au-dessus de la barre."
+    },
+    "working": "Analyse en cours",
+    "percent": "{{n}} %",
+    "stay": "Garde cette page ouverte.",
+    "cancel": "Annuler",
+    "problem": {
+      "unreadable": "Ton téléphone n'arrive pas à lire cette vidéo.",
+      "long": "Cette vidéo dépasse 3 minutes. Coupe-la autour de la série.",
+      "nobody": "Je ne vois personne assez longtemps sur cette vidéo. Filme le corps entier.",
+      "no_reps": "Je ne reconnais aucune rep. Vérifie que c'est la bonne vidéo et que le corps entier est visible.",
+      "engine": "L'outil d'analyse n'a pas pu se charger. La première fois, il faut du réseau ; ensuite, il marche sans.",
+      "other": "L'analyse s'est arrêtée. Réessaie."
+    },
+    "rep": "Rep {{n}}",
+    "open": "Agrandir la rep {{n}}",
+    "strip": "Reps côte à côte",
+    "close": "Fermer",
+    "moment": "Moment de la rep",
+    "play": "Lire",
+    "pause": "Pause",
+    "look": "Affichage",
+    "feet": "Pieds",
+    "lines": "Lignes du corps",
+    "at": {
+      "squat": {
+        "0": "Debout",
+        "6": "En bas",
+        "9": "Remontée"
+      },
+      "pull": {
+        "0": "Suspension",
+        "3": "Montée",
+        "6": "En haut"
+      },
+      "dip": {
+        "0": "Bras tendus",
+        "6": "En bas",
+        "12": "Fin"
+      },
+      "muscle_up": {
+        "0": "Suspension",
+        "13": "Hanches pliées",
+        "6": "Au-dessus"
+      }
+    },
+    "measure": {
+      "depth": "Profondeur",
+      "height": "Hauteur",
+      "up": "Montée",
+      "down": "Descente",
+      "hip": "Hanches",
+      "line": "Corps"
+    },
+    "share": "≈ {{n}} %",
+    "seconds": "{{n}} s",
+    "degrees": "≈ {{n}}°",
+    "unseen": "–",
+    "about": {
+      "squat": "100 % : ta rep la plus profonde de la série.",
+      "pull": "100 % : ta rep la plus haute de la série.",
+      "dip": "100 % : ta rep la plus profonde de la série. Corps : angle épaules, hanches, chevilles en bas ; 180° quand il est droit.",
+      "muscle_up": "Hanches : leur angle le plus fermé pendant la montée. Corps : angle épaules, hanches, chevilles au-dessus de la barre ; 180° quand il est droit."
+    },
+    "estimate": "Ces valeurs sont estimées d'après l'image, à 10 % ou 5° près. C'est toi qui juges.",
+    "found": {
+      "slower": "Montée plus lente à la fin : {{to}} s, contre {{from}} s au plus vite.",
+      "shorter_depth": "La rep {{rep}} descend moins : ≈ {{percent}} % de la plus profonde.",
+      "shorter_height": "La rep {{rep}} monte moins : ≈ {{percent}} % de la plus haute."
+    },
+    "noImages": "Les images sont restées sur le téléphone qui a fait l'analyse. Choisis la vidéo pour les revoir ici.",
+    "compare": "Comparer avec",
+    "compareNone": "Rien",
+    "compareOption": "{{date}} · {{load}}",
+    "noImagesShort": "Pas d'images de cette série sur ce téléphone.",
+    "note": "Note de la série",
+    "notePlaceholder": "Ce que tu vois, ce que tu veux corriger…",
+    "slow": "Revoir au ralenti",
+    "still": "Revenir à l'image",
+    "slowHint": "Le ralenti marche tant que l'appli reste ouverte. Ensuite, choisis à nouveau la vidéo.",
+    "replay": "Vidéo de la rep {{n}} au ralenti",
+    "image": "Image de la rep {{n}}",
+    "delete": "Supprimer l'analyse",
+    "confirmDelete": "Confirmer la suppression"
   }
 }

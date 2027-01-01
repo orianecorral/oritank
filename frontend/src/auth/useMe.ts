@@ -12,6 +12,7 @@ import { TOUR_KEY } from "../tour/steps";
 import { VOICE_KEY } from "../voice/recogniser";
 import { CURSOR_META_KEY } from "../sync/pull";
 import { LAST_SYNC_META_KEY, syncIdle } from "../sync/sync";
+import { forgetFilms } from "../reps/repo";
 import { queueIdle } from "../videos/queue";
 
 export type Me = {
@@ -136,9 +137,12 @@ export async function forgetAccount(db: LocalDb): Promise<void> {
     db.videoFiles,
     db.liftVideos,
     db.videoBlobs,
+    db.repReviews,
+    db.repImages,
     db.outbox,
   ];
   clearDrafts();
+  forgetFilms();
   await syncIdle(db);
   await queueIdle(db); // an upload in flight must not write a file row back
   await db.transaction("rw", [db.meta, ...owned], async () => {

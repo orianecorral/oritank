@@ -7,15 +7,28 @@
  * Runs inside the caller's transaction, which must include `videoTables(db)`.
  */
 import type { LocalDb } from "../db/local";
+import type { RepReview } from "../reps/types";
 import { enqueue } from "../sync/outbox";
 import type { LiftVideo } from "./types";
 
-export const videoTables = (db: LocalDb) => [db.videoFiles, db.liftVideos, db.videoBlobs];
+export const videoTables = (db: LocalDb) => [db.videoFiles, db.liftVideos, db.videoBlobs, db.repReviews, db.repImages];
 
-export async function dropClipsOfSets(db: LocalDb, setIds: string[], now: Date): Promise<void> {
+/** The clips and the rep quality of these sets. */
+export async function dropVideosOfSets(db: LocalDb, setIds: string[], now: Date): Promise<void> {
   if (setIds.length === 0) return;
   const clips = (await db.liftVideos.where("set_id").anyOf(setIds).toArray()).filter((c) => c.deleted_at === null);
   await dropClips(db, clips, now);
+  const reviews = (await db.repReviews.where("set_id").anyOf(setIds).toArray()).filter((r) => r.deleted_at === null);
+  await dropReviews(db, reviews, now);
+}
+
+export async function dropReviews(db: LocalDb, reviews: RepReview[], now: Date): Promise<void> {
+  if (reviews.length === 0) return;
+  const at = now.toISOString();
+  const dead = reviews.map((r) => ({ ...r, deleted_at: at, updated_at: at }));
+  await db.repReviews.bulkPut(dead);
+  await enqueue(db, "repReviews", dead, now);
+  await db.repImages.where("review_id").anyOf(dead.map((r) => r.id)).delete();
 }
 
 export async function dropClips(db: LocalDb, clips: LiftVideo[], now: Date): Promise<void> {

@@ -39,6 +39,7 @@ from oritank.videos.models import (
     MAX_CLIP_S,
     MAX_PER_SET,
     LiftVideo,
+    RepReview,
     VideoFile,
 )
 from oritank.videos.storage import BadKey, BadSignature, LocalStorage, object_key
@@ -262,6 +263,53 @@ def view(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore) 
         trim_start_s=clip.trim_start_s,
         trim_end_s=clip.trim_end_s,
     )
+
+
+# --- rep reviews -----------------------------------------------------------------------------
+
+Seconds = Annotated[float, Field(ge=0, le=60)]
+Angle = Annotated[float, Field(ge=0, le=180)]
+
+
+class Rep(BaseModel):
+    """One rep as the phone measured it. What the camera did not show is null."""
+
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+
+    at_s: float = Field(ge=0, le=MAX_SECONDS)
+    lasts_s: Seconds
+    up_s: Seconds | None = None
+    down_s: Seconds | None = None
+    # The distance travelled, as a share of the set's longest rep.
+    range: float | None = Field(default=None, ge=0, le=1)
+    hip_deg: Angle | None = None
+    line_deg: Angle | None = None
+
+
+class ReviewBody(_Body):
+    set_id: uuid.UUID
+    movement: Literal["squat", "pull", "dip", "muscle_up"]
+    reps: Annotated[list[Rep], Field(min_length=1, max_length=100)]
+
+
+class ReviewOut(_Out):
+    set_id: uuid.UUID
+    movement: str
+    reps: list[Rep]
+
+
+@router.put("/rep-reviews/{row_id}")
+def put_review(row_id: uuid.UUID, body: ReviewBody, athlete: CurrentAthlete, db: Db) -> ReviewOut:
+    get_owned(db, WorkoutSet, body.set_id, athlete)
+    values = body.model_dump(exclude={"updated_at", "created_at"})
+    row = upsert(db, RepReview, row_id, athlete, values, body.updated_at, body.created_at)
+    return ReviewOut.model_validate(row)
+
+
+@router.delete("/rep-reviews/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_review(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db) -> Response:
+    tombstone(db, RepReview, row_id, athlete)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- the local store's bucket ----------------------------------------------------------------

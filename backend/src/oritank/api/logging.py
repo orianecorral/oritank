@@ -23,8 +23,7 @@ from oritank.models import Athlete
 from oritank.ownership import NotFound, get_owned, scoped
 from oritank.programs.models import Prescription, Program, ProgramSession
 from oritank.rulesets import RULESETS
-from oritank.videos.cascade import purge_objects, tombstone_clips
-from oritank.videos.models import LiftVideo
+from oritank.videos.cascade import purge_objects, tombstone_of_sets
 from oritank.workouts.models import ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet
 from oritank.workouts.sync import tombstone, tombstone_where, upsert
 
@@ -312,7 +311,7 @@ def delete_workout(
         set_ids = select(WorkoutSet.id).where(
             WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id.in_(block_ids)
         )
-        tombstone_clips(db, athlete, now, LiftVideo.set_id.in_(set_ids))
+        tombstone_of_sets(db, athlete, now, set_ids)
         tombstone_where(
             db,
             WorkoutSet,
@@ -349,7 +348,7 @@ def delete_block(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: Vide
         set_ids = select(WorkoutSet.id).where(
             WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id == row_id
         )
-        tombstone_clips(db, athlete, now, LiftVideo.set_id.in_(set_ids))
+        tombstone_of_sets(db, athlete, now, set_ids)
         tombstone_where(
             db, WorkoutSet, now, WorkoutSet.athlete_id == athlete.id, WorkoutSet.block_id == row_id
         )
@@ -384,7 +383,7 @@ def put_set(row_id: uuid.UUID, body: SetBody, athlete: CurrentAthlete, db: Db) -
 @router.delete("/workout-sets/{row_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_set(row_id: uuid.UUID, athlete: CurrentAthlete, db: Db, store: VideoStore) -> Response:
     def cascade(now: datetime) -> None:  # deleting a set deletes its Lift Videos (#40)
-        tombstone_clips(db, athlete, now, LiftVideo.set_id == row_id)
+        tombstone_of_sets(db, athlete, now, [row_id])
 
     tombstone(db, WorkoutSet, row_id, athlete, cascade)
     purge_objects(db, store, athlete)

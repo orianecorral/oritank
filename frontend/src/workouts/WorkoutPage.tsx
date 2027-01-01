@@ -8,6 +8,7 @@ import { federationName } from "../competitions/rulesets";
 import { WorkoutCycleDay } from "../cycle/CycleRow";
 import { localDb } from "../db/local";
 import { describePrescription, formatTarget } from "../programs/format";
+import { RepsCard } from "../reps/RepsCard";
 import { HeartCard } from "../health/HeartCard";
 import { WorkoutSummary } from "../progress/WorkoutSummary";
 import { useTargets } from "../programs/hooks";
@@ -257,6 +258,7 @@ export function WorkoutPage() {
       )}
 
       {workout.finished_at !== null && <WorkoutSummary workout={workout} />}
+      {workout.finished_at !== null && <RepsCard workoutId={workout.id} blocks={blocks} />}
       {workout.finished_at !== null && <HeartCard workout={workout} />}
       {workout.finished_at !== null && <WorkoutCycleDay day={localDate(new Date(workout.started_at))} />}
 

@@ -19,6 +19,7 @@ const PARENTS: Record<string, [field: string, table: string][] | undefined> = {
   program_sessions: [["week_id", "program_weeks"]],
   prescriptions: [["session_id", "program_sessions"]],
   attempt_plans: [["program_id", "programs"]],
+  rep_reviews: [["set_id", "workout_sets"]],
   lift_videos: [
     ["file_id", "video_files"],
     ["set_id", "workout_sets"],
@@ -27,7 +28,10 @@ const PARENTS: Record<string, [field: string, table: string][] | undefined> = {
 const CHILDREN: Record<string, [table: string, field: string][]> = {
   workouts: [["workout_blocks", "workout_id"]],
   workout_blocks: [["workout_sets", "block_id"]],
-  workout_sets: [["lift_videos", "set_id"]],
+  workout_sets: [
+    ["lift_videos", "set_id"],
+    ["rep_reviews", "set_id"],
+  ],
   video_files: [["lift_videos", "file_id"]],
   programs: [
     ["program_weeks", "program_id"],

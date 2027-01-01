@@ -12,7 +12,7 @@ import type { LocalDb } from "../db/local";
 import { enqueue } from "../sync/outbox";
 import type { SyncedStore } from "../sync/registry";
 import { type Side, pairSides } from "../lib/training-math";
-import { dropClipsOfSets, videoTables } from "../videos/cascade";
+import { dropVideosOfSets, videoTables } from "../videos/cascade";
 import { isBackfilled } from "./elapsed";
 import { localDate, needsBodyweight } from "./logic";
 import type { MinuteState } from "./groups";
@@ -425,7 +425,7 @@ export async function deleteSet(db: LocalDb, setId: string, now: Date): Promise<
     const rows = (await liveSets(db, set.block_id)).filter(
       (s) => s.position === set.position && (set.drop_step === 0 || s.drop_step === set.drop_step),
     );
-    await dropClipsOfSets(db, rows.map((s) => s.id), now);
+    await dropVideosOfSets(db, rows.map((s) => s.id), now);
     await tombstone(db.workoutSets, rows, now);
   });
 }
@@ -435,7 +435,7 @@ export async function deleteBlock(db: LocalDb, blockId: string, now: Date): Prom
     const block = await db.workoutBlocks.get(blockId);
     if (!live(block)) return;
     const sets = await liveSets(db, blockId);
-    await dropClipsOfSets(db, sets.map((s) => s.id), now);
+    await dropVideosOfSets(db, sets.map((s) => s.id), now);
     await tombstone(db.workoutSets, sets, now);
     await tombstone(db.workoutBlocks, [block], now);
   });
@@ -446,7 +446,7 @@ export async function deleteWorkout(db: LocalDb, workoutId: string, now: Date): 
     const loaded = await loadWorkout(db, workoutId);
     if (!loaded) return;
     for (const { block, sets } of loaded.blocks) {
-      await dropClipsOfSets(db, sets.map((s) => s.id), now);
+      await dropVideosOfSets(db, sets.map((s) => s.id), now);
       await tombstone(db.workoutSets, sets, now);
       await tombstone(db.workoutBlocks, [block], now);
     }
@@ -474,7 +474,7 @@ export async function setPerSide(db: LocalDb, blockId: string, perSide: boolean,
       } else if (!perSide && first.side !== null) {
         await patch(db.workoutSets, first.id, { side: null }, now.toISOString());
         if (second) {
-          await dropClipsOfSets(db, [second.id], now);
+          await dropVideosOfSets(db, [second.id], now);
           await tombstone(db.workoutSets, [second], now);
         }
       }

@@ -1453,7 +1453,7 @@
     "intro": "oritank is a private training journal, with no ads and no audience tracking. Here is what it keeps, where, and how to erase it.",
     "stored": {
       "title": "What oritank stores",
-      "body": "Your e-mail address and a one-way hash of your password. What you enter or import: workouts, programs, competitions, weigh-ins, notes and videos. A single cookie, which keeps you signed in. A trial account is erased when you leave it; otherwise it closes after a day and is erased at the next clean-up."
+      "body": "Your e-mail address and a one-way hash of your password. What you enter or import: workouts, programs, competitions, weigh-ins, notes and videos. When you analyse the video of a set, it all happens on your phone: the video is not sent, the small images stay there and only the measures are saved in your account. A single cookie, which keeps you signed in. A trial account is erased when you leave it; otherwise it closes after a day and is erased at the next clean-up."
     },
     "where": {
       "title": "Where it is kept",
@@ -1483,7 +1483,7 @@
       "title": "Questions",
       "body": "Write to the person who gave you access to oritank. Their contact address also appears on Google's sign-in screen."
     },
-    "updated": "Updated on 24 December 2026.",
+    "updated": "Updated on 1 January 2027.",
     "open": "Open oritank",
     "cycle": {
       "title": "Your menstrual cycle",
@@ -1587,5 +1587,109 @@
     "installed": "Installed. It updates by itself, except for the banner: a button will appear here.",
     "outdated": "A new version of the banner is ready.",
     "update": "Download the update"
+  },
+  "reps": {
+    "card": {
+      "title": "Rep quality",
+      "hint": "Choose a set and its video to see your reps side by side.",
+      "set": "{{name}}, set {{n}}{{side}}",
+      "setDone": "{{name}}, set {{n}}{{side}}, already analysed"
+    },
+    "set": "Set {{n}}{{side}} · {{load}}",
+    "back": "← Workout",
+    "missing": "This set no longer exists.",
+    "choose": "Choose the video",
+    "again": "Analyse another video",
+    "video": "Video of the set",
+    "private": "The video is analysed on your phone. It is neither sent nor kept.",
+    "tips": {
+      "title": "For a good video",
+      "squat": "Film from the side, phone resting at hip height, whole body in view. From behind, depth is hard to see.",
+      "pull": "Film from the side or at an angle, whole body in view, from your feet to above the bar.",
+      "dip": "Film from the side, phone resting at bar height, whole body in view.",
+      "muscle_up": "Film from the side, whole body in view, with room above the bar."
+    },
+    "working": "Analysing",
+    "percent": "{{n}}%",
+    "stay": "Keep this page open.",
+    "cancel": "Cancel",
+    "problem": {
+      "unreadable": "Your phone cannot read this video.",
+      "long": "This video is over 3 minutes. Trim it around the set.",
+      "nobody": "I cannot see anybody for long enough in this video. Film the whole body.",
+      "no_reps": "I cannot make out any rep. Check it is the right video and that the whole body is in view.",
+      "engine": "The analysis tool could not load. It needs a network the first time, then works without.",
+      "other": "The analysis stopped. Try again."
+    },
+    "rep": "Rep {{n}}",
+    "open": "Enlarge rep {{n}}",
+    "strip": "Reps side by side",
+    "close": "Close",
+    "moment": "Moment of the rep",
+    "play": "Play",
+    "pause": "Pause",
+    "look": "Display",
+    "feet": "Feet",
+    "lines": "Body lines",
+    "at": {
+      "squat": {
+        "0": "Standing",
+        "6": "Bottom",
+        "9": "Way up"
+      },
+      "pull": {
+        "0": "Hang",
+        "3": "Way up",
+        "6": "Top"
+      },
+      "dip": {
+        "0": "Arms straight",
+        "6": "Bottom",
+        "12": "End"
+      },
+      "muscle_up": {
+        "0": "Hang",
+        "13": "Hips bent",
+        "6": "Above"
+      }
+    },
+    "measure": {
+      "depth": "Depth",
+      "height": "Height",
+      "up": "Way up",
+      "down": "Way down",
+      "hip": "Hips",
+      "line": "Body"
+    },
+    "share": "≈ {{n}}%",
+    "seconds": "{{n}} s",
+    "degrees": "≈ {{n}}°",
+    "unseen": "–",
+    "about": {
+      "squat": "100%: the deepest rep of the set.",
+      "pull": "100%: the highest rep of the set.",
+      "dip": "100%: the deepest rep of the set. Body: angle of shoulders, hips and ankles at the bottom; 180° is straight.",
+      "muscle_up": "Hips: their sharpest angle on the way up. Body: angle of shoulders, hips and ankles above the bar; 180° is straight."
+    },
+    "estimate": "These values are estimated from the image, give or take 10% or 5°. You are the judge.",
+    "found": {
+      "slower": "Slower way up at the end: {{to}} s, against {{from}} s at the fastest.",
+      "shorter_depth": "Rep {{rep}} is less deep: ≈ {{percent}}% of the deepest.",
+      "shorter_height": "Rep {{rep}} is less high: ≈ {{percent}}% of the highest."
+    },
+    "noImages": "The images stayed on the phone that did the analysis. Choose the video to see them here.",
+    "compare": "Compare with",
+    "compareNone": "Nothing",
+    "compareOption": "{{date}} · {{load}}",
+    "noImagesShort": "No images of this set on this phone.",
+    "note": "Note on the set",
+    "notePlaceholder": "What you see, what you want to fix…",
+    "slow": "Watch in slow motion",
+    "still": "Back to the image",
+    "slowHint": "Slow motion works while the app stays open. After that, choose the video again.",
+    "replay": "Video of rep {{n}} in slow motion",
+    "image": "Image of rep {{n}}",
+    "delete": "Delete the analysis",
+    "confirmDelete": "Confirm deletion"
   }
 }
