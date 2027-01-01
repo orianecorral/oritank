@@ -57,7 +57,7 @@ describe("rep quality", () => {
     const user = userEvent.setup();
     renderApp(`/workout/${workout.id}`);
     const card = within(await screen.findByRole("region", { name: "Qualité des reps" }));
-    await user.click(card.getByRole("link", { name: /série 1$/ }));
+    await user.click(card.getByRole("link", { name: /série 1, .*[^e]$/ }));
     const film = new File(["v"], "set.mp4", { type: "video/mp4" });
     await user.upload(await screen.findByLabelText("Vidéo de la série"), film);
 
@@ -90,7 +90,7 @@ describe("rep quality", () => {
     const user = userEvent.setup();
     renderApp("/history");
     await user.click(await screen.findByRole("link", { name: /Qualité des reps/ }));
-    await user.click(await screen.findByRole("link", { name: /série 1$/ }));
+    await user.click(await screen.findByRole("link", { name: /série 1, .*[^e]$/ }));
     expect(await screen.findByText("Choisir la vidéo")).toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe("rep quality", () => {
     const user = userEvent.setup();
     renderApp(`/workout/${workout.id}`);
     await user.click(await screen.findByText("Autres exercices"));
-    await user.click(screen.getByRole("link", { name: /Spécial du coach, série 1$/ }));
+    await user.click(screen.getByRole("link", { name: /Spécial du coach, série 1, .*[^e]$/ }));
     await user.click(await screen.findByRole("button", { name: "Dips" }));
     await user.upload(screen.getByLabelText("Vidéo de la série"), new File(["v"], "a.mp4", { type: "video/mp4" }));
     await screen.findByRole("list", { name: "Reps côte à côte" });

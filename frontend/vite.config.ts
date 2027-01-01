@@ -32,6 +32,8 @@ export default defineConfig({
   assetsInclude: ["**/*.task"],
   // Left as it is in development too, so `noMetrics` sees it.
   optimizeDeps: { exclude: ["@mediapipe/tasks-vision"] },
+  // The pose model's thread is built apart, and must not report to Google either.
+  worker: { format: "es", plugins: () => [noMetrics()] },
   plugins: [
     noMetrics(),
     react(),

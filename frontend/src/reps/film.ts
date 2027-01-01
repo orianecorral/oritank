@@ -1,5 +1,8 @@
 /** Reading a set's video on the phone: find the body, measure the reps, keep small images. */
+import { follow, type Reader } from "./follow";
 import { type Frame, measure, moments } from "./measure";
+import { playThrough } from "./play";
+import { loadPose } from "./pose";
 import { JOINTS, type Movement, type Point, type Rep, type RepImage, FOLD } from "./types";
 
 const PER_SECOND = 15;
@@ -28,28 +31,15 @@ type Options = { onProgress: (share: number) => void; signal: AbortSignal };
 export async function readFilm(file: Blob, movement: Movement, { onProgress, signal }: Options): Promise<FilmResult> {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
-  let pose: import("./pose").Pose | null = null;
   try {
     await open(video, url);
     if (video.duration > MAX_FILM_S) throw new FilmError("long");
-    signal.throwIfAborted();
-    try {
-      pose = await (await import("./pose")).loadPose();
-    } catch {
-      throw new FilmError("engine");
-    }
     const aspect = video.videoHeight / video.videoWidth;
-    const small = canvas(MODEL_WIDTH, Math.round(MODEL_WIDTH * aspect));
-    const count = Math.max(1, Math.floor((video.duration - 0.05) * PER_SECOND));
-    const frames: Frame[] = [];
-    for (let i = 0; i < count; i++) {
-      signal.throwIfAborted();
-      const t = i / PER_SECOND;
-      await show(video, t);
-      small.getContext("2d")!.drawImage(video, 0, 0, small.width, small.height);
-      frames.push({ t, body: pose.find(small, Math.round(t * 1000) + 1) });
-      onProgress((i / count) * 0.85);
-    }
+    const end = video.duration - 0.05;
+    let read = 0;
+    const onFrame = () => onProgress(Math.min(1, ++read / (end * PER_SECOND)) * 0.85);
+    // A second model needs processor cores to spare.
+    const frames = await follow(end, () => openReader(url, onFrame, signal), navigator.hardwareConcurrency >= 4);
     if (frames.filter((f) => f.body).length < PER_SECOND) throw new FilmError("nobody");
     const measured = measure(frames, movement, aspect);
     if (measured.length === 0) throw new FilmError("no_reps");
@@ -80,11 +70,57 @@ export async function readFilm(file: Blob, movement: Movement, { onProgress, sig
     }
     return { reps: measured.map((m) => m.rep), images };
   } finally {
-    pose?.close();
-    video.removeAttribute("src");
-    video.load();
+    release(video);
     URL.revokeObjectURL(url);
   }
+}
+
+/** Its own video and its own model, so two can work at the same time. */
+async function openReader(url: string, onFrame: () => void, signal: AbortSignal): Promise<Reader> {
+  const pose = await loadPose().catch(() => {
+    throw new FilmError("engine");
+  });
+  const video = document.createElement("video");
+  const close = () => {
+    pose.close();
+    release(video);
+  };
+  try {
+    signal.throwIfAborted();
+    await open(video, url);
+  } catch (error) {
+    close();
+    throw error;
+  }
+  const small = canvas(MODEL_WIDTH, Math.round((MODEL_WIDTH * video.videoHeight) / video.videoWidth));
+  const step = 1 / PER_SECOND;
+  let latest = -1;
+  return {
+    close,
+    async read(from, to) {
+      const frames: Frame[] = [];
+      const take = async (t: number) => {
+        small.getContext("2d")!.drawImage(video, 0, 0, small.width, small.height);
+        const ms = Math.max(latest + 1, Math.round(t * 1000) + 1);
+        latest = ms;
+        frames.push({ t, body: await pose.find(await createImageBitmap(small), ms) });
+        onFrame();
+      };
+      let t = await playThrough(video, { from, to, step, take, signal });
+      // What would not play is read one image at a time.
+      for (; t < to; t += step) {
+        signal.throwIfAborted();
+        await show(video, t);
+        await take(t);
+      }
+      return frames;
+    },
+  };
+}
+
+function release(video: HTMLVideoElement) {
+  video.removeAttribute("src");
+  video.load();
 }
 
 function open(video: HTMLVideoElement, url: string): Promise<void> {

@@ -1592,8 +1592,8 @@
     "card": {
       "title": "Rep quality",
       "hint": "Choose a set and its video to see your reps side by side.",
-      "set": "{{name}}, set {{n}}{{side}}",
-      "setDone": "{{name}}, set {{n}}{{side}}, already analysed",
+      "set": "{{name}}, set {{n}}{{side}}, {{load}}",
+      "setDone": "{{name}}, set {{n}}{{side}}, {{load}}, already analysed",
       "others": "Other exercises"
     },
     "set": "Set {{n}}{{side}} · {{load}}",
@@ -1610,6 +1610,7 @@
       "dip": "Film from the side, phone resting at bar height, whole body in view.",
       "muscle_up": "Film from the side, whole body in view, with room above the bar."
     },
+    "preparing": "Getting ready",
     "working": "Analysing",
     "percent": "{{n}}%",
     "stay": "Keep this page open.",
