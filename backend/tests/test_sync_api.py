@@ -162,8 +162,12 @@ def log_one(client: TestClient, exercise_id: str = SQUAT["id"]) -> dict[str, str
     period = new_id()
     body = {"start_on": "2026-03-02", "updated_at": at(0)}
     assert put(f"/api/periods/{period}", json=body).is_success
+    review = new_id()
+    body = {"set_id": sid, "movement": "squat", "reps": [{"at_s": 1, "lasts_s": 2}]}
+    assert put(f"/api/rep-reviews/{review}", json={**body, "updated_at": at(0)}).is_success
     return {
         "periods": period,
+        "rep_reviews": review,
         "exercise_notes": note,
         "day_entries": entry,
         "video_files": fid,
@@ -197,6 +201,7 @@ def test_the_registry_is_parent_first():
         "health_days",
         "workout_hearts",
         "periods",
+        "rep_reviews",
     ]
 
 

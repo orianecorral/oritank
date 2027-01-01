@@ -28,7 +28,7 @@ from oritank.api.programs import (
     SessionOut,
     WeekOut,
 )
-from oritank.api.videos import ClipOut, FileOut
+from oritank.api.videos import ClipOut, FileOut, ReviewOut
 from oritank.changes import BadCursor, changes_page, parse_cursor
 from oritank.health.models import HealthDay, Period, WorkoutHeart
 from oritank.programs.models import (
@@ -40,7 +40,7 @@ from oritank.programs.models import (
     ProgramWeek,
     ReferenceMax,
 )
-from oritank.videos.models import LiftVideo, VideoFile
+from oritank.videos.models import LiftVideo, RepReview, VideoFile
 from oritank.workouts.models import ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet
 
 router = APIRouter(prefix="/sync", tags=["sync"])
@@ -81,6 +81,7 @@ SYNCED: list[SyncedTable] = [
     SyncedTable("health_days", HealthDay, HealthDayOut),
     SyncedTable("workout_hearts", WorkoutHeart, WorkoutHeartOut),
     SyncedTable("periods", Period, PeriodOut),
+    SyncedTable("rep_reviews", RepReview, ReviewOut),
 ]
 
 

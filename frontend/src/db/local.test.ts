@@ -230,7 +230,7 @@ describe("version 9", () => {
     expect(await db.workouts.get("w1")).toEqual({ id: "w1", started_at: "2026-03-02T18:00:00Z" });
     expect(await db.healthDays.count()).toBe(0);
     expect(await db.workoutHearts.count()).toBe(0);
-    expect(SCHEMA_VERSION).toBe(12);
+    expect(SCHEMA_VERSION).toBe(13);
     db.close();
   });
 
@@ -248,6 +248,22 @@ describe("version 9", () => {
     expect(await db.healthDays.count()).toBe(1);
     expect(await db.outbox.count()).toBe(1);
     expect(await db.periods.count()).toBe(0);
+    db.close();
+  });
+
+  it("makes room for the rep quality, keeps the rest and pulls from the start again", async () => {
+    const name = `reps-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(12).stores({ meta: "key", periods: "id" });
+    await old.table("meta").put({ key: "syncCursor", value: "past" });
+    await old.table("periods").put({ id: "p1" });
+    old.close();
+    const db = new LocalDb(name);
+    await db.open();
+    expect(await db.meta.get("syncCursor")).toBeUndefined();
+    expect(await db.periods.count()).toBe(1);
+    expect(await db.repReviews.count()).toBe(0);
+    expect(await db.repImages.count()).toBe(0);
     db.close();
   });
 });

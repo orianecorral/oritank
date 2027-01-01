@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from oritank.db import utcnow
 from oritank.models import Athlete
-from oritank.videos.models import LiftVideo, VideoFile
+from oritank.videos.models import LiftVideo, RepReview, VideoFile
 from oritank.videos.storage import VideoStorage, object_key
 from oritank.workouts.sync import tombstone_where
 
@@ -28,6 +28,13 @@ def tombstone_clips(db: Session, athlete: Athlete, now: datetime, *criteria) -> 
     touched = set(db.scalars(select(LiftVideo.file_id).where(*owned)))
     tombstone_where(db, LiftVideo, now, *owned)
     tombstone_orphans(db, athlete, now, touched)
+
+
+def tombstone_of_sets(db: Session, athlete: Athlete, now: datetime, set_ids) -> None:
+    """Tombstone the clips and the rep reviews of the sets in ``set_ids`` (ids or a select)."""
+    tombstone_clips(db, athlete, now, LiftVideo.set_id.in_(set_ids))
+    mine = (RepReview.athlete_id == athlete.id, RepReview.set_id.in_(set_ids))
+    tombstone_where(db, RepReview, now, *mine)
 
 
 def tombstone_orphans(db: Session, athlete: Athlete, now: datetime, file_ids: set) -> None:

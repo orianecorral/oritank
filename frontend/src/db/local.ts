@@ -5,6 +5,7 @@ import type { AttemptPlan, Prescription, Program, ProgramSession, ProgramWeek, R
 import type { LiftVideo, VideoBlob, VideoFile } from "../videos/types";
 import type { DayEntry } from "../calendar/types";
 import type { Period } from "../cycle/types";
+import type { RepImage, RepReview } from "../reps/types";
 import type { HealthDay, WorkoutHeart } from "../health/types";
 import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from "../workouts/types";
 
@@ -15,7 +16,7 @@ import type { ExerciseNote, WeighIn, Workout, WorkoutBlock, WorkoutSet } from ".
  * `version(n + 1)` with the new stores (and an `.upgrade()` if rows must change), then bump
  * SCHEMA_VERSION. Rows use the same UUIDs as the server, so sync never remaps ids.
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 export type MetaRow = { key: string; value: unknown };
 
@@ -53,6 +54,9 @@ export class LocalDb extends Dexie {
   videoFiles!: Table<VideoFile, string>;
   liftVideos!: Table<LiftVideo, string>;
   videoBlobs!: Table<VideoBlob, string>;
+  /** Rep quality: the measures are synced, the images stay on this phone. */
+  repReviews!: Table<RepReview, string>;
+  repImages!: Table<RepImage, string>;
 
   constructor(name = "oritank") {
     super(name);
@@ -184,6 +188,10 @@ export class LocalDb extends Dexie {
     // Periods: the same again.
     this.version(12)
       .stores({ periods: "id" })
+      .upgrade((tx) => tx.table("meta").delete("syncCursor"));
+    // Rep quality: the same again, and its images.
+    this.version(13)
+      .stores({ repReviews: "id, set_id", repImages: "id, review_id" })
       .upgrade((tx) => tx.table("meta").delete("syncCursor"));
   }
 }

@@ -12,7 +12,10 @@ Decision V2: one upload per original, many clips.
   load, reps, date and whether it was an Attempt come from that set. The camera angle is one tap
   (default side); ``rep_calls`` are the Athlete's optional per-rep calls, v2's reference set.
 
-Both tables are owned, synced and pulled like the logging tables.
+* A **rep review** is what the phone measured on a video of one set: each rep's times, range and
+  angles. The video is analysed on the phone and never sent; its images stay there.
+
+The tables are owned, synced and pulled like the logging tables.
 """
 
 import uuid
@@ -32,6 +35,7 @@ CONTENT_TYPES = ("video/mp4", "video/quicktime", "video/webm")
 MAX_BYTES = 500 * 1024 * 1024
 MAX_CLIP_S = 60.0
 MAX_PER_SET = 2
+MOVEMENTS = ("squat", "pull", "dip", "muscle_up")
 
 
 class VideoFile(SyncMixin, PulledMixin, OwnedMixin, Base):
@@ -57,3 +61,11 @@ class LiftVideo(SyncMixin, PulledMixin, OwnedMixin, Base):
     rep_calls: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default="[]"
     )
+
+
+class RepReview(SyncMixin, PulledMixin, OwnedMixin, Base):
+    __tablename__ = "rep_reviews"
+
+    set_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workout_sets.id"), index=True)
+    movement: Mapped[str] = mapped_column(String(16))
+    reps: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")

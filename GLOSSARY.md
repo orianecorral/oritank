@@ -206,6 +206,10 @@ _Avoid_: Rules, standards
 **Lift Video**:
 A recording attached to one logged set or **Attempt**. It is kept for replay now and judged by **Verdicts** later.
 
+**Rep Quality**:
+What the phone measures on a video of one logged set: each rep's depth or height against the set's best, its speed and body angles, with images of the reps side by side. The video is analysed on the phone and not kept. It never says whether a rep is valid: that is a **Verdict**.
+_Avoid_: Form score, rep count
+
 **Verdict**:
 Whether a **Lift Video** shows a valid rep under a **Ruleset**: Rep or No Rep, with the rule that caused a No Rep.
 _Avoid_: Judgment, score

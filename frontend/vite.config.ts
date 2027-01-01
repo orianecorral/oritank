@@ -1,12 +1,39 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vite";
+import { type Plugin, defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { SCHEMA_IMAGE_CACHE } from "./src/catalog/schemaImageCache.ts";
 
+/**
+ * MediaPipe's pose library posts usage metrics to Google. Its address becomes an empty one, and the
+ * build stops if the library changes in a way this no longer catches.
+ */
+const METRICS = "https://odml.pa.googleapis.com/v1/log";
+function noMetrics(): Plugin {
+  return {
+    name: "no-metrics",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/tasks-vision[\\/]vision_bundle/.test(id)) return;
+      if (code.split(METRICS).length !== 2) this.error("MediaPipe's metrics address moved: check where it reports to");
+      return { code: code.replace(METRICS, "data:,"), map: null };
+    },
+    generateBundle(_, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type === "chunk" && file.code.includes("odml")) this.error(`${file.fileName} still reports to Google`);
+      }
+    },
+  };
+}
+
 export default defineConfig({
+  // The pose model, served like any other file.
+  assetsInclude: ["**/*.task"],
+  // Left as it is in development too, so `noMetrics` sees it.
+  optimizeDeps: { exclude: ["@mediapipe/tasks-vision"] },
   plugins: [
+    noMetrics(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -43,6 +70,13 @@ export default defineConfig({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
+          {
+            // The pose model (rep quality): large, so kept from its first use on, not installed
+            // with the app. Its names change with its content.
+            urlPattern: /\/assets\/[^/]+\.(?:wasm|task)$/,
+            handler: "CacheFirst",
+            options: { cacheName: "pose-model", expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
+          },
           {
             ...SCHEMA_IMAGE_CACHE,
             options: {

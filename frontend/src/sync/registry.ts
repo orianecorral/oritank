@@ -26,6 +26,8 @@ export const SYNCED = [
   { store: "healthDays", server: "health_days", path: "/health-days" },
   { store: "workoutHearts", server: "workout_hearts", path: "/workout-hearts" },
   { store: "periods", server: "periods", path: "/periods" },
+  // What the phone measured on a set's video, after its set.
+  { store: "repReviews", server: "rep_reviews", path: "/rep-reviews" },
 ] as const;
 
 export type SyncedTable = (typeof SYNCED)[number];
