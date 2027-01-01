@@ -104,6 +104,15 @@ describe("Sessions that are behind", () => {
     await db.programSessions.update(c!, { planned_on: TODAY });
     expect(past(await compare(gone))).toEqual([]);
   });
+
+  it("include a new one in a Week before the last one trained", async () => {
+    const c = (await program()).weeks[1]!.sessions[0]!.session.id;
+    const extra = day("X", draftRow("dip"));
+    const next = [week(1, ...FILE[0]!.sessions, extra), week(2, ...FILE[1]!.sessions, extra), week(3, extra)];
+    const added = async (logged: string[]) => (await compare(next, logged)).changes.map((x) => [x.week, x.kind, x.past]);
+    expect(await added([c])).toEqual([[1, "added", true], [2, "added", false], [3, "added", false]]);
+    expect(await added([])).toEqual([[1, "added", false], [2, "added", false], [3, "added", false]]);
+  });
 });
 
 describe("a file whose old Weeks were deleted", () => {

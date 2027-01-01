@@ -1386,7 +1386,7 @@
     "back": "Retour",
     "updateTitle": "Mise à jour du programme",
     "choose": "Coche ce que tu veux reprendre du fichier. Rien ne change avant ta validation.",
-    "chooseFirst": "Voici tout ce qui diffère entre ton programme et le fichier, y compris ce que tu as modifié dans oritank. Coche ce que tu veux reprendre du fichier.",
+    "chooseFirst": "Les séances qui manquent dans oritank sont cochées. Celles que tu as déjà restent comme elles sont, sauf si tu les coches.",
     "locked_one": "{{count}} séance déjà faite diffère du fichier : elle reste comme tu l'as faite.",
     "locked_other": "{{count}} séances déjà faites diffèrent du fichier : elles restent comme tu les as faites.",
     "attempts": "Les tentatives de compétition du fichier ne sont pas suivies : change-les dans oritank.",
@@ -1436,7 +1436,16 @@
     },
     "pastRemoved": "Cette séance est déjà passée : elle reste dans ton programme. Coche-la seulement si tu veux la supprimer.",
     "pastChanged": "Cette séance est déjà passée : elle reste comme elle est, sauf si tu la coches.",
-    "missingHint": "Elle reste dans ton programme. Coche-la seulement si tu veux la supprimer."
+    "missingHint": "Elle reste dans ton programme. Coche-la seulement si tu veux la supprimer.",
+    "nothingNew": "Rien de nouveau à ajouter. Les séances à venir sont déjà dans oritank.",
+    "behind_one": "{{count}} séance passée ou absente du fichier",
+    "behind_other": "{{count}} séances passées ou absentes du fichier",
+    "behindHint": "Elles restent comme elles sont. Coche-les seulement si tu veux les changer.",
+    "pastAdded": "Elle est dans une semaine déjà passée : elle n'est ajoutée que si tu la coches.",
+    "join": "Tu as déjà un programme en cours : {{name}}",
+    "joinHint": "oritank garde tes séances faites et te propose seulement ce qui manque.",
+    "joinYes": "Ajouter seulement ce qui manque",
+    "joinNo": "Créer un autre programme"
   },
   "privacy": {
     "title": "Confidentialité",

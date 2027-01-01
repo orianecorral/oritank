@@ -1386,7 +1386,7 @@
     "back": "Back",
     "updateTitle": "Program update",
     "choose": "Tick what you want to take from the file. Nothing changes until you confirm.",
-    "chooseFirst": "This is everything that differs between your program and the file, including what you changed in oritank. Tick what you want to take from the file.",
+    "chooseFirst": "The sessions oritank lacks are ticked. Those you already have stay as they are unless you tick them.",
     "locked_one": "{{count}} session you already did changed in the file: it stays as you did it.",
     "locked_other": "{{count}} sessions you already did changed in the file: they stay as you did them.",
     "attempts": "The competition attempts in the file are not followed: change them in oritank.",
@@ -1436,7 +1436,16 @@
     },
     "pastRemoved": "This session is already behind you: it stays in your program. Tick it only if you want to delete it.",
     "pastChanged": "This session is already behind you: it stays as it is unless you tick it.",
-    "missingHint": "It stays in your program. Tick it only if you want to delete it."
+    "missingHint": "It stays in your program. Tick it only if you want to delete it.",
+    "nothingNew": "Nothing new to add. The coming sessions are already in oritank.",
+    "behind_one": "{{count}} session behind you or not in the file",
+    "behind_other": "{{count}} sessions behind you or not in the file",
+    "behindHint": "They stay as they are. Tick them only if you want to change them.",
+    "pastAdded": "It is in a week already behind you: it is added only if you tick it.",
+    "join": "You already have a program in use: {{name}}",
+    "joinHint": "oritank keeps the sessions you did and offers only what is missing.",
+    "joinYes": "Add only what is missing",
+    "joinNo": "Create another program"
   },
   "privacy": {
     "title": "Privacy",

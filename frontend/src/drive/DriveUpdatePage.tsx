@@ -8,7 +8,7 @@ import { NameInFile } from "../programs/DraftPreview";
 import { dayTitle, describePrescription } from "../programs/format";
 import { useExerciseLookup, useProgramData, useProgramWrite } from "../programs/hooks";
 import { isDated } from "../programs/logic";
-import { type Canon, type Change, type Line, lineChanges, sameLine } from "../programs/revision";
+import { type Canon, type Change, type Line, isAhead, lineChanges, sameLine } from "../programs/revision";
 import { DRIVE_QUERY, useRevision } from "./hooks";
 import { settleNames, settleVersion, unsettled } from "./link";
 
@@ -17,7 +17,8 @@ type Outcome = { taken: number; toPlace: boolean };
 /**
  * What the new version of the file changes, Session by Session, each with a box to tick. Nothing
  * reaches the Program before the button. What could lose something starts unticked: a Session the
- * Athlete edited in the app or that is behind, and, on the first comparison, one the file lacks.
+ * Athlete edited in the app, and on the first comparison every one the Program already has. Those
+ * that are behind are folded away.
  */
 export function DriveUpdatePage() {
   const { programId = "" } = useParams();
@@ -60,10 +61,12 @@ export function DriveUpdatePage() {
   const version = link.pending!.modified;
   const names = unsettled(draft);
   const { changes, locked } = revision;
-  const missing = (c: Change) => link.known === null && c.kind === "removed";
-  const taken = (c: Change) => choices[c.key] ?? !(c.edited || c.past || missing(c));
+  const first = link.known === null;
+  const missing = (c: Change) => first && c.kind === "removed";
+  const taken = (c: Change) => choices[c.key] ?? !(c.edited || c.past || (first && c.kind !== "added"));
   const accepted = changes.filter(taken);
-  const weeks = [...new Set(changes.map((c) => c.week))];
+  const next = changes.filter((c) => isAhead(c, first));
+  const behind = changes.filter((c) => !isAhead(c, first));
   const dated = isDated(program?.sessions.map((s) => s.session) ?? []);
 
   const done = (list: Change[]) =>
@@ -72,6 +75,25 @@ export function DriveUpdatePage() {
       accepted: new Set(list.map((c) => c.key)),
       result: { taken: list.length, toPlace: dated && list.some((c) => c.kind === "added") },
     });
+
+  const byWeek = (list: Change[]) =>
+    [...new Set(list.map((c) => c.week))].map((week) => (
+      <section key={week} aria-label={t("program.week", { n: week })} className="flex flex-col gap-3">
+        <h2 className="lift-name">{t("program.week", { n: week })}</h2>
+        {list
+          .filter((c) => c.week === week)
+          .map((c) => (
+            <ChangeCard
+              key={c.key}
+              change={c}
+              canon={canon}
+              missing={missing(c)}
+              taken={taken(c)}
+              onToggle={(on) => setChoices((all) => ({ ...all, [c.key]: on }))}
+            />
+          ))}
+      </section>
+    ));
 
   return (
     <section className="flex flex-col gap-4 pt-2">
@@ -91,26 +113,17 @@ export function DriveUpdatePage() {
         />
       ) : (
         <>
-          <p>{t(link.known === null ? "drive.chooseFirst" : "drive.choose")}</p>
+          <p>{t(next.length === 0 ? "drive.nothingNew" : first ? "drive.chooseFirst" : "drive.choose")}</p>
           {locked > 0 && <p className="text-sm text-muted">{t("drive.locked", { count: locked })}</p>}
           {draft.attempts.length > 0 && <p className="text-sm text-muted">{t("drive.attempts")}</p>}
-          {weeks.map((week) => (
-            <section key={week} aria-label={t("program.week", { n: week })} className="flex flex-col gap-3">
-              <h2 className="lift-name">{t("program.week", { n: week })}</h2>
-              {changes
-                .filter((c) => c.week === week)
-                .map((c) => (
-                  <ChangeCard
-                    key={c.key}
-                    change={c}
-                    canon={canon}
-                    missing={missing(c)}
-                    taken={taken(c)}
-                    onToggle={(on) => setChoices((all) => ({ ...all, [c.key]: on }))}
-                  />
-                ))}
-            </section>
-          ))}
+          {byWeek(next)}
+          {behind.length > 0 && (
+            <details className="flex flex-col">
+              <summary className="min-h-11 cursor-pointer py-2.5 font-medium">{t("drive.behind", { count: behind.length })}</summary>
+              <p className="pb-3 text-sm text-muted">{t("drive.behindHint")}</p>
+              <div className="flex flex-col gap-4">{byWeek(behind)}</div>
+            </details>
+          )}
           {settle.isError && (
             <p role="alert" className="text-sm text-danger">
               {t("drive.applyFailed")}
@@ -156,6 +169,7 @@ function ChangeCard({ change, canon, missing, taken, onToggle }: CardProps) {
       </label>
       {kind === "removed" && (change.past || missing) && <p className="text-sm">{t(change.past ? "drive.pastRemoved" : "drive.missingHint")}</p>}
       {kind === "changed" && change.past && <p className="text-sm">{t("drive.pastChanged")}</p>}
+      {kind === "added" && change.past && <p className="text-sm">{t("drive.pastAdded")}</p>}
       {change.edited && <p className="text-sm">{t(`drive.edited.${kind}`)}</p>}
       {linesKept && <p className="text-sm text-muted">{t(before!.name === after!.name ? "drive.reordered" : "drive.renamed", { name: before!.name ?? "—" })}</p>}
       {!linesKept && (
